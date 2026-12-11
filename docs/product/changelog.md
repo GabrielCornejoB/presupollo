@@ -1,0 +1,55 @@
+# Requirements changelog
+
+Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
+
+## 2026-12-10 — Testing strategy and pre-prod environment
+
+- Added **NFR-13**: automated tests at every layer: unit tests on backend and frontend; smoke tests on backend and frontend after every deployment, before any other test against it; backend integration tests against the deployed API and a real database; frontend UI tests against the deployed frontend with mocked backend calls; and automated end-to-end tests of the whole solution. CI only integrates PRs and never deploys; the post-deployment pipeline and the environment the integration, UI and E2E tests run against are pending, to be defined in E0. Previously the frontend only had component/smoke tests and end-to-end checks were manual. Mapped to E0.
+- Added **DEP-7**: a pre-prod environment alongside production, with its own test-only data, same protection as production, and near-free. Mapped to E8.
+- Rewrote **DEP-6**: a merge deploys to pre-prod first, the smoke and E2E tests run there, production gets the same build only after they pass, and production is smoke-tested after the deploy. Previously a merge deployed straight to production.
+- Added decision **D17** (local, pre-prod and prod environments). Roadmap goals for E0 and E8 updated.
+
+## 2026-12-10 — No container for the frontend
+
+- Rewrote **NFR-11**: only the backend and database run in `docker compose`. The frontend is a client-side rendered static build, run locally with its dev server and served as static files once deployed. Previously every component, frontend included, had to run as a Docker image. Reason: a CSR app needs no server of its own, and static hosting is cheaper (NFR-12, DEP-1). See [decision 007](../decisions/007-frontend-hosting.md).
+- Updated the section 4.10 intro and decision **D16** to match.
+
+## 2026-12-10 — Settling USD charges with the bank's rate or COP amount
+
+- Rewrote **CC-7**: when paying the card, I enter either the exchange rate the bank applied or the COP amount it charged for the USD part, and the app calculates the other. Settled charges and their statement show the real rate and COP value, marked as paid. Previously only the COP amount could be entered and showing the real rate wasn't required.
+- **FX-6** now points to CC-7 for the settled values. Scenario 4 rewritten to match.
+
+## 2026-12-10 — Export to CSV
+
+- Added **EXP-1** and **EXP-2**: export transactions to CSV, with the transaction list filters, complete rows and exact amounts. Section 4.11 renamed to *Import & export*.
+- Roadmap: E12 renamed to *Import & export* and now also covers EXP-1 and EXP-2.
+
+## 2026-12-10 — Import from my previous app
+
+- Added section 4.11 with **IMP-1** to **IMP-5**: importing transactions from my previous budgeting app's CSV export. The format is not defined yet (open question 2, IMP-2).
+- Clarified the out-of-scope note: importing *bank statements* stays out of scope; importing from my previous app is in scope.
+- Roadmap: new epic E12 Import from my previous app, last in the order; can move up once E2 is done.
+
+## 2026-12-10 — "Set aside" check on card purchases
+
+- Added **CC-8**: a checkmark on each credit card expense to mark that I already set aside money in my savings account for it. Visual only; it never moves money or changes balances. Mapped to E5 Credit cards.
+- Domain model: added `set_aside` to `TRANSACTION`.
+
+## 2026-12-10 — Pockets removed
+
+- Removed Pockets (bank "bolsillos") from the product. **Removed IDs:** POC-1, POC-1a, POC-2, POC-3, POC-4, POC-4a, POC-4b, POC-5, BUD-6. Removed decision D1 (card reserve Pocket). These IDs are not reused.
+- Edited to drop Pocket references: the vision, the glossary (*Pocket* term, *Savings account*, *Category group*), TX-3 (transfers), CAT-3a (deleting a group), CC-6 (card payments), D9 (what gets deleted instead of archived). Removed the "Pocket check" scenario.
+- Requirements sections after 4.3 renumbered (4.5 → 4.4, …); requirement IDs unchanged.
+- Domain model: removed the `POCKET` entity and the `pocket_id` fields on `CATEGORY_GROUP` and `TRANSACTION`.
+- Roadmap: removed epic E7 Pockets. Later epics renumbered before any epic issue existed: Dashboard E7, Deploy to the cloud E8, Mobile app & offline E9, Subcategories & receipts E10, Automatic capture E11.
+
+## 2026-12-06 — Initial spec restructured
+
+- Split the single `SPEC.md` into `vision-and-requirements.md` (the "what"), `domain-model.md` (target model), and `roadmap.md` (epic index). Work tracking moved to GitHub Issues and Projects.
+- Replaced the old technical phases (backend first, UI later) with epics delivered as usable vertical slices (NFR-7 rewritten).
+- Sliced the former "core" phase into E0 Foundations, E1 Log my spending, and E2 Accounts & money movement. Budgets split into E3 basics and E4 complete.
+- Added deployment requirements DEP-1 to DEP-6, including minimal single-user access protection (DEP-5).
+- Added NFR-11 (Docker-first) and NFR-12 (low running cost). Rewrote NFR-8 (stack constraints) and NFR-9 (no login locally, minimal protection once deployed).
+- Subcategories are now informational only and moved entirely to E11 (CAT-4, BUD-2b1).
+- Removed phase tags from requirement text; the roadmap is now the only place that says when something is built.
+- Resolved open questions moved into a Decisions log (D1–D16).
