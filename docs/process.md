@@ -1,6 +1,6 @@
 # How we work
 
-Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can use it with real data and learn what to change (NFR-7).
+Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can use it with real data and learn what to change (NFR-7). The exception is **E0 Foundations**: it only sets up decisions and prerequisites, has nothing to use, and so has no release.
 
 ## Where things live
 
@@ -32,7 +32,7 @@ flowchart LR
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
 2. **Design.** Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on the epic or story issues. Record each meaningful choice as a decision record. Break the work into stories.
 3. **Build.** Implement the stories. Each PR updates the living docs it affects (API contract, architecture) together with the code.
-4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data.
+4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.
 
 ## Rules
@@ -42,7 +42,7 @@ flowchart LR
 - **Requirement IDs are stable.** Don't renumber. New requirements get new IDs; removed ones are marked as removed in the changelog.
 - **One requirement, one epic.** Every ID is listed in exactly one epic issue.
 - **Decisions are written down.** Any choice someone could later ask "why?" about gets a short decision record in `docs/decisions/`.
-- **An epic is done when its exit criteria are met**, its GitHub Release is published, and it runs locally (backend with `docker compose up`, frontend with its dev server) and, after E8, in the cloud.
+- **An epic is done when its exit criteria are met**, its GitHub Release is published (except E0), and it runs locally (backend with `docker compose up`, frontend with its dev server) and, after E8, in the cloud.
 
 ## GitHub workflow
 
@@ -52,7 +52,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 
 | Type | What it is |
 |---|---|
-| **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria. |
+| **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria, and a release checklist (none for E0). |
 | **Story** | A usable slice of an epic, with acceptance criteria that reference requirement IDs. |
 | **Task** | A technical piece of a big story. |
 | **Bug** | An unexpected problem or behavior. |
@@ -69,6 +69,6 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 - Changes reach `trunk` **only through a pull request**. No direct pushes.
 - Keep branches small and merge them quickly; a story that is too big for one short-lived branch should be split.
 
-**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed and its exit criteria are met; it ships as a GitHub Release with release notes.
+**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed, its exit criteria are met, and its release checklist is done; it ships as a GitHub Release with release notes (except E0).
 
 > Still to define, when needed: labels, issue forms, the PR template with its Definition of Done checklist, and branch naming for bugs and feedback.
