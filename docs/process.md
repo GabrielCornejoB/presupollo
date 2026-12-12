@@ -1,6 +1,6 @@
 # How we work
 
-Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can use it with real data and learn what to change (NFR-7).
+Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can use it with real data and learn what to change (NFR-7). The exception is **E0 Foundations**: it only sets up decisions and prerequisites, has nothing to use, and so has no release.
 
 ## Where things live
 
@@ -32,7 +32,7 @@ flowchart LR
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
 2. **Design.** Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on the epic or story issues. Record each meaningful choice as a decision record. Break the work into stories.
 3. **Build.** Implement the stories. Each PR updates the living docs it affects (API contract, architecture) together with the code.
-4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data.
+4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.
 
 ## Rules
@@ -42,7 +42,7 @@ flowchart LR
 - **Requirement IDs are stable.** Don't renumber. New requirements get new IDs; removed ones are marked as removed in the changelog.
 - **One requirement, one epic.** Every ID is listed in exactly one epic issue.
 - **Decisions are written down.** Any choice someone could later ask "why?" about gets a short decision record in `docs/decisions/`.
-- **An epic is done when its exit criteria are met**, its GitHub Release is published, and it runs locally (backend with `docker compose up`, frontend with its dev server) and, after E8, in the cloud.
+- **An epic is done when its exit criteria are met**, its GitHub Release is published (except E0), and it runs locally (backend with `docker compose up`, frontend with its dev server) and, after E8, in the cloud.
 
 ## GitHub workflow
 
@@ -52,7 +52,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 
 | Type | What it is |
 |---|---|
-| **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria. |
+| **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria, and a release checklist (none for E0). |
 | **Story** | A usable slice of an epic, with acceptance criteria that reference requirement IDs. |
 | **Task** | A technical piece of a big story. |
 | **Bug** | An unexpected problem or behavior. |
@@ -60,7 +60,16 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 
 **Titles:** epics are prefixed with their roadmap ID, e.g. `E0 — Foundations`. Stories and tasks have no prefix: being sub-issues already links them to their epic.
 
-**Flow:** Kanban, no sprints or iterations. Board columns: Backlog → Ready → In progress → In review → Done.
+**Flow:** Kanban, no sprints or iterations. The Project's Status field is the board's columns:
+
+| Status | Meaning | Moved there by |
+|---|---|---|
+| **Backlog** | Not started. Whether it can start is given by its blockers, not by a column. | Default for new issues |
+| **In progress** | A branch exists and someone (me or an agent session) is working on it. | kickoff, when it starts or resumes the story's session |
+| **In review** | Its PR is open. | The story's agent, right after opening the PR |
+| **Done** | Closed, usually by its PR merging. | GitHub's built-in Project workflow |
+
+There is no "Ready" column: "ready to be picked up" is exactly "open and not blocked", which GitHub's blocked-by relationships already say and kickoff checks.
 
 **Dependencies:** use GitHub's "blocked by / blocking" relationships when one story must wait for another.
 
@@ -69,6 +78,27 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 - Changes reach `trunk` **only through a pull request**. No direct pushes.
 - Keep branches small and merge them quickly; a story that is too big for one short-lived branch should be split.
 
-**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed and its exit criteria are met; it ships as a GitHub Release with release notes.
+**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed, its exit criteria are met, and its release checklist is done; it ships as a GitHub Release with release notes (except E0).
 
 > Still to define, when needed: labels, issue forms, the PR template with its Definition of Done checklist, and branch naming for bugs and feedback.
+
+## Working with agents
+
+Stories are built in Claude Code sessions, one per story, each in its own git worktree so they can run in parallel without touching each other or `trunk`.
+
+**Starting.** Ask Claude to kick off an epic (`E0`) or specific issues; the `kickoff` skill (`.claude/skills/kickoff/`) opens one Rex tab per story that is open, unblocked and not already running. It creates the branch `feature/<n>-<slug>` in a worktree at `../presupollo-wt/<n>-<slug>`, moves the issue to In progress, and starts the agent there. A story that was started before (its branch exists) is **resumed** instead: same branch and worktree, with `trunk` merged in.
+
+**Two ways of working**, chosen per issue:
+
+| Agent | When | How it works |
+|---|---|---|
+| `story-worker` | Default | Does the story by itself from issue to PR. I can step in at any time with questions or changes. |
+| `pair-story-worker` | Issue labelled `mode:pair` | Takes turns with me: we split the steps, I write some code in the worktree, it writes the rest, and it reads my changes before each of its turns. |
+
+Both follow `.claude/story-workflow.md`: read the issue, its epic and progress comments, follow CLAUDE.md, ask before pushing, open the PR with `Closes #<n>`, move the issue to In review, and never merge.
+
+**Editing a story myself.** A worktree is a normal folder: open `../presupollo-wt/<n>-<slug>` in the editor or `cd` into it. Git won't check out that story's branch anywhere else while the worktree exists. Take turns with the agent; don't edit a file while it is changing it.
+
+**Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session starts from it.
+
+**Cleanup.** After a story's PR merges: `git worktree remove ../presupollo-wt/<n>-<slug>` and `git branch -d feature/<n>-<slug>`.
