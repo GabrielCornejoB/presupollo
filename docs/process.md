@@ -10,7 +10,7 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 | Where the product is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
 | How requirements changed over time | [docs/product/changelog.md](product/changelog.md) |
 | How the system is built today (architecture, data conventions, CI) | [docs/architecture.md](architecture.md) |
-| The API: conventions and the single contract for the whole app | [docs/api/](api/) |
+| The API: conventions, error types and the single contract for the whole app | [docs/api/](api/) |
 | Why things are the way they are | [docs/decisions/](decisions/) (one global log) |
 | The concrete database schema | The code (migrations / schema files) |
 | The plan: epics (goal, requirement IDs, scope, exit criteria), stories, priorities, status, and which epic covers which requirements | GitHub Issues + GitHub Projects |
@@ -19,7 +19,7 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 
 Docs hold the **what** and the **living design**: each document describes the whole system as it is now, never one epic. GitHub holds the **plan** and the **progress**. Nothing in the docs tracks status or repeats an issue.
 
-**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml`; a PR that changes the architecture updates `docs/architecture.md`. So `trunk` always describes what exists, and what an epic changed is the diff of its PRs.
+**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml`; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md`. So `trunk` always describes what exists, and what an epic changed is the diff of its PRs.
 
 ## The epic cycle
 

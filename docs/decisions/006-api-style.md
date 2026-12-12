@@ -18,7 +18,7 @@ Option 1: **REST with a contract-first OpenAPI 3.1 spec**, written by hand in [`
 
 - **Flow:** an endpoint is designed in the spec first (it may be sketched in the issue before), then implemented. The spec changes in the same PR as the code.
 - **Frontend:** `openapi-typescript` generates TypeScript types from the spec, and `openapi-fetch` is the typed client. A wrong path, parameter or field fails to compile.
-- **Backend:** the same `openapi-typescript` types type the request handlers, and `express-openapi-validator` rejects requests that don't match the spec. The error middleware turns its failures into `validation-error` problems ([conventions](../api/conventions.md#errors)). Business rules are still checked in the domain layer (NFR-7); the validator only checks shapes.
+- **Backend:** the same `openapi-typescript` types type the request handlers, and `express-openapi-validator` rejects requests that don't match the spec. The error middleware turns its failures into [`VALIDATION_ERROR`](../api/errors.md#VALIDATION_ERROR) problems ([conventions](../api/conventions.md#errors)). Business rules are still checked in the domain layer (NFR-7); the validator only checks shapes.
 - **Generated files are not committed.** Each project has its own `generate:api` script that runs before type checks, builds and tests.
 
 ## Consequences
