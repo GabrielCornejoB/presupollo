@@ -23,7 +23,7 @@ The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](d
 
 ## Components
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
-- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)).
+- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with screens composing presentational components: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
 - **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
 
 ## Repo layout
