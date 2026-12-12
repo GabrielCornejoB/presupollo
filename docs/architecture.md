@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 - **Backend:** TypeScript on Node.js LTS with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)).
-- **Frontend:** React with TypeScript, built with Vite into static files; react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)).
+- **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)).
 - **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file on a Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
 - **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by the API on startup.
 
