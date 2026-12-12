@@ -237,6 +237,11 @@ Everything runs locally first (backend and database in Docker, frontend with its
 - **EXP-1** Export transactions to a CSV file, using the same filters as the transaction list (TX-4): date range, category, category group, payment method, and currency. With no filters, everything is exported.
 - **EXP-2** **Complete and exact.** Each row carries every field needed to understand the transaction on its own: date, type, amount and currency, settled COP value if any, category, category group, subcategory, period type, payment method (and destination for transfers), description, and ID. Amounts are exact, with no rounding (NFR-6). The column format is documented.
 
+### 4.12 Languages
+- **I18N-1** **Multi-language UI.** The app can be shown in more than one language: English and Spanish to start, with the design open to more. Every user-facing text (labels, messages, errors shown in the UI) comes from translations, never hard-coded in one language.
+- **I18N-2** **English by default.** English is the default language and the fallback for any text missing in another language.
+- **I18N-3** **Choose the language.** I can switch the language from the app, and my choice is remembered.
+
 ---
 
 ## 5. Non-functional requirements
@@ -253,14 +258,13 @@ Everything runs locally first (backend and database in Docker, frontend with its
 - **NFR-10 Resilient external dependencies.** If the FX service is down, the app keeps working with cached rates.
 - **NFR-11 Docker-first backend, static frontend.** The backend and database run with `docker compose up` locally, and the same backend image is used later for deployment. The frontend is a client-side rendered static build: locally it runs with its dev server, and once deployed it is served as static files (no frontend container, no SSR).
 - **NFR-12 Low running cost.** Prefer free tiers and simple components; no managed service that adds a fixed monthly cost unless clearly needed.
-- **NFR-13 Automated testing at every layer.** Every change is checked by automated tests:
-  - **Unit tests** on the backend (domain rules, NFR-7) and on the frontend (logic, components). They run before anything is deployed.
-  - **Smoke tests** on the backend and on the frontend, run right after every deployment, before the integration and UI tests. They are quick and read-only, so they are safe to run against production, and a failure stops the pipeline.
+- **NFR-13 Unit tests in CI.** Every change is checked by automated unit tests on the backend (domain rules, NFR-7) and on the frontend (logic, components). **CI only integrates PRs** (lint, unit tests, builds) and never deploys. Deploying and the tests that run after a deployment belong to a separate pipeline (NFR-14).
+- **NFR-14 Automated testing after deployment.** Every deployment is checked by automated tests, in this order:
+  - **Smoke tests** on the backend and on the frontend, run right after every deployment, before any other test against it. They are quick and read-only, so they are safe to run against production, and a failure stops the pipeline.
   - **Integration tests** on the backend, through the deployed API against a real database.
   - **UI tests** on the frontend, against the deployed frontend with backend calls mocked.
   - **End-to-end tests** of the whole solution (UI → API → database), automated, never manual.
-  - **CI only integrates PRs** (lint, unit tests, builds) and never deploys. Deploying and the tests that run after a deployment belong to a separate pipeline.
-  - *Pending (E0):* which environment the integration, UI and E2E tests run against, how that environment is deployed, and the exact order of the post-deployment pipeline.
+  - *Pending (E8):* which environment the integration and UI tests run against (they never run against pre-prod or prod), and how it is deployed.
 
 ---
 
@@ -309,7 +313,9 @@ Product decisions already made. Technical decisions live as decision records in 
 | D14 | Delivery in usable vertical slices (backend + UI per epic). | NFR-7 |
 | D15 | Work items, priorities and progress are tracked in GitHub Issues and Projects, not in these docs. | — |
 | D16 | Backend and database in Docker; frontend is a static build with no container; cloud deployment is its own epic. | NFR-11, DEP-* |
-| D17 | Three environments: local, pre-prod and prod. Production only receives builds that passed the smoke and E2E tests on pre-prod, and is smoke-tested after every deploy. | NFR-13, DEP-6, DEP-7 |
+| D17 | Three environments: local, pre-prod and prod. Production only receives builds that passed the smoke and E2E tests on pre-prod, and is smoke-tested after every deploy. | NFR-14, DEP-6, DEP-7 |
+| D18 | Foundations (E0) only sets up unit tests in CI. Deployments and post-deployment tests (smoke, integration, UI, E2E) start with the deployment epic. | NFR-13, NFR-14 |
+| D19 | The UI is multi-language, English by default. | I18N-1–I18N-3 |
 
 ---
 

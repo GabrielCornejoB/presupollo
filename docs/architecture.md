@@ -48,14 +48,9 @@ Conventions in [api/conventions.md](api/conventions.md); the contract is the sin
 ## CI and deployment pipelines
 CI only integrates PRs and never deploys (NFR-13). On every PR and every merge to `trunk`: install → lint → unit tests (backend and frontend) → build the backend Docker image and the frontend static bundle.
 
-Deploying is a separate pipeline. After every deployment, smoke tests run first, then the tests that need a deployed app.
+Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
 
-> **Pending (E0):** the deployment pipeline is not designed yet. To define:
-> - Which environment the backend integration, frontend UI and E2E tests run against before E8 (there is no cloud yet), and how it is deployed.
-> - What triggers each deployment, and how builds move from CI to the deployment pipeline.
-> - The exact order after a deployment (smoke → integration and UI → E2E is the intent).
->
-> Once deployed (E8), the target is: deploy to pre-prod → smoke → E2E → deploy the same builds to production → smoke (DEP-6).
+> **Pending (E8):** what triggers each deployment, how builds move from CI to the deployment pipeline, and which environment the integration and UI tests run against.
 
 ## Environments
 | Environment | Runs where | Data | Purpose |
@@ -66,10 +61,8 @@ Deploying is a separate pipeline. After every deployment, smoke tests run first,
 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).
 
-> **Pending (E0):** whether a test environment is needed before E8 for the integration, UI and E2E tests, and what it looks like.
-
 ## Testing approach
-Every layer is tested automatically (NFR-13). The order below is the intent; where layers 2–4 run is pending (see [CI and deployment pipelines](#ci-and-deployment-pipelines)). Tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md).
+Unit tests run in CI on every change (NFR-13). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|
@@ -77,9 +70,9 @@ Every layer is tested automatically (NFR-13). The order below is the intent; whe
 | 1 | Frontend unit | Pure logic and individual components | CI; nothing deployed |
 | 2 | Backend smoke | The API is up: health endpoint answers, database reachable, migrations applied, expected build version | Every deployment |
 | 2 | Frontend smoke | The UI loads in a browser without errors and reaches the API it is configured for | Every deployment |
-| 3 | Backend integration | API endpoints through HTTP down to persistence | A deployed test environment with a fresh database — *pending (E0)* |
-| 3 | Frontend UI | Screens and user flows in the UI | A deployed frontend, with backend calls mocked — *pending (E0)* |
-| 4 | End to end | Whole solution in a browser: UI → API → database | A deployed test environment — *pending (E0)*; after E8 also pre-prod |
+| 3 | Backend integration | API endpoints through HTTP down to persistence | A deployed test environment with a fresh database — *pending (E8)* |
+| 3 | Frontend UI | Screens and user flows in the UI | A deployed frontend, with backend calls mocked — *pending (E8)* |
+| 4 | End to end | Whole solution in a browser: UI → API → database | Pre-prod, and any other environment with test data |
 
 - Smoke tests are quick and read-only, so they can run against production. They run before anything else against a deployment, so a broken deploy fails fast with a clear cause.
 - Integration and UI tests need control over the data or the backend, so they never run against pre-prod or prod.

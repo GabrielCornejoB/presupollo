@@ -2,6 +2,17 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-10 — Multi-language UI
+
+- Added section 4.12 with **I18N-1** to **I18N-3**: the UI can be shown in several languages, English by default and as fallback, and I can switch language from the app. Added decision **D19**. Languages to start: English and Spanish. Decision record 002 (frontend framework) now weighs i18n support. Mapped to E1, so every screen uses translations from the first one.
+
+## 2026-12-10 — E0 slimmed down: unit tests only, no release
+
+- Split **NFR-13**: it now covers only unit tests on backend and frontend in CI, and CI never deploys. Stays in E0.
+- Added **NFR-14**: smoke, integration, UI and E2E tests after every deployment, previously part of NFR-13. Mapped to E8, since there is nothing to deploy to before then. The *Pending (E0)* notes on the test environment are now *Pending (E8)*.
+- Decision record 008 narrowed to unit testing tools; the options for the other layers moved to a new open record 009.
+- E0 has no GitHub Release: it only sets up decisions and prerequisites and has nothing to use. Release steps are a checklist in each epic issue, not a story. Added decision **D18**.
+
 ## 2026-12-10 — Testing strategy and pre-prod environment
 
 - Added **NFR-13**: automated tests at every layer: unit tests on backend and frontend; smoke tests on backend and frontend after every deployment, before any other test against it; backend integration tests against the deployed API and a real database; frontend UI tests against the deployed frontend with mocked backend calls; and automated end-to-end tests of the whole solution. CI only integrates PRs and never deploys; the post-deployment pipeline and the environment the integration, UI and E2E tests run against are pending, to be defined in E0. Previously the frontend only had component/smoke tests and end-to-end checks were manual. Mapped to E0.
