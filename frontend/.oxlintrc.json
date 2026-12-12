@@ -1,0 +1,86 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "options": {
+        "typeAware": true
+    },
+    "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsx-a11y"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error",
+        "perf": "error"
+    },
+    "rules": {
+        "import/no-cycle": "error",
+        "import/no-unassigned-import": [
+            "error",
+            {
+                "allow": ["**/*.css"]
+            }
+        ],
+        "react/react-in-jsx-scope": "off",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/require-await": "error",
+        "typescript/prefer-nullish-coalescing": "error",
+        "typescript/no-explicit-any": "error"
+    },
+    "overrides": [
+        {
+            "files": ["src/features/*/*"],
+            "rules": {
+                "eslint/no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "regex": "^#(app|features)/",
+                                "message": "A feature imports only its own files (relative) and shared folders."
+                            },
+                            {
+                                "regex": "^\\.\\./",
+                                "message": "Features don't import each other."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["src/features/*/*/*"],
+            "rules": {
+                "eslint/no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "regex": "^#(app|features)/",
+                                "message": "A feature imports only its own files (relative) and shared folders."
+                            },
+                            {
+                                "regex": "^\\.\\./\\.\\./",
+                                "message": "Features don't import each other."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["src/components/**", "src/lib/**", "src/config/**"],
+            "rules": {
+                "eslint/no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "regex": "(^#|/)(app|features)/",
+                                "message": "Shared folders don't import app/ or features/."
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

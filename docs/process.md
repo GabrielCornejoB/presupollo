@@ -9,7 +9,7 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 | What the product should do (requirements, IDs) | [docs/product/vision-and-requirements.md](product/vision-and-requirements.md) |
 | Where the product is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
 | How requirements changed over time | [docs/product/changelog.md](product/changelog.md) |
-| How the system is built today (architecture, data conventions, CI) | [docs/architecture.md](architecture.md) |
+| How the system is built today (architecture, data conventions, CI) | [docs/architecture.md](architecture.md), [docs/backend-architecture.md](backend-architecture.md), [docs/frontend-architecture.md](frontend-architecture.md) |
 | The API: conventions, error types and the single contract for the whole app | [docs/api/](api/) |
 | Why things are the way they are | [docs/decisions/](decisions/) (one global log) |
 | The concrete database schema | The code (migrations / schema files) |

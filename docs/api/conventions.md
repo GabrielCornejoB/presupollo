@@ -11,7 +11,7 @@ Every endpoint follows the rules below. The error types the backend can return a
 
 ## Format
 - JSON (`application/json`, UTF-8) in requests and responses.
-- Field names are `camelCase`. The database uses `snake_case`; the persistence layer maps between them.
+- Field names are `camelCase`. The database uses `snake_case`; the backend's persistence adapters map between them.
 - In resources (request and response bodies that represent a record), optional fields are always present, with `null` when they have no value, never omitted. Error responses follow their own rule (see [Errors](#errors)).
 - Enum values are `snake_case` strings (e.g. `"credit_card"`).
 - A single resource is returned as the bare object. A list is always an object with an `items` array (see [Pagination](#pagination)).
