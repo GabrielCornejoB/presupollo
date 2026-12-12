@@ -5,7 +5,7 @@ How Presupollo is built today. This is a living document: update it in the same 
 ## Overview
 ```mermaid
 flowchart LR
-  UI[Web UI static build] -->|HTTP/JSON| API[Backend API container<br/>TypeScript + Express 5]
+  UI[Web UI static build<br/>React + Vite] -->|HTTP/JSON| API[Backend API container<br/>TypeScript + Express 5]
   API -->|Drizzle ORM| DB[(SQLite file<br/>on a Docker volume)]
   subgraph docker compose
     API
@@ -15,6 +15,7 @@ flowchart LR
 ```
 
 - **Backend:** TypeScript on Node.js LTS with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)).
+- **Frontend:** React with TypeScript, built with Vite into static files; react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)).
 - **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file on a Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
 - **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by the API on startup.
 
@@ -22,9 +23,22 @@ The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](d
 
 ## Components
 - **Backend layers:** HTTP/API layer → application services → domain layer (business rules, unit-tested, no framework imports) → persistence (Drizzle repositories). Express is used only in the HTTP/API layer. (NFR-7)
-- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR.
+- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)).
 - **Configuration:** environment variables, with a `.env.example` committed.
-- **Repo layout:** to be decided in [decisions/005-repo-layout.md](decisions/005-repo-layout.md).
+
+## Repo layout
+One repo holding independent projects ([decisions/005](decisions/005-repo-layout.md)):
+
+```
+backend/             standalone project (API, Dockerfile)
+frontend/            standalone project (static web UI)
+docs/                product, architecture, API contract, decisions
+docker-compose.yml   runs the backend and its database
+.github/             CI workflows, PR template
+```
+
+- `backend/` and `frontend/` each have their own `package.json`, lockfile, lint, format and test setup, and are installed, built and tested from their own folder. There is no root `package.json` and no shared code package.
+- The only thing they share is the API contract, `docs/api/openapi.yaml`, from which each generates its own types ([decisions/006](decisions/006-api-style.md)). Either project can be rebuilt, deployed or rewritten on its own as long as it keeps the contract.
 
 ## Data conventions
 Every table follows these rules. The concrete schema lives in the code (migrations / schema files, per [decisions/004-orm-and-migrations.md](decisions/004-orm-and-migrations.md)), not in a doc. The target conceptual model is [product/domain-model.md](product/domain-model.md).
@@ -45,10 +59,10 @@ Tables get the sync columns and money columns from shared schema helpers, and a 
 - **Seed data** for built-in rows (e.g. *Uncategorized*, *Ungrouped*, period types) is loaded by migrations or a seed step on startup.
 
 ## API
-Conventions in [api/conventions.md](api/conventions.md); the contract is the single [api/openapi.yaml](api/openapi.yaml).
+REST, contract-first ([decisions/006](decisions/006-api-style.md)). Conventions in [api/conventions.md](api/conventions.md); the contract is the single hand-written [api/openapi.yaml](api/openapi.yaml). The frontend generates its types and typed client from it (`openapi-typescript`, `openapi-fetch`); the backend generates its handler types from it and validates requests against it (`express-openapi-validator`). Errors are RFC 9457 Problem Details.
 
 ## CI and deployment pipelines
-CI only integrates PRs and never deploys (NFR-13). On every PR and every merge to `trunk`: install → lint → unit tests (backend and frontend) → build the backend Docker image and the frontend static bundle.
+CI only integrates PRs and never deploys (NFR-13). On every PR and every merge to `trunk`, each project is checked on its own: install → lint → unit tests → build (the Docker image for the backend, the static bundle for the frontend). A project's checks only do work when its folder changed (the backend also when the API contract changed).
 
 Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
 
@@ -64,12 +78,12 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).
 
 ## Testing approach
-Unit tests run in CI on every change (NFR-13). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
+Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|
-| 1 | Backend unit | Domain layer and services: budget math, statement cycles, FX estimates (NFR-7) | CI; nothing deployed, no framework or database |
-| 1 | Frontend unit | Pure logic and individual components | CI; nothing deployed |
+| 1 | Backend unit | Domain layer and services: budget math, statement cycles, FX estimates (NFR-7); dependencies mocked, no HTTP layer | CI; nothing deployed, no framework or database |
+| 1 | Frontend unit | TypeScript logic only, dependencies mocked; no DOM or component rendering | CI; nothing deployed, no browser |
 | 2 | Backend smoke | The API is up: health endpoint answers, database reachable, migrations applied, expected build version | Every deployment |
 | 2 | Frontend smoke | The UI loads in a browser without errors and reaches the API it is configured for | Every deployment |
 | 3 | Backend integration | API endpoints through HTTP down to persistence | A deployed test environment with a fresh database — *pending (E8)* |
