@@ -1,0 +1,184 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "typeAware": true
+  },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "import/no-cycle": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/require-await": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/domain/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^[^.#]",
+                "message": "domain/ imports no packages or Node modules."
+              },
+              {
+                "group": [
+                  "#in/**",
+                  "**/in/**",
+                  "#out/**",
+                  "**/out/**",
+                  "#config/**",
+                  "**/config/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "domain/ imports only from domain/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/domain/models/**",
+        "src/domain/ports/**",
+        "src/domain/errors/**",
+        "src/domain/services/**"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^[^.#]",
+                "message": "domain/ imports no packages or Node modules."
+              },
+              {
+                "group": [
+                  "#in/**",
+                  "**/in/**",
+                  "#out/**",
+                  "**/out/**",
+                  "#config/**",
+                  "**/config/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "domain/ imports only from domain/."
+              },
+              {
+                "group": ["**/use-cases/**"],
+                "message": "Only use cases sit on top of the rest of the core."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/**/*.test.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#in/**",
+                  "**/in/**",
+                  "#out/**",
+                  "**/out/**",
+                  "#config/**",
+                  "**/config/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "domain/ imports only from domain/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/in/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#out/**",
+                  "**/out/**",
+                  "#config/**",
+                  "**/config/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "in/ imports only from domain/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/out/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#in/**",
+                  "**/in/**",
+                  "#config/**",
+                  "**/config/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "out/ imports only from domain/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/config/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#domain/**",
+                  "**/domain/**",
+                  "#in/**",
+                  "**/in/**",
+                  "#out/**",
+                  "**/out/**",
+                  "#main/**",
+                  "**/main/**"
+                ],
+                "message": "config/ imports nothing else from src/."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
