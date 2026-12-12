@@ -3,6 +3,7 @@
 #
 #   kickoff.sh list <epic>                        open, unblocked stories of an epic as JSON
 #   kickoff.sh launch <issue> <model> [mode]      worktree + branch + Rex tab running claude
+#   kickoff.sh cleanup <issue>                    close the tab, remove the worktree and local branch
 #
 # <epic> is a roadmap ID (E8) or an issue number (4). [mode] is a claude permission mode, e.g. plan.
 # launch resumes a story whose branch or worktree already exists, and merges trunk into it first.
@@ -115,8 +116,36 @@ cmd_launch() {
       '{window_id, block_id: .block_ids[0], branch: $branch, worktree: $worktree, model: $model, agent: $agent}'
 }
 
+cmd_cleanup() {
+  local number="$1" branch head worktree windows window_id
+  branch="$(git -C "$repo_root" for-each-ref --format='%(refname:short)' "refs/heads/feature/${number}-*")"
+  [[ -n "$branch" ]] || die "no local branch for issue #${number}"
+  [[ "$branch" != *$'\n'* ]] || die "several local branches for issue #${number}"
+
+  head="$(git -C "$repo_root" rev-parse "$branch")"
+  gh pr list --head "$branch" --base "$base_branch" --state merged --json headRefOid --jq '.[].headRefOid' \
+    | grep -qx "$head" || die "no merged PR whose head is ${branch} (${head:0:7}); nothing was removed"
+
+  worktree="$(git -C "$repo_root" worktree list --porcelain \
+    | awk -v ref="branch refs/heads/${branch}" '/^worktree /{path=substr($0, 10)} $0 == ref {print path}')"
+  if [[ -n "$worktree" ]]; then
+    [[ "$(pwd -P)/" != "$(cd "$worktree" && pwd -P)/"* ]] || die "run cleanup from outside ${worktree}"
+    [[ -z "$(git -C "$worktree" status --porcelain)" ]] || die "uncommitted changes in ${worktree}; nothing was removed"
+  fi
+
+  windows="$(rex window ls --json)"
+  window_id="$(jq -r --arg name "#${number} ${branch#feature/${number}-}" \
+    '.windows[] | select(.label == $name) | .window_id' <<<"$windows")"
+  [[ -z "$window_id" ]] || rex window close "$window_id" >/dev/null
+
+  [[ -z "$worktree" ]] || git -C "$repo_root" worktree remove "$worktree"
+  git -C "$repo_root" branch --quiet -D "$branch"
+  echo "cleaned up #${number} (${branch})"
+}
+
 case "${1:-}" in
   list) [[ $# -eq 2 ]] || die "usage: kickoff.sh list <epic>"; cmd_list "$2" ;;
   launch) [[ $# -ge 3 ]] || die "usage: kickoff.sh launch <issue> <model> [mode]"; cmd_launch "$2" "$3" "${4:-}" ;;
-  *) die "usage: kickoff.sh list <epic> | launch <issue> <model> [mode]" ;;
+  cleanup) [[ $# -eq 2 ]] || die "usage: kickoff.sh cleanup <issue>"; cmd_cleanup "$2" ;;
+  *) die "usage: kickoff.sh list <epic> | launch <issue> <model> [mode] | cleanup <issue>" ;;
 esac
