@@ -22,6 +22,6 @@ Guide for Claude Code working on Presupollo.
 - **Sync-ready records**: client-generated UUIDs, `created_at`, `updated_at`, `deleted_at`, `version` (NFR-4).
 - **Business rules live in the backend domain layer** with unit tests (NFR-7).
 - **Backend and database run with `docker compose up`**; the frontend is a static build run with its dev server, never containerized (NFR-11).
-- **Living docs change in the same PR as the code**: new or changed endpoints update `docs/api/openapi.yaml`; architecture changes update `docs/architecture.md`. Docs describe the whole system, never one epic.
+- **Living docs change in the same PR as the code**: new or changed endpoints update `docs/api/openapi.yaml`; new or changed error types update `docs/api/errors.md`; architecture changes update `docs/architecture.md`. Docs describe the whole system, never one epic.
 - **Decisions**: when you make a design choice someone could later question, add a decision record in `docs/decisions/` (next number, template in its `README.md`).
 - **Requirement changes**: if implementation shows a requirement must change, update `vision-and-requirements.md` and add an entry to `docs/product/changelog.md`. Never renumber IDs.
