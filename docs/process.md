@@ -19,7 +19,7 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 
 Docs hold the **what** and the **living design**: each document describes the whole system as it is now, never one epic. GitHub holds the **plan** and the **progress**. Nothing in the docs tracks status or repeats an issue.
 
-**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml`; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md`. So `trunk` always describes what exists, and what an epic changed is the diff of its PRs.
+**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml` and regenerates the API types in both projects; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md`. So `trunk` always describes what exists, and what an epic changed is the diff of its PRs.
 
 ## The epic cycle
 
