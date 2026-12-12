@@ -109,6 +109,6 @@ Both follow `.claude/story-workflow.md`: read the issue, its epic and progress c
 
 **Editing a story myself.** A worktree is a normal folder: open `../presupollo-wt/<n>-<slug>` in the editor or `cd` into it. Git won't check out that story's branch anywhere else while the worktree exists. Take turns with the agent; don't edit a file while it is changing it.
 
-**Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session starts from the ticked criteria and that comment.
+**Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session works on every unticked criterion, wherever it is in the list, using that comment for context.
 
 **Cleanup.** After a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree. It closes the story's Rex tab, removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.

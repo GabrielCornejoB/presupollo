@@ -6,7 +6,7 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 
 ## Start
 
-1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them. Ticked acceptance criteria were met and pushed by an earlier session; the unticked ones are what is left.
+1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them. Ticked acceptance criteria were met and pushed by an earlier session. What is left is every unticked criterion, wherever it is in the list: criteria are not met in order, so a tick on a later one says nothing about the earlier ones.
 2. Find its parent epic (`gh api repos/{owner}/{repo}/issues/<n>/parent`) and read it with `gh issue view <epic> --comments`. The epic holds the goal, requirement IDs, scope and exit criteria; design drafts live in the comments.
 3. If the branch already has work, read it: `git log --oneline origin/trunk..HEAD` and `git diff origin/trunk...HEAD --stat`.
 4. Read what CLAUDE.md asks you to read first, then only the docs this story touches.
@@ -24,6 +24,7 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 The checkboxes under `## Acceptance criteria` in the issue body are the story's progress. Keep them true, so a new session can tell what is left from the issue alone.
 
 - `.claude/scripts/criteria.sh <n>` lists them, numbered; `.claude/scripts/criteria.sh <n> <k>...` ticks criteria `k`.
+- Criteria can be met in any order; tick each one on its own, never a range.
 - When a criterion is met and committed, propose pushing. Right after a push, tick every criterion the pushed commits meet, and only those: a criterion met only in local commits or uncommitted files stays unticked.
 - Never untick or reword a criterion. If one turns out wrong or no longer applies, tell the user.
 
