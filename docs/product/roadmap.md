@@ -13,7 +13,7 @@ flowchart LR
 
 | Epic | Goal | Requirement IDs | GitHub epic |
 |---|---|---|---|
-| **E0 Foundations** | Everything needed to start building: stack decisions, repo layout, Docker Compose, CI on GitHub Actions, a sync-ready starting data model, API conventions, unit tests in CI, and a walking skeleton (backend + UI + DB running locally). No release: there is nothing to use yet. | NFR-4, NFR-6, NFR-7, NFR-8, NFR-9, NFR-11, NFR-12, NFR-13 | _TBD_ |
+| **E0 Foundations** | Everything needed to start building: stack decisions, repo layout, Docker Compose, CI on GitHub Actions, a sync-ready starting data model, API conventions, unit tests in CI, and a walking skeleton (backend + UI + DB running locally). No release: there is nothing to use yet. | NFR-4, NFR-6, NFR-7, NFR-8, NFR-9, NFR-11, NFR-12, NFR-13 | [#4](https://github.com/GabrielCornejoB/presupollo/issues/4) |
 | **E1 Log my spending** | Record expenses and see them. Categories and groups, one default account, expense CRUD, and a filterable list. The UI is in English and Spanish from its first screens. | TX-1, TX-2, TX-4, CAT-1, CAT-1a, CAT-1b, CAT-1c, CAT-2, CAT-3, CAT-3a, PM-4, I18N-1, I18N-2, I18N-3 | _TBD_ |
 | **E2 Accounts & money movement** | Several cash and savings accounts with balances and archiving; income and transfers; the To review screen. | PM-1, PM-2, PM-3, PM-5, TX-3, CAT-5 | _TBD_ |
 | **E3 Budgets basics** | Monthly and yearly budgets per category, with a default period type per category and budget vs. actual. | BUD-0, BUD-1, BUD-1a, BUD-1b, BUD-2, BUD-2a, BUD-2b, BUD-2c, BUD-3, BUD-5 | _TBD_ |
