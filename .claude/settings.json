@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.claude/skills/kickoff/kickoff.sh:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh api repos/{owner}/{repo}/issues/:*)",
+      "Bash(git worktree list:*)",
+      "Bash(rex window ls:*)"
+    ]
+  }
+}
