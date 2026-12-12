@@ -12,7 +12,7 @@ https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#VALI
 
 Each entry gives:
 - **Status:** the HTTP status code.
-- **Title:** the fixed `title` sent with it.
+- **Title:** the `title` sent with it, in English. The backend holds its English and Spanish texts and answers in the language negotiated with `Accept-Language` ([conventions](conventions.md#language-of-error-texts)); adding an error adds both.
 - **When:** what causes it.
 - **How to fix:** what the client or user can do about it.
 - **Extension members:** the members it sends besides the five standard ones, or "none".
@@ -27,7 +27,7 @@ Errors that any endpoint can return, not tied to a business rule.
 - **When:** the request doesn't match the API contract (`openapi.yaml`): a missing or unknown field, a wrong type or format, a value out of range.
 - **How to fix:** correct the fields listed in `errors` and send the request again.
 - **Extension members:**
-  - `errors`: array with one entry per invalid field. Each entry has a `detail` (English, for developers) and either a `pointer` (a JSON Pointer into the request body, e.g. `#/amount/amountMinor`) or a `parameter` (the name of the invalid query or path parameter).
+  - `errors`: array with one entry per invalid field. Each entry has a `detail` (in the response language, written for the user) and either a `pointer` (a JSON Pointer into the request body, e.g. `#/amount/amountMinor`) or a `parameter` (the name of the invalid query or path parameter).
 
 <a id="NOT_FOUND"></a>
 ### NOT_FOUND

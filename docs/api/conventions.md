@@ -52,18 +52,45 @@ Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Det
 | Member | Value |
 |---|---|
 | `type` | URI of the error's entry in [errors.md](errors.md) on `trunk`: `https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#<ID>`. The fragment is the error's ID. |
-| `title` | Fixed short English summary of the error type, the same every time. |
+| `title` | Short summary of the error type, written for the user, in the response language. The same for every occurrence of the type. |
 | `status` | The HTTP status code, repeated. |
-| `detail` | English explanation of this occurrence, for developers. |
+| `detail` | Explanation of this occurrence, written for the user, in the response language. |
 | `instance` | The request path. |
 
 An error type may add **extension members** (like `errors` above). Each type sends only the extension members its entry in [errors.md](errors.md) lists; members it doesn't define are left out, not sent as `null`. The "always present, `null` when empty" rule for resources doesn't apply to errors.
 
 **Rules.**
 - Every error type has an ID in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`) and an entry in [errors.md](errors.md): status, title, when it happens, how to fix it and its extension members. A PR that adds or changes an error updates errors.md in the same PR.
-- Clients act on the ID only (the fragment of `type`). The UI shows a translated message chosen by that ID (I18N-1), never `title` or `detail`.
+- Clients decide what to do (retry, go back, reload) from the ID (the fragment of `type`), never by parsing `title` or `detail`.
+- The UI shows `title`, `detail` and the `detail` of each entry in `errors` as they come. It holds no error texts of its own ([decisions/010](../decisions/010-error-message-language.md)).
 - A request that doesn't match the contract returns [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR). A broken business rule returns its own error, not `VALIDATION_ERROR`.
-- Anything unexpected returns [`INTERNAL_ERROR`](errors.md#INTERNAL_ERROR) and never exposes internals (stack traces, SQL).
+- Anything unexpected returns [`INTERNAL_ERROR`](errors.md#INTERNAL_ERROR) and never exposes internals (stack traces, SQL). Internals go to the server logs.
+
+### Language of error texts
+The language of `title` and `detail` (and the `detail` of each `errors` entry) is negotiated with the `Accept-Language` request header, as RFC 9457 suggests (I18N-1, I18N-2):
+
+- The frontend sends `Accept-Language` with the language the user chose in the app (I18N-3), not the browser's default.
+- The backend picks the best supported language from the header (`en`, `es`), honoring `q` weights. With no header, or no supported language in it, it answers in English (I18N-2). Same if a text has no translation yet in the chosen language.
+- The response says which language it used with `Content-Language` (e.g. `Content-Language: es`) and sends `Vary: Accept-Language`.
+- Translations of every error text live in the backend, in English and Spanish. Adding an error type adds its texts in both.
+
+```http
+GET /api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+Accept-Language: es
+
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+Content-Language: es
+Vary: Accept-Language
+
+{
+  "type": "https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#NOT_FOUND",
+  "title": "No se encontró el recurso",
+  "status": 404,
+  "detail": "La transacción no existe o fue eliminada.",
+  "instance": "/api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90"
+}
+```
 
 ## Pagination
 Lists that grow (e.g. transactions) are paginated with a page token:
