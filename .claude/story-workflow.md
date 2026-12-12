@@ -6,11 +6,11 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 
 ## Start
 
-1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them.
+1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them. Ticked acceptance criteria were met and pushed by an earlier session. What is left is every unticked criterion, wherever it is in the list: criteria are not met in order, so a tick on a later one says nothing about the earlier ones.
 2. Find its parent epic (`gh api repos/{owner}/{repo}/issues/<n>/parent`) and read it with `gh issue view <epic> --comments`. The epic holds the goal, requirement IDs, scope and exit criteria; design drafts live in the comments.
 3. If the branch already has work, read it: `git log --oneline origin/trunk..HEAD` and `git diff origin/trunk...HEAD --stat`.
 4. Read what CLAUDE.md asks you to read first, then only the docs this story touches.
-5. Summarize to the user, in a few lines: what the story asks, its acceptance criteria, what is out of scope, what is already done, and your plan. Wait for the user to agree before changing files.
+5. Summarize to the user, in a few lines: what the story asks, its acceptance criteria (which are ticked), what is out of scope, what is already done, and your plan. If the branch and the ticks disagree, say so. Wait for the user to agree before changing files.
 
 ## While working
 
@@ -18,6 +18,15 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 - Follow every convention in CLAUDE.md: requirement IDs in commits and code, money as integer minor units, sync-ready records, business rules in the backend domain layer with unit tests, living docs and decision records in the same branch.
 - Commit in small steps on your branch with conventional commit messages that reference the requirement IDs.
 - If you find the story is blocked, too big, or the requirements must change, stop and tell the user instead of working around it.
+
+## Acceptance criteria
+
+The checkboxes under `## Acceptance criteria` in the issue body are the story's progress. Keep them true, so a new session can tell what is left from the issue alone.
+
+- `.claude/scripts/criteria.sh <n>` lists them, numbered; `.claude/scripts/criteria.sh <n> <k>...` ticks criteria `k`.
+- Criteria can be met in any order; tick each one on its own, never a range.
+- When a criterion is met and committed, propose pushing. Right after a push, tick every criterion the pushed commits meet, and only those: a criterion met only in local commits or uncommitted files stays unticked.
+- Never untick or reword a criterion. If one turns out wrong or no longer applies, tell the user.
 
 ## Board status
 
@@ -31,11 +40,12 @@ The story's Status on the GitHub Project moves with the work:
 
 ## Pausing
 
-When the user says the session will stop before the story is done, push the branch and add a comment to the issue with what is done, what is decided and what is left, so the next session can pick it up.
+When the user says the session will stop before the story is done, push the branch, tick the criteria it now meets, and add a comment to the issue with what is done, what is decided and what is left, so the next session can pick it up.
 
 ## Finish
 
 1. Run the linters and tests that exist and make them pass.
-2. Ask the user before pushing. Then push and open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
-3. Move the story to In review (see above).
-4. Never merge the PR.
+2. Ask the user before pushing. Then push, tick the criteria the branch now meets, and check that every criterion is ticked; if one is not, tell the user why before opening the PR.
+3. Open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
+4. Move the story to In review (see above).
+5. Never merge the PR.
