@@ -2,6 +2,10 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-11 — Unit tests are logic-only
+
+- Rewrote **NFR-13**: frontend unit tests cover TypeScript logic only, with no component or DOM tests (previously "logic, components"), and backend unit tests cover the domain rules and services, with no HTTP-layer tests. Unit tests are granular and black-box, with every dependency mocked and no I/O. Reason: screens, routes, request validation and persistence are covered by the UI and integration tests that run against a deployment (NFR-14), so unit tests stay small and fast. See [decision 008](../decisions/008-testing-tools.md).
+
 ## 2026-12-10 — Multi-language UI
 
 - Added section 4.12 with **I18N-1** to **I18N-3**: the UI can be shown in several languages, English by default and as fallback, and I can switch language from the app. Added decision **D19**. Languages to start: English and Spanish. Decision record 002 (frontend framework) now weighs i18n support. Mapped to E1, so every screen uses translations from the first one.
