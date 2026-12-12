@@ -98,56 +98,56 @@ HTTP → middlewares → Router → Handler → HttpMapper
 ```ts
 // domain/ports/account.repository.ts
 export interface AccountRepository {
-  findById(id: string): Promise<Account | null>;
+    findById(id: string): Promise<Account | null>;
 }
 
 // domain/use-cases/account.use-case.ts
 export class AccountUseCase {
-  private readonly accounts: AccountRepository;
+    private readonly accounts: AccountRepository;
 
-  constructor(accounts: AccountRepository) {
-    this.accounts = accounts;
-  }
+    constructor(accounts: AccountRepository) {
+        this.accounts = accounts;
+    }
 
-  async getById(id: string): Promise<Account> {
-    const account = await this.accounts.findById(id);
-    if (!account) throw new NotFoundError('account', id);
-    return account;
-  }
+    async getById(id: string): Promise<Account> {
+        const account = await this.accounts.findById(id);
+        if (!account) throw new NotFoundError('account', id);
+        return account;
+    }
 }
 
 // out/drizzle/repositories/account.repository-adapter.ts
 export class AccountRepositoryAdapter implements AccountRepository {
-  private readonly db: Database;
-  private readonly dao: AccountDrizzleDao;
-  private readonly mapper: AccountDrizzleMapper;
+    private readonly db: Database;
+    private readonly dao: AccountDrizzleDao;
+    private readonly mapper: AccountDrizzleMapper;
 
-  constructor(db: Database, dao: AccountDrizzleDao, mapper: AccountDrizzleMapper) {
-    this.db = db;
-    this.dao = dao;
-    this.mapper = mapper;
-  }
+    constructor(db: Database, dao: AccountDrizzleDao, mapper: AccountDrizzleMapper) {
+        this.db = db;
+        this.dao = dao;
+        this.mapper = mapper;
+    }
 
-  async findById(id: string): Promise<Account | null> {
-    const entity = this.dao.findById(this.db, id);
-    return entity ? this.mapper.toDomain(entity) : null;
-  }
+    async findById(id: string): Promise<Account | null> {
+        const entity = this.dao.findById(this.db, id);
+        return entity ? this.mapper.toDomain(entity) : null;
+    }
 }
 
 // in/http/handlers/account.handler.ts
 export class AccountHandler {
-  private readonly accounts: AccountUseCase;
-  private readonly mapper: AccountHttpMapper;
+    private readonly accounts: AccountUseCase;
+    private readonly mapper: AccountHttpMapper;
 
-  constructor(accounts: AccountUseCase, mapper: AccountHttpMapper) {
-    this.accounts = accounts;
-    this.mapper = mapper;
-  }
+    constructor(accounts: AccountUseCase, mapper: AccountHttpMapper) {
+        this.accounts = accounts;
+        this.mapper = mapper;
+    }
 
-  getById = async (req: Request<{ id: string }>, res: Response) => {
-    const account = await this.accounts.getById(req.params.id);
-    res.json(this.mapper.toResponse(account));
-  };
+    getById = async (req: Request<{ id: string }>, res: Response) => {
+        const account = await this.accounts.getById(req.params.id);
+        res.json(this.mapper.toResponse(account));
+    };
 }
 ```
 
