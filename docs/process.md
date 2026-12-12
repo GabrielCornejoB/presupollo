@@ -66,7 +66,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 |---|---|---|
 | **Backlog** | Not started. Whether it can start is given by its blockers, not by a column. | Default for new issues |
 | **In progress** | A branch exists and someone (me or an agent session) is working on it. | kickoff, when it starts or resumes the story's session |
-| **In review** | Its PR is open. | The story's agent, right after opening the PR |
+| **In review** | Its PR is open. | The story's agent right after opening the PR, or GitHub when a PR is linked to the issue |
 | **Done** | Closed, usually by its PR merging. | GitHub's built-in Project workflow |
 
 There is no "Ready" column: "ready to be picked up" is exactly "open and not blocked", which GitHub's blocked-by relationships already say and kickoff checks.
@@ -77,10 +77,20 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 - Every story is built on its own short-lived branch off `trunk`, named `feature/<issue-number>-<short-slug>` (e.g. `feature/14-docker-compose`).
 - Changes reach `trunk` **only through a pull request**. No direct pushes.
 - Keep branches small and merge them quickly; a story that is too big for one short-lived branch should be split.
+- Bugs use the same branch naming as stories. Feedback issues get no branch: they turn into requirement changes or new stories.
+
+**Pull requests:** commit freely on the branch, so the PR shows how the work evolved. PRs are always **squash-merged**, so `trunk` gets one commit per PR, and the merged branch is deleted on GitHub. The PR body follows the [template](../.github/pull_request_template.md), whose checklist is the Definition of Done; tick a line that doesn't apply and mark it "n/a".
 
 **Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed, its exit criteria are met, and its release checklist is done; it ships as a GitHub Release with release notes (except E0).
 
-> Still to define, when needed: labels, issue forms, the PR template with its Definition of Done checklist, and branch naming for bugs and feedback.
+**Labels** only configure how an agent works on an issue; issue types already say what kind of work it is.
+
+| Label | Effect on kickoff |
+|---|---|
+| `mode:pair` | Starts the `pair-story-worker` agent. |
+| `model:opus`, `model:sonnet`, `model:haiku` | Uses that model instead of choosing one. |
+
+**Issue forms** are not used: I'm the only one filing issues.
 
 ## Working with agents
 
@@ -101,4 +111,4 @@ Both follow `.claude/story-workflow.md`: read the issue, its epic and progress c
 
 **Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session starts from it.
 
-**Cleanup.** After a story's PR merges: `git worktree remove ../presupollo-wt/<n>-<slug>` and `git branch -d feature/<n>-<slug>`.
+**Cleanup.** After a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree. It closes the story's Rex tab, removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.
