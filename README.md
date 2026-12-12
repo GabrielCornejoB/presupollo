@@ -6,6 +6,29 @@ Presupollo is a personal finance app for a single user: it records transactions 
 
 [`backend/`](backend/README.md) is the API and [`frontend/`](frontend/README.md) is the web UI. Each is installed, checked and tested from its own folder.
 
+## Run it locally
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose, and the Node version in [`frontend/.nvmrc`](frontend/.nvmrc) (`nvm install`). No `.env` file is needed.
+
+Start the API and its database, from the repo root:
+
+```sh
+docker compose up
+```
+
+Then, in a second terminal, start the web UI:
+
+```sh
+cd frontend
+nvm use
+npm install
+npm run dev
+```
+
+The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and the dev server proxies `/api` to it.
+
+`docker compose up` rebuilds the image on every start; restart it to pick up backend changes. `docker compose down` stops it and keeps the database, which lives in a Docker volume; `docker compose down -v` deletes the database too.
+
 ## Docs map
 
 | Document | What it is |

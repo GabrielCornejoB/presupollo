@@ -9,6 +9,8 @@ npm install
 npm run dev     # start the dev server
 ```
 
+The dev server proxies `/api` to the API on `localhost:3000`; see the [README](../README.md#run-it-locally) for how to start it.
+
 | Command         | Does                                                                  |
 | --------------- | --------------------------------------------------------------------- |
 | `npm run check` | Check formatting, lint and types                                      |
