@@ -34,7 +34,7 @@
                     {
                         "patterns": [
                             {
-                                "regex": "^@/(app|features)/",
+                                "regex": "^#(app|features)/",
                                 "message": "A feature imports only its own files (relative) and shared folders."
                             },
                             {
@@ -54,7 +54,7 @@
                     {
                         "patterns": [
                             {
-                                "regex": "^@/(app|features)/",
+                                "regex": "^#(app|features)/",
                                 "message": "A feature imports only its own files (relative) and shared folders."
                             },
                             {
@@ -74,7 +74,7 @@
                     {
                         "patterns": [
                             {
-                                "regex": "(^@/|/)(app|features)/",
+                                "regex": "(^#|/)(app|features)/",
                                 "message": "Shared folders don't import app/ or features/."
                             }
                         ]

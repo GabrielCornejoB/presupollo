@@ -1,6 +1,5 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
-
-import { HomeScreen } from '@/features/home/home-screen.tsx';
+import { HomeScreen } from '#features/home/home-screen.tsx';
 
 const rootRoute = createRootRoute({ component: Outlet });
 

@@ -34,7 +34,7 @@ frontend/src/
 | Shared folders (`components/`, `lib/`, `config/`) | Shared folders |
 
 - Features never import each other. What two features need moves to a shared folder.
-- Inside a feature, imports are relative. Everything else uses `@/`.
+- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#features/*`, `#components/*`, `#lib/*`, `#config/*`, `#hooks/*`) from `package.json`, with the file extension, as in the backend.
 - A lint rule enforces both. It expects a feature to be at most one folder deep.
 
 ## Components
