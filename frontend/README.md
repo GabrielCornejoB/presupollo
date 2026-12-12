@@ -1,6 +1,6 @@
 # Frontend
 
-The Presupollo web UI: React and TypeScript, built with Vite into static files. Routing is TanStack Router, with routes defined in `src/router.tsx`.
+The Presupollo web UI: React and TypeScript, built with Vite into static files. Routing is TanStack Router, with routes defined in `src/app/router.tsx`. How the code is organized: [docs/frontend-architecture.md](../docs/frontend-architecture.md).
 
 Needs the Node version in `.nvmrc` (`nvm use`). Run everything from this folder.
 
