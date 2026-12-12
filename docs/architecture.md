@@ -14,8 +14,8 @@ flowchart LR
   GH[GitHub Actions CI] -->|lint, test, build API image + UI bundle| Repo[(GitHub repo)]
 ```
 
-- **Backend:** TypeScript on Node.js LTS with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)).
-- **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)).
+- **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
+- **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)). Components are shadcn/ui on Base UI, styled with Tailwind CSS ([decisions/013](decisions/013-ui-components.md)).
 - **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file on a Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
 - **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by the API on startup.
 
@@ -24,7 +24,7 @@ The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](d
 ## Components
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
 - **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)).
-- **Configuration:** environment variables, with a `.env.example` committed.
+- **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
 
 ## Repo layout
 One repo holding independent projects ([decisions/005](decisions/005-repo-layout.md)):
@@ -37,7 +37,7 @@ docker-compose.yml   runs the backend and its database
 .github/             CI workflows, PR template
 ```
 
-- `backend/` and `frontend/` each have their own `package.json`, lockfile, lint, format and test setup, and are installed, built and tested from their own folder. There is no root `package.json` and no shared code package.
+- `backend/` and `frontend/` each have their own `package.json`, lockfile, lint, format and test setup, and are installed, built and tested from their own folder. There is no root `package.json` and no shared code package. Both use Oxlint and Prettier ([decisions/012](decisions/012-linting-and-formatting.md)), run with `npm run check` and `npm run fix`, and pin the Node version in `.nvmrc`.
 - The only thing they share is the API contract, `docs/api/openapi.yaml`, from which each generates its own types ([decisions/006](decisions/006-api-style.md)). Either project can be rebuilt, deployed or rewritten on its own as long as it keeps the contract.
 
 ## Data conventions
