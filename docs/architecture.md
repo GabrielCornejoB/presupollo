@@ -22,7 +22,7 @@ flowchart LR
 The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](decisions/007-frontend-hosting.md)). Locally it runs with its dev server, which proxies API calls to the API container. Once deployed it is a static bundle served from static hosting.
 
 ## Components
-- **Backend layers:** HTTP/API layer → application services → domain layer (business rules, unit-tested, no framework imports) → persistence (Drizzle repositories). Express is used only in the HTTP/API layer. (NFR-7)
+- **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
 - **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)).
 - **Configuration:** environment variables, with a `.env.example` committed.
 
@@ -82,7 +82,7 @@ Unit tests run in CI on every change (NFR-13), with Vitest in both projects. The
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|
-| 1 | Backend unit | Domain layer and services: budget math, statement cycles, FX estimates (NFR-7); dependencies mocked, no HTTP layer | CI; nothing deployed, no framework or database |
+| 1 | Backend unit | Domain layer (use cases and services): budget math, statement cycles, FX estimates (NFR-7); dependencies mocked, no HTTP layer | CI; nothing deployed, no framework or database |
 | 1 | Frontend unit | TypeScript logic only, dependencies mocked; no DOM or component rendering | CI; nothing deployed, no browser |
 | 2 | Backend smoke | The API is up: health endpoint answers, database reachable, migrations applied, expected build version | Every deployment |
 | 2 | Frontend smoke | The UI loads in a browser without errors and reaches the API it is configured for | Every deployment |
