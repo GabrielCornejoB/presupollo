@@ -54,4 +54,10 @@ Reply with a short table: issue, title, agent, model, mode, branch, new or resum
 
 ## Cleanup (only when the user asks)
 
-After a story's PR merges, remove its worktree and branch: `git worktree remove ../presupollo-wt/<n>-<slug>` and `git branch -d feature/<n>-<slug>`. Close its Rex tab only if the user asks.
+After a story's PR merges, run from outside its worktree:
+
+```sh
+.claude/skills/kickoff/kickoff.sh cleanup <issue>
+```
+
+It closes the story's Rex tab, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. If it refuses, report why; do not force it.
