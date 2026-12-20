@@ -5,19 +5,49 @@ How Presupollo is built today. This is a living document: update it in the same 
 ## Overview
 ```mermaid
 flowchart LR
-  UI[Web UI static build<br/>React + Vite] -->|HTTP/JSON| API[Backend API container<br/>TypeScript + Express 5]
-  API -->|Drizzle ORM| DB[(SQLite file<br/>on a Docker volume)]
-  MIG[Migrate step<br/>one-shot container] -->|migrations + seed| DB
-  subgraph docker compose
-    MIG
-    API
-    DB
+  subgraph browser [Browser]
+    UI[Web UI<br/>React + Vite<br/>TanStack Router + Query]
   end
-  GH[GitHub Actions CI] -->|lint, test, build API image + UI bundle| Repo[(GitHub repo)]
+  subgraph dev [Vite dev server, locally]
+    PROXY["/api proxy"]
+  end
+  subgraph compose [docker compose]
+    MIG[migrate<br/>one-shot container] -->|migrations + seed| DB
+    API[api container<br/>Node.js + Express 5] -->|Drizzle ORM| DB[(SQLite file<br/>on a Docker volume)]
+  end
+  CONTRACT[[docs/api/openapi.yaml]]
+  UI -->|HTTP/JSON, openapi-fetch| PROXY -->|localhost:3000| API
+  CONTRACT -. generated types .-> UI
+  CONTRACT -. generated types + request validation .-> API
+  GH[GitHub Actions CI] -->|lint, types match contract, test, build API image + UI bundle| Repo[(GitHub repo)]
+```
+
+A request, such as the health page reading `GET /api/v1/health`, crosses every piece: the screen's hook calls the typed client, the dev server proxies `/api` to the API container, the request validator checks it against the contract, and the handler calls a use case that reads SQLite through a repository adapter. The answer is the JSON resource or, for any error, a Problem Details object that the UI shows as it comes.
+
+```mermaid
+sequenceDiagram
+  participant S as HealthScreen (useHealth)
+  participant C as api/ client (openapi-fetch)
+  participant V as Validator + HealthRouter
+  participant U as HealthUseCase
+  participant R as Repository adapters
+  participant D as SQLite
+  S->>C: fetchHealth()
+  C->>V: GET /api/v1/health
+  V->>U: HealthHandler → check()
+  U->>R: countPending(), find()
+  R->>D: __drizzle_migrations, app_info
+  D-->>R: rows
+  R-->>U: 0 pending, AppInfo
+  U-->>V: AppHealth
+  V-->>C: 200 { status: "up", name, appVersion, buildVersion }
+  C-->>S: Health
+  Note over U,V: a failed check throws ServiceUnavailableError → 503 problem+json
+  Note over C,S: problem+json → ApiProblem (title, detail shown); no answer → ApiUnreachable
 ```
 
 - **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
-- **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)). Components are shadcn/ui on Base UI, styled with Tailwind CSS ([decisions/013](decisions/013-ui-components.md)).
+- **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, TanStack Query for server data ([decisions/018](decisions/018-frontend-server-data.md)), react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)). Components are shadcn/ui on Base UI, styled with Tailwind CSS ([decisions/013](decisions/013-ui-components.md)).
 - **Database:** SQLite ([decisions/003](decisions/003-database.md)) through `better-sqlite3` ([decisions/017](decisions/017-sqlite-driver.md)). The database is a file in `/data`, a named Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
 - **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by a separate migrate step, never by the API ([decisions/016](decisions/016-migrations-as-a-separate-step.md)).
 
@@ -27,7 +57,8 @@ The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](d
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
 - **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with screens composing presentational components: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
 - **Running locally:** `docker compose up` builds the backend image from `backend/Dockerfile`, rebuilding on every start so it never runs old code. It runs the image twice: first as the one-shot `migrate` service, then as the `api` service once `migrate` has exited successfully. The port is published on localhost only. The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
-- **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
+- **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public. The backend's `BUILD_VERSION` is a Docker build argument, reported by the health endpoint.
+- **Health:** `GET /api/v1/health` answers `200` with `status: "up"`, the app name and version from the seeded `app_info` row, and the build version. It answers `503` [`SERVICE_UNAVAILABLE`](api/errors.md#SERVICE_UNAVAILABLE) when the database can't be read, has pending migrations or lacks the row. The UI's `/health` page shows it; the backend smoke tests (E8) will call it.
 
 ## Repo layout
 One repo holding independent projects ([decisions/005](decisions/005-repo-layout.md)):
@@ -84,13 +115,13 @@ CI only integrates and never deploys or pushes images (NFR-13). One workflow, `.
 
 | Job | Action | Steps |
 |---|---|---|
-| `Backend` | `.github/actions/backend/` | install (`npm ci`) → `npm run check` (format, lint, types) → `npm test` → build the Docker image without pushing it |
-| `Frontend` | `.github/actions/frontend/` | install (`npm ci`) → `npm run check` → `npm test` → `npm run build` (static bundle) |
+| `Backend` | `.github/actions/backend/` | install (`npm ci`) → API types match the contract → `npm run check` (format, lint, types) → `npm test` → build the Docker image without pushing it |
+| `Frontend` | `.github/actions/frontend/` | install (`npm ci`) → API types match the contract → `npm run check` → `npm test` → `npm run build` (static bundle) |
 
 - Each job first lists the changed files with `git diff HEAD^1 HEAD`. On a PR that is the merge commit against `trunk`; on `trunk` it is the squash-merged commit, which relies on `trunk` only taking squash merges. If nothing under the project's folder or `docs/api/` changed, the project's action is skipped and the job passes, noting it in the run summary.
 - Both jobs always report, so `Backend` and `Frontend` are required checks on `trunk` and only a failing one blocks a merge.
 - The workflow can only read the repo, uses no secrets and only GitHub's own actions, doesn't keep the token in the checkout (so install scripts can't read it), and cancels superseded runs of the same ref.
-- Checking that a project's committed API types match the contract will be added with the API type generation.
+- **API types match the contract:** each job runs `npm run generate:api` and fails if that changes any file in the project, so types that are stale against `docs/api/openapi.yaml` can't reach `trunk` ([decisions/006](decisions/006-api-style.md)).
 
 Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
 
