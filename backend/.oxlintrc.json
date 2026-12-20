@@ -179,6 +179,13 @@
                     }
                 ]
             }
+        },
+        {
+            "files": ["src/**/*.test.ts"],
+            "rules": {
+                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/no-unsafe-class-instance-assignment": "off"
+            }
         }
     ]
 }
