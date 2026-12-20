@@ -63,7 +63,7 @@ Tables get the sync columns and money columns from shared schema helpers, and a 
 REST, contract-first ([decisions/006](decisions/006-api-style.md)). Conventions in [api/conventions.md](api/conventions.md); the contract is the single hand-written [api/openapi.yaml](api/openapi.yaml). Both projects generate TypeScript types from it (`openapi-typescript`) and commit them: the frontend uses them in its typed client (`openapi-fetch`), the backend in its handlers, and the backend also validates requests against the spec at runtime (`express-openapi-validator`). A PR that changes the spec regenerates the types in both projects. Errors are RFC 9457 Problem Details; every error type the backend returns is listed in [api/errors.md](api/errors.md). Error texts are translated by the backend, in the language the client asks for with `Accept-Language` ([decisions/010](decisions/010-error-message-language.md)).
 
 ## CI and deployment pipelines
-CI only integrates and never deploys or pushes images (NFR-13). Each project has its own workflow in `.github/workflows/`, run on every PR and every push to `trunk` that touches the project's folder, `docs/api/` or the workflow file itself:
+CI only integrates and never deploys or pushes images (NFR-13). Each project has its own workflow in `.github/workflows/`, run on every PR and every push to `trunk`. On a PR, a first `Changes` job lists the PR's files and the project's job only runs if any is in the project's folder, `docs/api/` or the workflow file itself; otherwise it is skipped. On `trunk` both always run:
 
 | Workflow | Steps |
 |---|---|
@@ -71,7 +71,7 @@ CI only integrates and never deploys or pushes images (NFR-13). Each project has
 | `frontend-ci.yml` (job `Frontend`) | install (`npm ci`) → `npm run check` → `npm test` → `npm run build` (static bundle) |
 
 - The workflows only have read access to the repo, use no secrets and cancel superseded runs of the same ref.
-- A required check whose workflow is skipped by a path filter stays pending forever. So each workflow has a companion (`*-ci-skipped.yml`) that triggers on the opposite paths and passes a job with the same name; the `Backend` and `Frontend` checks are therefore required on `trunk` for every PR.
+- The `Backend` and `Frontend` jobs are required checks on `trunk`. A job skipped by its condition counts as passing, so a PR that doesn't touch a project can still merge, and only a failing check blocks.
 - Checking that a project's committed API types match the contract will be added with the API type generation.
 
 Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
