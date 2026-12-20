@@ -1,13 +1,23 @@
+x-backend-image: &backend-image
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  pull_policy: build
+  volumes:
+    - data:/data
+
 services:
+  migrate:
+    <<: *backend-image
+    command: ['node', 'src/main/migrate.ts']
+
   api:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    pull_policy: build
+    <<: *backend-image
     ports:
       - '127.0.0.1:3000:3000'
-    volumes:
-      - data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   data:

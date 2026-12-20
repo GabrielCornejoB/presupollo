@@ -1,4 +1,12 @@
-import { env, httpApp } from './container.ts';
+import { env, httpApp, migrator } from './container.ts';
+
+const pending = migrator.pendingMigrationCount();
+if (pending > 0) {
+    console.error(
+        `Database ${env.databasePath} has ${pending} pending migration(s). Run the migrate step first.`,
+    );
+    process.exit(1);
+}
 
 const server = httpApp.express.listen(env.port, (error) => {
     if (error) throw error;
