@@ -53,5 +53,13 @@ Errors that any endpoint can return, not tied to a business rule.
 - **How to fix:** nothing the client can change; try again later and check the server logs.
 - **Extension members:** none.
 
+<a id="SERVICE_UNAVAILABLE"></a>
+### SERVICE_UNAVAILABLE
+- **Status:** 503
+- **Title:** The service is not available
+- **When:** the API is running but can't serve requests: its database can't be read, has pending migrations, or lacks its built-in records. Returned by `GET /health`; `detail` says which check failed.
+- **How to fix:** nothing the client can change; try again later. On the server, check the database and run the migrate step.
+- **Extension members:** none.
+
 ## Business rule errors
 None yet. Each business rule the backend enforces gets its own error here, named after the rule (e.g. `BUDGET_PERIOD_CLOSED`), with the requirement ID it comes from.
