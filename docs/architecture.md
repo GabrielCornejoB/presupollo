@@ -7,7 +7,9 @@ How Presupollo is built today. This is a living document: update it in the same 
 flowchart LR
   UI[Web UI static build<br/>React + Vite] -->|HTTP/JSON| API[Backend API container<br/>TypeScript + Express 5]
   API -->|Drizzle ORM| DB[(SQLite file<br/>on a Docker volume)]
+  MIG[Migrate step<br/>one-shot container] -->|migrations + seed| DB
   subgraph docker compose
+    MIG
     API
     DB
   end
@@ -16,15 +18,15 @@ flowchart LR
 
 - **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
 - **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)). Components are shadcn/ui on Base UI, styled with Tailwind CSS ([decisions/013](decisions/013-ui-components.md)).
-- **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file in `/data`, a named Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
-- **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by the API on startup.
+- **Database:** SQLite ([decisions/003](decisions/003-database.md)) through `better-sqlite3` ([decisions/017](decisions/017-sqlite-driver.md)). The database is a file in `/data`, a named Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
+- **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by a separate migrate step, never by the API ([decisions/016](decisions/016-migrations-as-a-separate-step.md)).
 
 The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](decisions/007-frontend-hosting.md)). Locally it runs with its dev server, which proxies `/api` to the API container on `localhost:3000`. Once deployed it is a static bundle served from static hosting.
 
 ## Components
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
 - **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with screens composing presentational components: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
-- **Running locally:** `docker compose up` builds the backend image from `backend/Dockerfile` and starts it, rebuilding on every start so it never runs old code. The port is published on localhost only. The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
+- **Running locally:** `docker compose up` builds the backend image from `backend/Dockerfile`, rebuilding on every start so it never runs old code. It runs the image twice: first as the one-shot `migrate` service, then as the `api` service once `migrate` has exited successfully. The port is published on localhost only. The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
 - **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
 
 ## Repo layout
@@ -54,10 +56,25 @@ Every table follows these rules. The concrete schema lives in the code (migratio
 | Owner scoping | Not added yet, but no design choice should prevent adding `owner_id` later | NFR-9 |
 | Built-in rows | `is_system` boolean for seeded records that can't be renamed/deleted | — |
 
-Tables get the sync columns and money columns from shared schema helpers, and a backend unit test in CI fails if any table breaks the NFR-4 or NFR-6 rules ([decisions/004](decisions/004-orm-and-migrations.md)). SQLite has no UUID, timestamp or decimal types: UUIDs and UTC timestamps are stored as text, money as integers.
+Tables are defined in `backend/src/out/drizzle/schema/*.table.ts` and take their columns from shared helpers in `columns.ts` ([decisions/004](decisions/004-orm-and-migrations.md)):
 
-- **Migrations** are versioned SQL files generated by drizzle-kit, committed, and run automatically on startup; a failed migration stops the start.
-- **Seed data** for built-in rows (e.g. *Uncategorized*, *Ungrouped*, period types) is loaded by migrations or a seed step on startup.
+- `syncColumns`, spread into every table: `id` (UUID v7 as text, primary key, generated when the client sends none), `created_at`, `updated_at` (ISO 8601 UTC text), `deleted_at` (nullable) and `version` (integer, starts at 1). An `owner_id` can later be added here, with one generated migration (NFR-9).
+- `moneyMinor('amount')` for an `amount_minor` integer and `currencyCode()` for its `currency` text column. A table with amounts in several currencies names each code `<name>_currency`.
+
+SQLite has no UUID, timestamp or decimal types: UUIDs and UTC timestamps are stored as text, money as integers.
+
+Two backend unit tests in CI keep the schema honest:
+- **Conventions:** every table must have the sync columns with the right types, no floating-point or decimal column, every `*_minor` column must be an integer with a `currency` or `<name>_currency` text column, and no column named like money (`amount`, `price`, `balance`, `cost`, `fee`) may skip the `*_minor` form.
+- **Migrations match the schema:** the latest committed migration snapshot must equal the schema, so a forgotten `npm run db:generate` fails.
+
+Reading and writing:
+- **Soft deletes:** DAOs extend a shared sync DAO whose reads add `deleted_at is null`; a read that includes deleted rows must say so in its name.
+- **Updates** set `updated_at` and increment `version`; this helper is added with the first table that updates rows.
+
+Migrations and seed data ([decisions/016](decisions/016-migrations-as-a-separate-step.md)):
+- **Migrations** are versioned SQL files in `backend/migrations/`, generated by drizzle-kit from the schema, reviewed and committed. Hand-written SQL migrations are allowed for data changes.
+- **The migrate step** (`npm run db:migrate`, or the `migrate` service in `docker compose`) applies pending migrations, then loads the seed data, and exits. A failed migration stops it. The API never changes the schema; it refuses to start while migrations are pending.
+- **Seed data** for built-in rows (today the `app_info` row; later e.g. *Uncategorized*, *Ungrouped*, period types) has fixed ids and is inserted only when missing, so the migrate step can run any number of times.
 
 ## API
 REST, contract-first ([decisions/006](decisions/006-api-style.md)). Conventions in [api/conventions.md](api/conventions.md); the contract is the single hand-written [api/openapi.yaml](api/openapi.yaml). Both projects generate TypeScript types from it (`openapi-typescript`) and commit them: the frontend uses them in its typed client (`openapi-fetch`), the backend in its handlers, and the backend also validates requests against the spec at runtime (`express-openapi-validator`). A PR that changes the spec regenerates the types in both projects. Errors are RFC 9457 Problem Details; every error type the backend returns is listed in [api/errors.md](api/errors.md). Error texts are translated by the backend, in the language the client asks for with `Accept-Language` ([decisions/010](decisions/010-error-message-language.md)).
@@ -79,6 +96,8 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 
 > **Pending (E8):** how the backend is deployed. It is not necessarily as a Docker image (NFR-11, [decisions/015](decisions/015-backend-docker-image.md)); if the chosen solution doesn't need `backend/Dockerfile`, remove it from the repo, and have CI and `docker-compose.yml` stop depending on it.
 >
+> **Pending (E8):** the "migrate database" job: it runs the migrate step against the deployed database when `backend/migrations/` changes, before the backend is deployed ([decisions/016](decisions/016-migrations-as-a-separate-step.md)). How it reaches the database is decided with the hosting.
+>
 > **Pending (E8):** what triggers each deployment, how builds move from CI to the deployment pipeline, and which environment the integration and UI tests run against.
 
 ## Environments
@@ -91,11 +110,11 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).
 
 ## Testing approach
-Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
+Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). How they are written follows the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|
-| 1 | Backend unit | Domain layer (use cases and services): budget math, statement cycles, FX estimates (NFR-7); dependencies mocked, no HTTP layer | CI; nothing deployed, no framework or database |
+| 1 | Backend unit | Domain layer (use cases and services): budget math, statement cycles, FX estimates (NFR-7); plus repository adapters, mappers, handlers, middlewares and routers; dependencies, requests and responses mocked | CI; nothing deployed, no server or database |
 | 1 | Frontend unit | TypeScript logic only, dependencies mocked; no DOM or component rendering | CI; nothing deployed, no browser |
 | 2 | Backend smoke | The API is up: health endpoint answers, database reachable, migrations applied, expected build version | Every deployment |
 | 2 | Frontend smoke | The UI loads in a browser without errors and reaches the API it is configured for | Every deployment |

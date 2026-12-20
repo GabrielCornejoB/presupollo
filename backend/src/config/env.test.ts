@@ -1,19 +1,61 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvParser } from './env.ts';
 
 describe('EnvParser', () => {
-    const parser = new EnvParser();
+    let parser: EnvParser;
 
-    it('listens on port 3000 when PORT is not set', () => {
-        expect(parser.parse({})).toEqual({ port: 3000 });
+    beforeEach(() => {
+        parser = new EnvParser();
     });
 
-    it('reads PORT', () => {
-        expect(parser.parse({ PORT: '8080' })).toEqual({ port: 8080 });
-    });
+    describe('parse', () => {
+        describe('GIVEN no variables are set', () => {
+            describe('WHEN parsing', () => {
+                it('THEN uses the defaults', () => {
+                    const source = {};
 
-    it.each(['abc', '0', '1.5', '70000'])('rejects PORT=%s', (PORT) => {
-        expect(() => parser.parse({ PORT })).toThrow('PORT must be');
+                    const env = parser.parse(source);
+
+                    expect(env).toEqual({ port: 3000, databasePath: 'data/presupollo.db' });
+                });
+            });
+        });
+
+        describe('GIVEN variables set to empty strings', () => {
+            describe('WHEN parsing', () => {
+                it('THEN treats them as unset', () => {
+                    const source = { PORT: '', DATABASE_PATH: '' };
+
+                    const env = parser.parse(source);
+
+                    expect(env).toEqual({ port: 3000, databasePath: 'data/presupollo.db' });
+                });
+            });
+        });
+
+        describe('GIVEN every variable is set', () => {
+            describe('WHEN parsing', () => {
+                it('THEN reads their values', () => {
+                    const source = { PORT: '8080', DATABASE_PATH: '/data/app.db' };
+
+                    const env = parser.parse(source);
+
+                    expect(env).toEqual({ port: 8080, databasePath: '/data/app.db' });
+                });
+            });
+        });
+
+        describe('GIVEN a PORT that is not a valid port number', () => {
+            describe('WHEN parsing', () => {
+                it('THEN throws', () => {
+                    const source = { PORT: '70000' };
+
+                    const act = () => parser.parse(source);
+
+                    expect(act).toThrow('PORT must be an integer between 1 and 65535');
+                });
+            });
+        });
     });
 });

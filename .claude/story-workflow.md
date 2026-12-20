@@ -25,8 +25,14 @@ The checkboxes under `## Acceptance criteria` in the issue body are the story's 
 
 - `.claude/scripts/criteria.sh <n>` lists them, numbered; `.claude/scripts/criteria.sh <n> <k>...` ticks criteria `k`.
 - Criteria can be met in any order; tick each one on its own, never a range.
-- When a criterion is met and committed, propose pushing. Right after a push, tick every criterion the pushed commits meet, and only those: a criterion met only in local commits or uncommitted files stays unticked.
+- When a criterion is met and committed, push it (see [Pushing](#pushing)). Right after a push, tick every criterion the pushed commits meet, and only those: a criterion met only in local commits or uncommitted files stays unticked.
 - Never untick or reword a criterion. If one turns out wrong or no longer applies, tell the user.
+
+## Pushing
+
+- **The first push of the branch needs the user's OK.** Ask once, as a question of its own. The branch has not been pushed yet when `git ls-remote --exit-code --heads origin <branch>` finds nothing.
+- **After that, push every commit right away, without asking**, including commits made for the user's feedback on an open PR, so the user can review each change as a diff on GitHub. Say in one line what you pushed.
+- Never force-push or rewrite pushed commits without asking, and never push to `trunk`.
 
 ## Board status
 
@@ -45,7 +51,7 @@ When the user says the session will stop before the story is done, push the bran
 ## Finish
 
 1. Run the linters and tests that exist and make them pass.
-2. Ask the user before pushing. Then push, tick the criteria the branch now meets, and check that every criterion is ticked; if one is not, tell the user why before opening the PR.
+2. Push (asking first only if the branch was never pushed, see [Pushing](#pushing)), tick the criteria the branch now meets, and check that every criterion is ticked; if one is not, tell the user why before opening the PR.
 3. Open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
 4. Move the story to In review (see above).
 5. Never merge the PR.

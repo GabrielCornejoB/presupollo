@@ -105,7 +105,7 @@ Stories are built in Claude Code sessions, one per story, each in its own git wo
 | `story-worker` | Default | Does the story by itself from issue to PR. I can step in at any time with questions or changes. |
 | `pair-story-worker` | Issue labelled `mode:pair` | Takes turns with me: we split the steps, I write some code in the worktree, it writes the rest, and it reads my changes before each of its turns. |
 
-Both follow `.claude/story-workflow.md`: read the issue, its epic and progress comments, follow CLAUDE.md, ask before pushing, tick each acceptance criterion in the issue once the work that meets it is pushed, open the PR with `Closes #<n>`, move the issue to In review, and never merge.
+Both follow `.claude/story-workflow.md`: read the issue, its epic and progress comments, follow CLAUDE.md, ask before the branch's first push and then push every later commit right away (so each change shows up as a diff on the PR), tick each acceptance criterion in the issue once the work that meets it is pushed, open the PR with `Closes #<n>`, move the issue to In review, and never merge.
 
 **Editing a story myself.** A worktree is a normal folder: open `../presupollo-wt/<n>-<slug>` in the editor or `cd` into it. Git won't check out that story's branch anywhere else while the worktree exists. Take turns with the agent; don't edit a file while it is changing it.
 

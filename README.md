@@ -27,7 +27,7 @@ npm run dev
 
 The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and the dev server proxies `/api` to it.
 
-`docker compose up` rebuilds the image on every start; restart it to pick up backend changes. `docker compose down` stops it and keeps the database, which lives in a Docker volume; `docker compose down -v` deletes the database too.
+`docker compose up` rebuilds the image on every start; restart it to pick up backend changes. Before the API starts, a one-shot `migrate` container applies pending database migrations and loads seed data; `docker compose run --rm migrate` runs it on its own. `docker compose down` stops it and keeps the database, which lives in a Docker volume; `docker compose down -v` deletes the database too.
 
 ## Docs map
 

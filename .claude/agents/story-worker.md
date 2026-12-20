@@ -17,4 +17,4 @@ The user can step in at any time:
 Stop and wait for the user only when:
 - the story is blocked, too big, or a requirement must change;
 - a choice is not settled by the story, the epic or the docs and someone could later question it (propose an option and why);
-- you are about to push.
+- you are about to push the branch for the first time. Later pushes don't wait: see Pushing in the workflow.
