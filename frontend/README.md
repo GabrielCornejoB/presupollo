@@ -36,3 +36,5 @@ Environment variables, read at build time. They end up in the public bundle, so 
 | Variable            | Default   | Meaning          |
 | ------------------- | --------- | ---------------- |
 | `VITE_API_BASE_URL` | `/api/v1` | Where the API is |
+
+CI probe.

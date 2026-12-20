@@ -24,3 +24,5 @@ Environment variables, all optional. Copy `.env.example` to `.env` to set them l
 | Variable | Default | Meaning                 |
 | -------- | ------- | ----------------------- |
 | `PORT`   | `3000`  | Port the API listens on |
+
+CI probe.
