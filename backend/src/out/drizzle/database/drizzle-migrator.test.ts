@@ -26,18 +26,13 @@ describe('DrizzleMigrator', () => {
             });
 
             describe('WHEN counting pending migrations', () => {
-                it('THEN counts every committed migration', () => {
+                it('THEN reads the migrations folder AND counts every committed migration', () => {
                     const count = migrator.pendingMigrationCount();
-
-                    expect(count).toBe(2);
-                });
-
-                it('THEN reads the committed migrations from the migrations folder', () => {
-                    migrator.pendingMigrationCount();
 
                     expect(readMigrationFiles).toHaveBeenCalledExactlyOnceWith({
                         migrationsFolder: '/app/migrations',
                     });
+                    expect(count).toBe(2);
                 });
             });
         });

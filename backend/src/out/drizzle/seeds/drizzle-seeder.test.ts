@@ -19,19 +19,14 @@ describe('DrizzleSeeder', () => {
     describe('seed', () => {
         describe('GIVEN any database', () => {
             describe('WHEN seeding', () => {
-                it('THEN inserts the built-in app_info row if missing', () => {
+                it('THEN opens one transaction AND inserts the built-in app_info row if missing', () => {
                     seeder.seed();
 
+                    expect(db.transaction).toHaveBeenCalledOnce();
                     expect(appInfo.insertIfMissing).toHaveBeenCalledExactlyOnceWith(
                         tx,
                         appInfoSeed,
                     );
-                });
-
-                it('THEN writes inside one transaction', () => {
-                    seeder.seed();
-
-                    expect(db.transaction).toHaveBeenCalledOnce();
                 });
             });
         });

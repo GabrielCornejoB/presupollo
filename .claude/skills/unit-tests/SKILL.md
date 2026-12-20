@@ -11,7 +11,7 @@ If the repo documents which layers get unit tests or adds its own rules (for exa
 
 ## Rules
 
-1. **One behavior per test.** A test has one act (one call to the unit) and asserts only what that call should do. Several `expect`s are fine when they check the same behavior.
+1. **One scenario per test.** A scenario is one GIVEN and WHEN: one act (one call to the unit) under one set of conditions. Its test asserts everything that call should do, together: the dependencies it called and with what, and what it returned or threw. Don't split the effects of one call across several `it`s; write another test only for another scenario (success, a dependency failing, invalid input…).
 2. **GIVEN / WHEN / THEN, as nested blocks**, always in capitals:
    ```
    describe(<unit>)
@@ -83,18 +83,13 @@ describe('AccountUseCase', () => {
             });
 
             describe('WHEN getting it by id', () => {
-                it('THEN returns the account', async () => {
+                it('THEN looks it up by that id AND returns it', async () => {
                     const id = 'a1';
 
                     const account = await useCase.getById(id);
 
-                    expect(account).toEqual({ id: 'a1', name: 'Cash' });
-                });
-
-                it('THEN looks it up once AND by that id', async () => {
-                    await useCase.getById('a1');
-
                     expect(accounts.findById).toHaveBeenCalledExactlyOnceWith('a1');
+                    expect(account).toEqual({ id: 'a1', name: 'Cash' });
                 });
             });
         });
@@ -112,6 +107,20 @@ describe('AccountUseCase', () => {
                 });
             });
         });
+
+        describe('GIVEN the repository fails', () => {
+            beforeEach(() => {
+                accounts.findById.mockRejectedValue(new Error('disk I/O error'));
+            });
+
+            describe('WHEN getting an account by id', () => {
+                it('THEN throws that error', async () => {
+                    const act = useCase.getById('a1');
+
+                    await expect(act).rejects.toThrow('disk I/O error');
+                });
+            });
+        });
     });
 });
 ```
@@ -119,9 +128,10 @@ describe('AccountUseCase', () => {
 ## Review checklist
 
 - [ ] Every `it` sits under `GIVEN` and `WHEN` blocks and starts with `THEN`; extra conditions use `AND`.
+- [ ] Each scenario has one `it` that asserts all its effects (calls made, result returned or error thrown); no `WHEN` holds several `it`s that each check part of the same call.
 - [ ] Arrange, act and assert are separated by blank lines, with no comments, and there is one act.
 - [ ] The unit and its mocks are created in `beforeEach`; nothing mutable lives at module level.
 - [ ] No database, file, network, clock, randomness or real env vars.
-- [ ] Each test covers a distinct behavior; no test exists only because another config entry or input value was added.
+- [ ] Each test covers a distinct scenario; no test exists only because another config entry or input value was added.
 - [ ] Same-class methods called by the method under test are either fed what they need or stubbed with `vi.spyOn`.
 - [ ] Nothing asserts on library or framework output.

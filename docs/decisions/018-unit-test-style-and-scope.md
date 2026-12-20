@@ -15,7 +15,7 @@
 ## Decision
 **Option 2:** [`.claude/skills/unit-tests/SKILL.md`](../../.claude/skills/unit-tests/SKILL.md) is the standard for unit tests in both projects. In short:
 - Nested `GIVEN` / `WHEN` / `THEN` blocks, with arrange, act and assert separated by blank lines.
-- One behavior per test; everything rebuilt in `beforeEach`; Vitest resets every mock between tests (`restoreMocks`).
+- One scenario per test, asserting all its effects together; everything rebuilt in `beforeEach`; Vitest resets every mock between tests (`restoreMocks`).
 - No I/O: dependencies are Vitest mocks, which may be partial objects typed `any` (allowed in `*.test.ts` only).
 - Test our logic, not configuration or library output.
 
