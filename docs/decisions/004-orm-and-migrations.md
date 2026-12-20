@@ -1,6 +1,6 @@
 # 004 — ORM / query layer and migrations
 
-- **Status:** decided
+- **Status:** decided; running migrations on startup superseded by [016](016-migrations-as-a-separate-step.md)
 - **Date:** 2026-12-10
 - **Issue:** #6
 - **Related requirements:** NFR-4, NFR-6, NFR-9

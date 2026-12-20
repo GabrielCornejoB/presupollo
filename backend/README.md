@@ -6,21 +6,27 @@ Needs the Node version in `.nvmrc` (`nvm use`). Run everything from this folder.
 
 ```sh
 npm install
-npm run dev     # start the API, restarting on changes
+npm run db:migrate  # create or update the local database and load seed data
+npm run dev         # start the API, restarting on changes
 ```
+
+The API refuses to start while the database has pending migrations: run `npm run db:migrate` first, and again after pulling schema changes.
 
 This runs the API on your machine, without Docker. To run it in its container, use `docker compose up` from the repo root ([README](../README.md#run-it-locally)). Both listen on port 3000, so run one at a time.
 
-| Command         | Does                                                                  |
-| --------------- | --------------------------------------------------------------------- |
-| `npm run check` | Check formatting, lint (including the zone import rules) and types    |
-| `npm run fix`   | Fix lint problems and format                                          |
-| `npm test`      | Run the unit tests with coverage (`npm run test:watch` while working) |
+| Command               | Does                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run check`       | Check formatting, lint (including the zone import rules) and types                        |
+| `npm run fix`         | Fix lint problems and format                                                              |
+| `npm test`            | Run the unit tests with coverage (`npm run test:watch` while working)                     |
+| `npm run db:generate` | Generate a migration in `migrations/` from changes to `src/out/drizzle/schema/*.table.ts` |
+| `npm run db:migrate`  | Apply pending migrations and load seed data; safe to run again                            |
 
 ## Configuration
 
 Environment variables, all optional. Copy `.env.example` to `.env` to set them locally.
 
-| Variable | Default | Meaning                 |
-| -------- | ------- | ----------------------- |
-| `PORT`   | `3000`  | Port the API listens on |
+| Variable        | Default              | Meaning                                                                           |
+| --------------- | -------------------- | --------------------------------------------------------------------------------- |
+| `PORT`          | `3000`               | Port the API listens on                                                           |
+| `DATABASE_PATH` | `data/presupollo.db` | SQLite file, relative to `backend/` or absolute (`/data/presupollo.db` in Docker) |
