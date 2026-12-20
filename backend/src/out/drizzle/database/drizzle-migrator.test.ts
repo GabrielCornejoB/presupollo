@@ -21,12 +21,10 @@ describe('DrizzleMigrator', () => {
 
     describe('pendingMigrationCount', () => {
         describe('GIVEN no migration was ever applied', () => {
-            beforeEach(() => {
-                dao.lastAppliedAt.mockReturnValue(null);
-            });
-
             describe('WHEN counting pending migrations', () => {
                 it('THEN reads the migrations folder AND counts every committed migration', () => {
+                    dao.lastAppliedAt.mockReturnValue(null);
+
                     const count = migrator.pendingMigrationCount();
 
                     expect(readMigrationFiles).toHaveBeenCalledExactlyOnceWith({
@@ -38,12 +36,10 @@ describe('DrizzleMigrator', () => {
         });
 
         describe('GIVEN older migrations were applied', () => {
-            beforeEach(() => {
-                dao.lastAppliedAt.mockReturnValue(100);
-            });
-
             describe('WHEN counting pending migrations', () => {
                 it('THEN counts only the newer ones', () => {
+                    dao.lastAppliedAt.mockReturnValue(100);
+
                     const count = migrator.pendingMigrationCount();
 
                     expect(count).toBe(1);
@@ -52,12 +48,10 @@ describe('DrizzleMigrator', () => {
         });
 
         describe('GIVEN the newest migration was applied', () => {
-            beforeEach(() => {
-                dao.lastAppliedAt.mockReturnValue(200);
-            });
-
             describe('WHEN counting pending migrations', () => {
                 it('THEN counts none', () => {
+                    dao.lastAppliedAt.mockReturnValue(200);
+
                     const count = migrator.pendingMigrationCount();
 
                     expect(count).toBe(0);

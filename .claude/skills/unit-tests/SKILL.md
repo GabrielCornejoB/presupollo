@@ -22,7 +22,7 @@ If the repo documents which layers get unit tests or adds its own rules (for exa
    ```
    - `AND` joins extra conditions or outcomes, also in capitals: `GIVEN a user AND an expired token`, `THEN returns null AND logs a warning`.
    - Tests that share a GIVEN or a WHEN sit under the same block; don't repeat it.
-3. **Arrange, act, assert.** The body of every `it` is three blocks in that order, separated by one blank line, with no comments. Arrange shared by every test in a block goes in that block's `beforeEach`, and then the body starts with the act; don't invent arrange lines to fill the block. The act is a single statement.
+3. **Arrange, act, assert.** The body of every `it` is three blocks in that order, separated by one blank line, with no comments. The arrange block holds everything only this test needs, mocks included (`mockReturnValue`, `mockRejectedValue`…). Move setup to a `beforeEach` only when several tests in the block share it; then a test may start with the act, and don't invent arrange lines to fill the block. The act is a single statement.
 4. **Isolated.** Build the unit under test and its mocks in `beforeEach`, never at module level, so no test sees state left by another. Tests never depend on the order they run in. The test config resets every mock between tests (see [Setup](#setup)); don't rely on a mock configured in another test.
 5. **One method at a time.** Each method's behavior is tested through that method. When the method under test calls other methods of the same class, don't ignore them: either give them what they need (mock the dependencies they use), or stub them on the instance with `vi.spyOn(unit, 'otherMethod').mockReturnValue(...)` when only their result matters.
 6. **No I/O, no real world.** No database, file system, network, child processes, real clock, randomness or environment variables. Replace them with mocks: `vi.fn()`, `vi.spyOn()`, `vi.mock()` for modules, `vi.useFakeTimers()` / `vi.setSystemTime()` for time, `vi.stubEnv()` for the environment.
@@ -78,13 +78,10 @@ describe('AccountUseCase', () => {
 
     describe('getById', () => {
         describe('GIVEN the account exists', () => {
-            beforeEach(() => {
-                accounts.findById.mockResolvedValue({ id: 'a1', name: 'Cash' });
-            });
-
             describe('WHEN getting it by id', () => {
                 it('THEN looks it up by that id AND returns it', async () => {
                     const id = 'a1';
+                    accounts.findById.mockResolvedValue({ id: 'a1', name: 'Cash' });
 
                     const account = await useCase.getById(id);
 
@@ -95,12 +92,10 @@ describe('AccountUseCase', () => {
         });
 
         describe('GIVEN no account has that id', () => {
-            beforeEach(() => {
-                accounts.findById.mockResolvedValue(null);
-            });
-
             describe('WHEN getting it by id', () => {
                 it('THEN throws a not found error', async () => {
+                    accounts.findById.mockResolvedValue(null);
+
                     const act = useCase.getById('missing');
 
                     await expect(act).rejects.toThrow(NotFoundError);
@@ -109,12 +104,10 @@ describe('AccountUseCase', () => {
         });
 
         describe('GIVEN the repository fails', () => {
-            beforeEach(() => {
-                accounts.findById.mockRejectedValue(new Error('disk I/O error'));
-            });
-
             describe('WHEN getting an account by id', () => {
                 it('THEN throws that error', async () => {
+                    accounts.findById.mockRejectedValue(new Error('disk I/O error'));
+
                     const act = useCase.getById('a1');
 
                     await expect(act).rejects.toThrow('disk I/O error');
@@ -131,6 +124,7 @@ describe('AccountUseCase', () => {
 - [ ] Each scenario has one `it` that asserts all its effects (calls made, result returned or error thrown); no `WHEN` holds several `it`s that each check part of the same call.
 - [ ] Arrange, act and assert are separated by blank lines, with no comments, and there is one act.
 - [ ] The unit and its mocks are created in `beforeEach`; nothing mutable lives at module level.
+- [ ] Mock behavior used by one test is set in that test's arrange block; `beforeEach` only holds setup several tests share.
 - [ ] No database, file, network, clock, randomness or real env vars.
 - [ ] Each test covers a distinct scenario; no test exists only because another config entry or input value was added.
 - [ ] Same-class methods called by the method under test are either fed what they need or stubbed with `vi.spyOn`.
