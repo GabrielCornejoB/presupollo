@@ -16,14 +16,15 @@ flowchart LR
 
 - **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
 - **Frontend:** React with TypeScript, built with Vite into static files; TanStack Router for routing, react-i18next for languages, vite-plugin-pwa for the PWA later ([decisions/002](decisions/002-frontend-framework.md)). Components are shadcn/ui on Base UI, styled with Tailwind CSS ([decisions/013](decisions/013-ui-components.md)).
-- **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file on a Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
+- **Database:** SQLite ([decisions/003](decisions/003-database.md)). The database is a file in `/data`, a named Docker volume mounted into the API container, not a separate container. WAL mode; the API is the only writer, so it runs as a single instance.
 - **Data access and migrations:** Drizzle ORM and drizzle-kit ([decisions/004](decisions/004-orm-and-migrations.md)). Migrations are committed SQL files applied by the API on startup.
 
-The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](decisions/007-frontend-hosting.md)). Locally it runs with its dev server, which proxies API calls to the API container. Once deployed it is a static bundle served from static hosting.
+The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](decisions/007-frontend-hosting.md)). Locally it runs with its dev server, which proxies `/api` to the API container on `localhost:3000`. Once deployed it is a static bundle served from static hosting.
 
 ## Components
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
 - **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with screens composing presentational components: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
+- **Running locally:** `docker compose up` builds the backend image from `backend/Dockerfile` and starts it, rebuilding on every start so it never runs old code. The port is published on localhost only. The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
 - **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
 
 ## Repo layout
@@ -66,13 +67,15 @@ CI only integrates PRs and never deploys (NFR-13). On every PR and every merge t
 
 Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
 
+> **Pending (E8):** how the backend is deployed. It is not necessarily as a Docker image (NFR-11, [decisions/015](decisions/015-backend-docker-image.md)); if the chosen solution doesn't need `backend/Dockerfile`, remove it from the repo, and have CI and `docker-compose.yml` stop depending on it.
+>
 > **Pending (E8):** what triggers each deployment, how builds move from CI to the deployment pipeline, and which environment the integration and UI tests run against.
 
 ## Environments
 | Environment | Runs where | Data | Purpose |
 |---|---|---|---|
 | Local | Backend and database in `docker compose`, frontend dev server | Seed and test data | Development |
-| Pre-prod | Cloud, same images and static build as production (E8) | Test data only, never real data | Final check: smoke and E2E tests run here before every production deploy |
+| Pre-prod | Cloud, same backend build and static build as production (E8) | Test data only, never real data | Final check: smoke and E2E tests run here before every production deploy |
 | Prod | Cloud (E8) | My real data | The app I use; smoke-tested after every deploy |
 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).

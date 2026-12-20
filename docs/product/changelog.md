@@ -2,6 +2,11 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-12 — Deploying with a Docker image is no longer decided
+
+- Rewrote **NFR-11**: Docker is required to run the backend and database locally; how the backend is deployed is decided in E8 and may not use a Docker image, in which case the Dockerfile is removed from the repo. Previously the same backend image had to be used for deployment. Reason: hosting isn't chosen yet, and options such as serverless functions don't run an image. See [decision 015](../decisions/015-backend-docker-image.md).
+- Reworded **DEP-7** and decision **D16** to match: pre-prod runs the same backend build as production, whatever form it takes.
+
 ## 2026-12-11 — Unit tests are logic-only
 
 - Rewrote **NFR-13**: frontend unit tests cover TypeScript logic only, with no component or DOM tests (previously "logic, components"), and backend unit tests cover the domain rules and services, with no HTTP-layer tests. Unit tests are granular and black-box, with every dependency mocked and no I/O. Reason: screens, routes, request validation and persistence are covered by the UI and integration tests that run against a deployment (NFR-14), so unit tests stay small and fast. See [decision 008](../decisions/008-testing-tools.md).

@@ -9,6 +9,8 @@ npm install
 npm run dev     # start the API, restarting on changes
 ```
 
+This runs the API on your machine, without Docker. To run it in its container, use `docker compose up` from the repo root ([README](../README.md#run-it-locally)). Both listen on port 3000, so run one at a time.
+
 | Command         | Does                                                                  |
 | --------------- | --------------------------------------------------------------------- |
 | `npm run check` | Check formatting, lint (including the zone import rules) and types    |
