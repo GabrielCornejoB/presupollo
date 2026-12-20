@@ -35,7 +35,7 @@ backend/             standalone project (API, Dockerfile)
 frontend/            standalone project (static web UI)
 docs/                product, architecture, API contract, decisions
 docker-compose.yml   runs the backend and its database
-.github/             CI workflows, PR template
+.github/             CI workflow and actions, PR template
 ```
 
 - `backend/` and `frontend/` each have their own `package.json`, lockfile, lint, format and test setup, and are installed, built and tested from their own folder. There is no root `package.json` and no shared code package. Both use Oxlint and Prettier ([decisions/012](decisions/012-linting-and-formatting.md)), run with `npm run check` and `npm run fix`, and pin the Node version in `.nvmrc`.
@@ -63,7 +63,17 @@ Tables get the sync columns and money columns from shared schema helpers, and a 
 REST, contract-first ([decisions/006](decisions/006-api-style.md)). Conventions in [api/conventions.md](api/conventions.md); the contract is the single hand-written [api/openapi.yaml](api/openapi.yaml). Both projects generate TypeScript types from it (`openapi-typescript`) and commit them: the frontend uses them in its typed client (`openapi-fetch`), the backend in its handlers, and the backend also validates requests against the spec at runtime (`express-openapi-validator`). A PR that changes the spec regenerates the types in both projects. Errors are RFC 9457 Problem Details; every error type the backend returns is listed in [api/errors.md](api/errors.md). Error texts are translated by the backend, in the language the client asks for with `Accept-Language` ([decisions/010](decisions/010-error-message-language.md)).
 
 ## CI and deployment pipelines
-CI only integrates PRs and never deploys (NFR-13). On every PR and every merge to `trunk`, each project is checked on its own: install → lint → unit tests → build (the Docker image for the backend, the static bundle for the frontend). A project's checks only do work when its folder or the API contract changed, and they also fail if the project's committed API types don't match the contract.
+CI only integrates and never deploys or pushes images (NFR-13). One workflow, `.github/workflows/ci.yml`, runs on every PR and every push to `trunk`, with one job per project. Each project's steps live in its own local composite action:
+
+| Job | Action | Steps |
+|---|---|---|
+| `Backend` | `.github/actions/backend/` | install (`npm ci`) → `npm run check` (format, lint, types) → `npm test` → build the Docker image without pushing it |
+| `Frontend` | `.github/actions/frontend/` | install (`npm ci`) → `npm run check` → `npm test` → `npm run build` (static bundle) |
+
+- Each job first lists the changed files with `git diff HEAD^1 HEAD`. On a PR that is the merge commit against `trunk`; on `trunk` it is the squash-merged commit, which relies on `trunk` only taking squash merges. If nothing under the project's folder or `docs/api/` changed, the project's action is skipped and the job passes, noting it in the run summary.
+- Both jobs always report, so `Backend` and `Frontend` are required checks on `trunk` and only a failing one blocks a merge.
+- The workflow can only read the repo, uses no secrets and only GitHub's own actions, doesn't keep the token in the checkout (so install scripts can't read it), and cancels superseded runs of the same ref.
+- Checking that a project's committed API types match the contract will be added with the API type generation.
 
 Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, smoke tests run first, then the tests that need a deployed app. The target is: deploy to pre-prod → smoke → integration and UI → E2E → deploy the same builds to production → smoke (DEP-6).
 

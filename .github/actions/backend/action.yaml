@@ -1,0 +1,26 @@
+name: Backend checks
+description: Install, lint, unit test and build the backend Docker image without pushing it.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: backend/.nvmrc
+        cache: npm
+        cache-dependency-path: backend/package-lock.json
+    - name: Install
+      shell: bash
+      working-directory: backend
+      run: npm ci
+    - name: Lint, format and types
+      shell: bash
+      working-directory: backend
+      run: npm run check
+    - name: Unit tests
+      shell: bash
+      working-directory: backend
+      run: npm test
+    - name: Build the Docker image
+      shell: bash
+      run: docker build --file backend/Dockerfile --tag presupollo-backend:ci .
