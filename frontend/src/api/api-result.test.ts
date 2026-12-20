@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+
+import { ApiProblem, ApiUnreachable } from './api-errors.ts';
+import { unwrap } from './api-result.ts';
+
+const problem = {
+    type: 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#SERVICE_UNAVAILABLE',
+    title: 'The service is not available',
+    status: 503,
+    detail: 'The database cannot be read. Try again later.',
+    instance: '/api/v1/health',
+};
+
+describe('unwrap', () => {
+    describe('GIVEN a successful response with data', () => {
+        describe('WHEN unwrapping it', () => {
+            it('THEN returns the data', async () => {
+                const request = Promise.resolve({
+                    data: { status: 'up' },
+                    response: { ok: true, status: 200 } as Response,
+                });
+
+                const data = await unwrap(request);
+
+                expect(data).toEqual({ status: 'up' });
+            });
+        });
+    });
+
+    describe('GIVEN an error response with Problem Details', () => {
+        describe('WHEN unwrapping it', () => {
+            it('THEN throws an ApiProblem carrying the problem', async () => {
+                const request = Promise.resolve({
+                    error: problem,
+                    response: { ok: false, status: 503 } as Response,
+                });
+
+                const act = unwrap(request);
+
+                await expect(act).rejects.toThrow(ApiProblem);
+                await expect(act).rejects.toMatchObject({ problem });
+            });
+        });
+    });
+
+    describe('GIVEN an error response without Problem Details, like a proxy error', () => {
+        describe('WHEN unwrapping it', () => {
+            it('THEN throws ApiUnreachable with the status', async () => {
+                const request = Promise.resolve({
+                    error: 'Bad Gateway',
+                    response: { ok: false, status: 502 } as Response,
+                });
+
+                const act = unwrap(request);
+
+                await expect(act).rejects.toThrow(ApiUnreachable);
+                await expect(act).rejects.toMatchObject({ status: 502 });
+            });
+        });
+    });
+
+    describe('GIVEN a successful response without a body', () => {
+        describe('WHEN unwrapping it', () => {
+            it('THEN throws ApiUnreachable with the status', async () => {
+                const request = Promise.resolve({
+                    response: { ok: true, status: 200 } as Response,
+                });
+
+                const act = unwrap(request);
+
+                await expect(act).rejects.toMatchObject({ name: 'ApiUnreachable', status: 200 });
+            });
+        });
+    });
+
+    describe('GIVEN the request fails without a response', () => {
+        describe('WHEN unwrapping it', () => {
+            it('THEN throws ApiUnreachable without a status AND keeps the failure as its cause', async () => {
+                const failure = new TypeError('Failed to fetch');
+                const request = Promise.reject(failure);
+
+                const act = unwrap(request);
+
+                await expect(act).rejects.toThrow(ApiUnreachable);
+                await expect(act).rejects.toMatchObject({ status: null, cause: failure });
+            });
+        });
+    });
+});

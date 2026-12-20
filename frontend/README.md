@@ -1,6 +1,6 @@
 # Frontend
 
-The Presupollo web UI: React and TypeScript, built with Vite into static files. Routing is TanStack Router, with routes defined in `src/app/router.tsx`. How the code is organized: [docs/frontend-architecture.md](../docs/frontend-architecture.md).
+The Presupollo web UI: React and TypeScript, built with Vite into static files. Routing is TanStack Router, with routes defined in `src/app/router.tsx`. Server data is fetched with TanStack Query through the typed client in `src/api/`. How the code is organized: [docs/frontend-architecture.md](../docs/frontend-architecture.md).
 
 Needs the Node version in `.nvmrc` (`nvm use`). Run everything from this folder.
 
@@ -11,12 +11,13 @@ npm run dev     # start the dev server
 
 The dev server proxies `/api` to the API on `localhost:3000`; see the [README](../README.md#run-it-locally) for how to start it.
 
-| Command         | Does                                                                  |
-| --------------- | --------------------------------------------------------------------- |
-| `npm run check` | Check formatting, lint and types                                      |
-| `npm run fix`   | Fix lint problems and format                                          |
-| `npm test`      | Run the unit tests with coverage (`npm run test:watch` while working) |
-| `npm run build` | Build the static bundle into `dist/` (`npm run preview` serves it)    |
+| Command                | Does                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `npm run check`        | Check formatting, lint and types                                                 |
+| `npm run fix`          | Fix lint problems and format                                                     |
+| `npm test`             | Run the unit tests with coverage (`npm run test:watch` while working)            |
+| `npm run build`        | Build the static bundle into `dist/` (`npm run preview` serves it)               |
+| `npm run generate:api` | Regenerate `src/api/schema.d.ts` from `docs/api/openapi.yaml`; commit the result |
 
 ## UI components
 

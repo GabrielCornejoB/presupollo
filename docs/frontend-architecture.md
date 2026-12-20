@@ -18,12 +18,13 @@ frontend/src/
 │       ├── account.api.ts            API calls
 │       └── components/
 │           └── account-card.tsx      presentational
+├── api/                 typed API client, schema.d.ts generated from the contract, API errors
 ├── components/          shared presentational components; ui/ holds shadcn's
 ├── lib/                 shared helpers, such as formatters
 └── config/              environment variables
 ```
 
-`accounts` only illustrates the naming. A shared folder for something new (the API client, translations) is added next to these when first needed.
+`accounts` only illustrates the naming. A shared folder for something new (translations, say) is added next to these when first needed.
 
 ## Imports
 
@@ -31,10 +32,10 @@ frontend/src/
 |---|---|
 | `app/` | `features/` and shared folders |
 | `features/<name>/` | Its own files and shared folders |
-| Shared folders (`components/`, `lib/`, `config/`) | Shared folders |
+| Shared folders (`api/`, `components/`, `lib/`, `config/`) | Shared folders |
 
 - Features never import each other. What two features need moves to a shared folder.
-- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#features/*`, `#components/*`, `#lib/*`, `#config/*`, `#hooks/*`) from `package.json`, with the file extension, as in the backend.
+- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#config/*`, `#hooks/*`) from `package.json`, with the file extension, as in the backend.
 - A lint rule enforces both. It expects a feature to be at most one folder deep.
 
 ## Components
@@ -52,6 +53,15 @@ This is a convention for reviews: no lint rule separates the two kinds.
 - **Hooks (`use-….ts`):** state and server data, connecting `.api.ts` and `.logic.ts` to React. Kept thin, since tests don't render ([008](decisions/008-testing-tools.md)).
 - **`.api.ts`:** the only place in a feature that calls the API.
 - Business rules belong to the backend (NFR-7).
+
+## Server data
+
+Server data is fetched and cached with TanStack Query ([decisions/018](decisions/018-frontend-server-data.md)).
+
+- **`api/`** holds the one typed client (`openapi-fetch`, generated types in `schema.d.ts`, never edited by hand: `npm run generate:api`) and `unwrap`, which returns a response's data or throws `ApiProblem` (a Problem Details answer) or `ApiUnreachable` (no answer, or one without Problem Details).
+- **`.api.ts`** functions call the client through `unwrap`. They know nothing about TanStack Query and are unit-tested with the client mocked.
+- **Hooks** call `useQuery` or `useMutation` with those functions and own the query keys.
+- **Errors on screen:** a problem's `title` and `detail` are shown as they come; the UI holds no texts for API errors ([decisions/010](decisions/010-error-message-language.md)), only for when the API can't be reached.
 
 ## Naming
 
