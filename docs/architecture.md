@@ -110,7 +110,7 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).
 
 ## Testing approach
-Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). How they are written follows the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md) ([decisions/018](decisions/018-unit-test-style-and-scope.md)). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
+Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). How they are written follows the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|

@@ -156,4 +156,4 @@ export class AccountHandler {
 
 ## Testing
 
-Unit tests cover use cases, domain services, repository adapters, mappers, handlers, middlewares and routers, with every dependency mocked and requests and responses as mock objects: no database, no running server ([018](decisions/018-unit-test-style-and-scope.md)). How to write them: the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). DAOs and request validation against the contract are covered by the backend integration tests against a deployment (NFR-14).
+Unit tests cover use cases, domain services, repository adapters, mappers, handlers, middlewares and routers, with every dependency mocked and requests and responses as mock objects: no database, no running server. How to write them: the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). DAOs and request validation against the contract are covered by the backend integration tests against a deployment (NFR-14).
