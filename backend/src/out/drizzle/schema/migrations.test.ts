@@ -12,16 +12,23 @@ const snapshots = import.meta.glob<DrizzleSQLiteSnapshotJSON>(
     { eager: true, import: 'default' },
 );
 
+// A project-wide check: fails CI when the schema changed without `npm run db:generate`.
 describe('the committed migrations', () => {
-    it('match the schema, so no `npm run db:generate` was forgotten', async () => {
-        const latest = Object.entries(snapshots)
-            .toSorted(([a], [b]) => a.localeCompare(b))
-            .at(-1)?.[1];
-        if (!latest) throw new Error('No migration snapshot found');
-        const schema = await generateSQLiteDrizzleJson(
-            Object.assign({}, ...Object.values(tableModules)),
-        );
+    describe('GIVEN the latest migration snapshot AND the current schema', () => {
+        describe('WHEN diffing them', () => {
+            it('THEN finds no change to migrate', async () => {
+                const latest = Object.entries(snapshots)
+                    .toSorted(([a], [b]) => a.localeCompare(b))
+                    .at(-1)?.[1];
+                if (!latest) throw new Error('No migration snapshot found');
+                const schema = await generateSQLiteDrizzleJson(
+                    Object.assign({}, ...Object.values(tableModules)),
+                );
 
-        expect(await generateSQLiteMigration(latest, schema)).toEqual([]);
+                const statements = await generateSQLiteMigration(latest, schema);
+
+                expect(statements).toEqual([]);
+            });
+        });
     });
 });

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { is } from 'drizzle-orm';
 import { SQLiteTable } from 'drizzle-orm/sqlite-core';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { TableConventionChecker } from './table-convention-checker.ts';
 
@@ -11,14 +11,22 @@ const tables = Object.values(
     .flatMap((module) => Object.values(module))
     .filter((value) => is(value, SQLiteTable));
 
-// NFR-4, NFR-6: fails CI when any table breaks the data conventions.
-describe('every table in the schema', () => {
-    it('is found', () => {
-        expect(tables.length).toBeGreaterThan(0);
+// NFR-4, NFR-6: a project-wide check that fails CI when any table breaks the data conventions.
+describe('the schema', () => {
+    let checker: TableConventionChecker;
+
+    beforeEach(() => {
+        checker = new TableConventionChecker();
     });
 
-    it('follows the data conventions', () => {
-        const checker = new TableConventionChecker();
-        expect(tables.flatMap((table) => checker.check(table))).toEqual([]);
+    describe('GIVEN every table in src/out/drizzle/schema', () => {
+        describe('WHEN checking the data conventions', () => {
+            it('THEN finds at least one table AND no violations', () => {
+                const violations = tables.flatMap((table) => checker.check(table));
+
+                expect(tables.length).toBeGreaterThan(0);
+                expect(violations).toEqual([]);
+            });
+        });
     });
 });

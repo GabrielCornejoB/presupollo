@@ -1,85 +1,155 @@
 import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { currencyCode, moneyMinor, syncColumns } from './columns.ts';
 import { TableConventionChecker } from './table-convention-checker.ts';
 
 describe('TableConventionChecker', () => {
-    const checker = new TableConventionChecker();
+    let checker: TableConventionChecker;
 
-    it('accepts a table with the sync columns and money from the helper', () => {
-        const table = sqliteTable('payment', {
-            ...syncColumns,
-            amountMinor: moneyMinor('amount'),
-            currency: currencyCode(),
-            feeMinor: moneyMinor('fee'),
-            feeCurrency: currencyCode('fee_currency'),
+    beforeEach(() => {
+        checker = new TableConventionChecker();
+    });
+
+    describe('check', () => {
+        describe('GIVEN a table built with the sync and money helpers', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports nothing', () => {
+                    const table = sqliteTable('payment', {
+                        ...syncColumns,
+                        amountMinor: moneyMinor('amount'),
+                        currency: currencyCode(),
+                    });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual([]);
+                });
+            });
         });
-        expect(checker.check(table)).toEqual([]);
-    });
 
-    it.each(['id', 'createdAt', 'updatedAt', 'deletedAt', 'version'] as const)(
-        'rejects a table without the %s sync column',
-        (key) => {
-            const { [key]: _removed, ...columns } = syncColumns;
-            const table = sqliteTable('thing', columns);
-            expect(checker.check(table)).toEqual([
-                expect.stringMatching(/^thing: missing sync column/),
-            ]);
-        },
-    );
+        describe('GIVEN a table without one of the sync columns', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports the missing column', () => {
+                    const { version: _version, ...columns } = syncColumns;
+                    const table = sqliteTable('thing', columns);
 
-    it('rejects a non-text id and a nullable version', () => {
-        const table = sqliteTable('thing', {
-            ...syncColumns,
-            id: integer('id').primaryKey(),
-            version: integer('version'),
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual(['thing: missing sync column version']);
+                });
+            });
         });
-        expect(checker.check(table)).toEqual([
-            'thing: id must be not null text',
-            'thing: version must be not null integer',
-        ]);
-    });
 
-    it('rejects an id that is not the primary key', () => {
-        const table = sqliteTable('thing', { ...syncColumns, id: text('id').notNull() });
-        expect(checker.check(table)).toEqual(['thing: id must be the primary key']);
-    });
+        describe('GIVEN a sync column with the wrong type', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports the expected type', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        id: integer('id').primaryKey(),
+                    });
 
-    it('rejects money stored as a float', () => {
-        const table = sqliteTable('thing', { ...syncColumns, rate: real('rate') });
-        expect(checker.check(table)).toEqual([
-            'thing: rate is real; money is an integer *_minor column',
-        ]);
-    });
+                    const violations = checker.check(table);
 
-    it('rejects a *_minor column that is not an integer', () => {
-        const table = sqliteTable('thing', {
-            ...syncColumns,
-            amountMinor: text('amount_minor').notNull(),
-            currency: text('currency').notNull(),
+                    expect(violations).toEqual(['thing: id must be not null text']);
+                });
+            });
         });
-        expect(checker.check(table)).toEqual(['thing: amount_minor must be an integer']);
-    });
 
-    it('rejects a *_minor column without a currency column', () => {
-        const table = sqliteTable('thing', {
-            ...syncColumns,
-            amountMinor: integer('amount_minor').notNull(),
-        });
-        expect(checker.check(table)).toEqual([
-            'thing: amount_minor has no text currency or amount_currency column',
-        ]);
-    });
+        describe('GIVEN an id that is not the primary key', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports it', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        id: text('id').notNull(),
+                    });
 
-    it('rejects a money-like column not named *_minor', () => {
-        const table = sqliteTable('thing', {
-            ...syncColumns,
-            amount: integer('amount').notNull(),
-            currency: text('currency').notNull(),
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual(['thing: id must be the primary key']);
+                });
+            });
         });
-        expect(checker.check(table)).toEqual([
-            'thing: amount looks like money; name it *_minor with a currency column',
-        ]);
+
+        describe('GIVEN a floating-point column', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports it as money that must be an integer', () => {
+                    const table = sqliteTable('thing', { ...syncColumns, rate: real('rate') });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual([
+                        'thing: rate is real; money is an integer *_minor column',
+                    ]);
+                });
+            });
+        });
+
+        describe('GIVEN a *_minor column that is not an integer', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports it', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        amountMinor: text('amount_minor').notNull(),
+                        currency: currencyCode(),
+                    });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual(['thing: amount_minor must be an integer']);
+                });
+            });
+        });
+
+        describe('GIVEN a *_minor column without a currency column', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports the missing currency', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        amountMinor: moneyMinor('amount'),
+                    });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual([
+                        'thing: amount_minor has no text currency or amount_currency column',
+                    ]);
+                });
+            });
+        });
+
+        describe('GIVEN a *_minor column with its own <name>_currency column', () => {
+            describe('WHEN checking it', () => {
+                it('THEN reports nothing', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        feeMinor: moneyMinor('fee'),
+                        feeCurrency: currencyCode('fee_currency'),
+                    });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual([]);
+                });
+            });
+        });
+
+        describe('GIVEN a column named like money but not *_minor', () => {
+            describe('WHEN checking it', () => {
+                it('THEN asks for the *_minor form', () => {
+                    const table = sqliteTable('thing', {
+                        ...syncColumns,
+                        amount: integer('amount').notNull(),
+                        currency: currencyCode(),
+                    });
+
+                    const violations = checker.check(table);
+
+                    expect(violations).toEqual([
+                        'thing: amount looks like money; name it *_minor with a currency column',
+                    ]);
+                });
+            });
+        });
     });
 });

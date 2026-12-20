@@ -1,19 +1,39 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AppInfoDrizzleDao } from '../daos/app-info.drizzle-dao.ts';
-import type { Database } from '../database/database.ts';
 import { appInfoSeed } from './app-info.seed.ts';
 import { DrizzleSeeder } from './drizzle-seeder.ts';
 
 describe('DrizzleSeeder', () => {
-    it('inserts the built-in app_info row if missing, in one transaction', () => {
-        const tx = {} as Database;
-        const db = { transaction: (run: (tx: Database) => void) => run(tx) } as Database;
-        const insertIfMissing = vi.fn();
-        const seeder = new DrizzleSeeder(db, { insertIfMissing } as unknown as AppInfoDrizzleDao);
+    let tx: any;
+    let db: any;
+    let appInfo: any;
+    let seeder: DrizzleSeeder;
 
-        seeder.seed();
+    beforeEach(() => {
+        tx = {};
+        db = { transaction: vi.fn((run: (tx: any) => void) => run(tx)) };
+        appInfo = { insertIfMissing: vi.fn() };
+        seeder = new DrizzleSeeder(db, appInfo);
+    });
 
-        expect(insertIfMissing).toHaveBeenCalledWith(tx, appInfoSeed);
+    describe('seed', () => {
+        describe('GIVEN any database', () => {
+            describe('WHEN seeding', () => {
+                it('THEN inserts the built-in app_info row if missing', () => {
+                    seeder.seed();
+
+                    expect(appInfo.insertIfMissing).toHaveBeenCalledExactlyOnceWith(
+                        tx,
+                        appInfoSeed,
+                    );
+                });
+
+                it('THEN writes inside one transaction', () => {
+                    seeder.seed();
+
+                    expect(db.transaction).toHaveBeenCalledOnce();
+                });
+            });
+        });
     });
 });

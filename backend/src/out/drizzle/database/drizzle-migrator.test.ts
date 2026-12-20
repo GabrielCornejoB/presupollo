@@ -1,41 +1,73 @@
-import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MigrationDrizzleDao } from '../daos/migration.drizzle-dao.ts';
 import { DrizzleMigrator } from './drizzle-migrator.ts';
 
 vi.mock('drizzle-orm/migrator');
 
-const migration = (folderMillis: number) => ({ sql: [], bps: true, hash: '', folderMillis });
+const migrationAt = (folderMillis: number): any => ({ folderMillis });
 
-describe('DrizzleMigrator.pendingMigrationCount', () => {
-    const db = drizzle.mock();
-    const dao = new MigrationDrizzleDao();
-    const migrator = new DrizzleMigrator(db, dao, '/app/migrations');
+describe('DrizzleMigrator', () => {
+    let db: any;
+    let dao: any;
+    let migrator: DrizzleMigrator;
 
     beforeEach(() => {
-        vi.mocked(readMigrationFiles).mockReturnValue([migration(100), migration(200)]);
+        db = {};
+        dao = { lastAppliedAt: vi.fn() };
+        migrator = new DrizzleMigrator(db, dao, '/app/migrations');
+        vi.mocked(readMigrationFiles).mockReturnValue([migrationAt(100), migrationAt(200)]);
     });
 
-    it('reads the migrations folder', () => {
-        vi.spyOn(dao, 'lastAppliedAt').mockReturnValue(200);
-        migrator.pendingMigrationCount();
-        expect(readMigrationFiles).toHaveBeenCalledWith({ migrationsFolder: '/app/migrations' });
-    });
+    describe('pendingMigrationCount', () => {
+        describe('GIVEN no migration was ever applied', () => {
+            beforeEach(() => {
+                dao.lastAppliedAt.mockReturnValue(null);
+            });
 
-    it('counts every migration when none was ever applied', () => {
-        vi.spyOn(dao, 'lastAppliedAt').mockReturnValue(null);
-        expect(migrator.pendingMigrationCount()).toBe(2);
-    });
+            describe('WHEN counting pending migrations', () => {
+                it('THEN counts every committed migration', () => {
+                    const count = migrator.pendingMigrationCount();
 
-    it('counts the migrations newer than the last applied one', () => {
-        vi.spyOn(dao, 'lastAppliedAt').mockReturnValue(100);
-        expect(migrator.pendingMigrationCount()).toBe(1);
-    });
+                    expect(count).toBe(2);
+                });
 
-    it('counts nothing when the database is up to date', () => {
-        vi.spyOn(dao, 'lastAppliedAt').mockReturnValue(200);
-        expect(migrator.pendingMigrationCount()).toBe(0);
+                it('THEN reads the committed migrations from the migrations folder', () => {
+                    migrator.pendingMigrationCount();
+
+                    expect(readMigrationFiles).toHaveBeenCalledExactlyOnceWith({
+                        migrationsFolder: '/app/migrations',
+                    });
+                });
+            });
+        });
+
+        describe('GIVEN older migrations were applied', () => {
+            beforeEach(() => {
+                dao.lastAppliedAt.mockReturnValue(100);
+            });
+
+            describe('WHEN counting pending migrations', () => {
+                it('THEN counts only the newer ones', () => {
+                    const count = migrator.pendingMigrationCount();
+
+                    expect(count).toBe(1);
+                });
+            });
+        });
+
+        describe('GIVEN the newest migration was applied', () => {
+            beforeEach(() => {
+                dao.lastAppliedAt.mockReturnValue(200);
+            });
+
+            describe('WHEN counting pending migrations', () => {
+                it('THEN counts none', () => {
+                    const count = migrator.pendingMigrationCount();
+
+                    expect(count).toBe(0);
+                });
+            });
+        });
     });
 });
