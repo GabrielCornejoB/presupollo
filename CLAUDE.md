@@ -21,6 +21,7 @@ Guide for Claude Code working on Presupollo.
 - **Money is integers in minor units** with a currency code. Never floats (NFR-6).
 - **Sync-ready records**: client-generated UUIDs, `created_at`, `updated_at`, `deleted_at`, `version` (NFR-4).
 - **Business rules live in the backend domain layer** with unit tests (NFR-7).
+- **Unit tests follow the `unit-tests` skill** (`.claude/skills/unit-tests/SKILL.md`): load it before writing or reviewing any `*.test.ts`.
 - **Backend and database run with `docker compose up`**; the frontend is a static build run with its dev server, never containerized (NFR-11).
 - **Living docs change in the same PR as the code**: new or changed endpoints update `docs/api/openapi.yaml`, and any change to it is followed by `npm run generate:api` in `backend/` and `frontend/` with the generated types committed; new or changed error types update `docs/api/errors.md`; architecture changes update `docs/architecture.md`. Docs describe the whole system, never one epic.
 - **Decisions**: when you make a design choice someone could later question, add a decision record in `docs/decisions/` (next number, template in its `README.md`).

@@ -110,11 +110,11 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 Pre-prod and prod are protected the same way (DEP-4, DEP-5). Hosting choices for both are made in E8 (DEP-1, DEP-7).
 
 ## Testing approach
-Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
+Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). How they are written follows the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md) ([decisions/018](decisions/018-unit-test-style-and-scope.md)). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |
 |---|---|---|---|
-| 1 | Backend unit | Domain layer (use cases and services): budget math, statement cycles, FX estimates (NFR-7); dependencies mocked, no HTTP layer | CI; nothing deployed, no framework or database |
+| 1 | Backend unit | Domain layer (use cases and services): budget math, statement cycles, FX estimates (NFR-7); plus repository adapters, mappers, handlers, middlewares and routers; dependencies, requests and responses mocked | CI; nothing deployed, no server or database |
 | 1 | Frontend unit | TypeScript logic only, dependencies mocked; no DOM or component rendering | CI; nothing deployed, no browser |
 | 2 | Backend smoke | The API is up: health endpoint answers, database reachable, migrations applied, expected build version | Every deployment |
 | 2 | Frontend smoke | The UI loads in a browser without errors and reaches the API it is configured for | Every deployment |

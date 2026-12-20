@@ -1,0 +1,127 @@
+---
+name: unit-tests
+description: Rules and patterns for unit tests in TypeScript with Vitest — GIVEN/WHEN/THEN structure, arrange-act-assert, isolation, mocking, and what is worth testing. Use whenever you write, change, fix or review a `*.test.ts` file, or decide whether some code needs a unit test.
+---
+
+# Unit tests
+
+A unit test checks **one behavior of one unit** (a function, or one method of a class) with every dependency replaced by a mock. It is small, fast, isolated, and gives the same result on every run.
+
+If the repo documents which layers get unit tests or adds its own rules (for example in its architecture docs), read those first: they win over this skill.
+
+## Rules
+
+1. **One behavior per test.** A test has one act (one call to the unit) and asserts only what that call should do. Several `expect`s are fine when they check the same behavior.
+2. **GIVEN / WHEN / THEN, as nested blocks**, always in capitals:
+   ```
+   describe(<unit>)
+     describe(<method>)              // when the unit is a class
+       describe('GIVEN <state or input>')
+         describe('WHEN <action>')
+           it('THEN <outcome>')
+   ```
+   - `AND` joins extra conditions or outcomes, also in capitals: `GIVEN a user AND an expired token`, `THEN returns null AND logs a warning`.
+   - Tests that share a GIVEN or a WHEN sit under the same block; don't repeat it.
+3. **Arrange, act, assert.** The body of every `it` is three blocks in that order, separated by one blank line, with no comments. Arrange shared by every test in a block goes in that block's `beforeEach`, and then the body starts with the act; don't invent arrange lines to fill the block. The act is a single statement.
+4. **Isolated.** Build the unit under test and its mocks in `beforeEach`, never at module level, so no test sees state left by another. Tests never depend on the order they run in. The test config resets every mock between tests (see [Setup](#setup)); don't rely on a mock configured in another test.
+5. **One method at a time.** Each method's behavior is tested through that method. When the method under test calls other methods of the same class, don't ignore them: either give them what they need (mock the dependencies they use), or stub them on the instance with `vi.spyOn(unit, 'otherMethod').mockReturnValue(...)` when only their result matters.
+6. **No I/O, no real world.** No database, file system, network, child processes, real clock, randomness or environment variables. Replace them with mocks: `vi.fn()`, `vi.spyOn()`, `vi.mock()` for modules, `vi.useFakeTimers()` / `vi.setSystemTime()` for time, `vi.stubEnv()` for the environment.
+7. **Mocks, not real dependencies.** Use Vitest's mocks only. A mock may be a partial object: build only what the test uses and cast it with `as any` (allowed in tests only). Never open a real or in-memory database to test code that calls one: mock the object that runs the queries.
+8. **Test our logic, not configuration or libraries.**
+   - A generic helper is proven by one representative input per behavior. An env parser that reads one variable correctly reads them all: don't add a test per variable, per config entry, or per value of a list.
+   - Cover distinct behaviors (default, valid input, each kind of invalid input), not many inputs of the same behavior.
+   - Don't assert on what a framework or library produces (generated SQL, rendered framework output, a router's internal stack), and don't test constants, config files, generated code or composition roots.
+9. **Fast and repeatable.** A unit test runs in milliseconds and never flakes. If it needs a sleep, a retry or a real port, it isn't a unit test.
+
+## What to unit-test
+
+| Unit-test | Leave to integration tests |
+|---|---|
+| Business rules: domain models, domain services, use cases | Code whose only job is to talk to a database or external system (DAOs, query builders, raw clients) |
+| Adapters that make decisions: repository adapters (which DAOs they call, in which transaction, how results are mapped), mappers | Wiring: composition roots, entry points, framework setup |
+| HTTP handlers, middlewares and routers, called with mocked request and response objects (status codes, headers, which use case is called) — no server is started | End-to-end flows across several units |
+| Pure helpers: parsers, validators, formatters | Configuration values and generated code |
+
+**Project-wide checks** (a test that walks every schema file to enforce a convention, for example) may live with the unit tests. They follow the same shape and stay read-only, offline and deterministic.
+
+## Setup
+
+Vitest config, in every project that has unit tests:
+
+```ts
+test: {
+    restoreMocks: true,   // reset every mock and restore every spy before each test
+    unstubEnvs: true,
+    unstubGlobals: true,
+    expect: { requireAssertions: true },   // a test without an assertion fails
+},
+```
+
+Lint: allow `any` and unsafe assertions in `*.test.ts` only, so mocks can be partial objects.
+
+## Example
+
+```ts
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { NotFoundError } from '../errors/not-found.error.ts';
+import { AccountUseCase } from './account.use-case.ts';
+
+describe('AccountUseCase', () => {
+    let accounts: any;
+    let useCase: AccountUseCase;
+
+    beforeEach(() => {
+        accounts = { findById: vi.fn() };
+        useCase = new AccountUseCase(accounts);
+    });
+
+    describe('getById', () => {
+        describe('GIVEN the account exists', () => {
+            beforeEach(() => {
+                accounts.findById.mockResolvedValue({ id: 'a1', name: 'Cash' });
+            });
+
+            describe('WHEN getting it by id', () => {
+                it('THEN returns the account', async () => {
+                    const id = 'a1';
+
+                    const account = await useCase.getById(id);
+
+                    expect(account).toEqual({ id: 'a1', name: 'Cash' });
+                });
+
+                it('THEN looks it up once AND by that id', async () => {
+                    await useCase.getById('a1');
+
+                    expect(accounts.findById).toHaveBeenCalledExactlyOnceWith('a1');
+                });
+            });
+        });
+
+        describe('GIVEN no account has that id', () => {
+            beforeEach(() => {
+                accounts.findById.mockResolvedValue(null);
+            });
+
+            describe('WHEN getting it by id', () => {
+                it('THEN throws a not found error', async () => {
+                    const act = useCase.getById('missing');
+
+                    await expect(act).rejects.toThrow(NotFoundError);
+                });
+            });
+        });
+    });
+});
+```
+
+## Review checklist
+
+- [ ] Every `it` sits under `GIVEN` and `WHEN` blocks and starts with `THEN`; extra conditions use `AND`.
+- [ ] Arrange, act and assert are separated by blank lines, with no comments, and there is one act.
+- [ ] The unit and its mocks are created in `beforeEach`; nothing mutable lives at module level.
+- [ ] No database, file, network, clock, randomness or real env vars.
+- [ ] Each test covers a distinct behavior; no test exists only because another config entry or input value was added.
+- [ ] Same-class methods called by the method under test are either fed what they need or stubbed with `vi.spyOn`.
+- [ ] Nothing asserts on library or framework output.
