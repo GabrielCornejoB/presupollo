@@ -1,0 +1,39 @@
+name: Backend CI
+
+on:
+  pull_request:
+    paths: &paths
+      - backend/**
+      - docs/api/**
+      - .github/workflows/backend-ci.yml
+  push:
+    branches: [trunk]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: backend/.nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Build the Docker image
+        working-directory: .
+        run: docker build --file backend/Dockerfile --tag presupollo-backend:ci .

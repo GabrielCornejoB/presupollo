@@ -1,0 +1,15 @@
+name: Frontend CI (skipped)
+
+on:
+  pull_request:
+    paths-ignore:
+      - frontend/**
+      - docs/api/**
+      - .github/workflows/frontend-ci.yml
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "No frontend changes, nothing to check"
