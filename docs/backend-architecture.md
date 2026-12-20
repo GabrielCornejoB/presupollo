@@ -30,8 +30,9 @@ backend/src/
 │   ├── api/           schema.d.ts (generated from the API contract)
 │   ├── routers/       account.router.ts, app.ts
 │   ├── handlers/      account.handler.ts
-│   ├── mappers/       account.http-mapper.ts
-│   └── middlewares/   error-handler.middleware.ts, not-found.middleware.ts
+│   ├── mappers/       account.http-mapper.ts, problem.http-mapper.ts (errors to Problem Details)
+│   ├── middlewares/   error-handler.middleware.ts, not-found.middleware.ts, problem-responder.ts
+│   └── problems/      error types and their texts (English until E1)
 ├── out/drizzle/
 │   ├── database/      database client, migrator
 │   ├── schema/        account.table.ts, columns.ts (shared column helpers)
@@ -86,7 +87,7 @@ HTTP → middlewares → Router → Handler → HttpMapper
    | Request and response types | `in/http/api` | Generated from the [API contract](api/openapi.yaml), never written by hand. Never leave `in/` |
 
 7. **Validation is split.** The shape of a request is validated against the API contract ([006](decisions/006-api-style.md)). Business rules are checked in use cases and domain services.
-8. **Errors.** Use cases throw domain errors, which carry an error ID and its values: no HTTP status and no user-facing text. The error handler in `in/http` turns them into [Problem Details](api/conventions.md#errors), with the title and detail in the requested language ([010](decisions/010-error-message-language.md)). Anything else becomes `INTERNAL_ERROR` and is logged. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
+8. **Errors.** Use cases throw domain errors, which carry an error ID and its values: no HTTP status and no user-facing text. The error handler in `in/http` turns them into [Problem Details](api/conventions.md#errors), with the title and detail in the requested language ([010](decisions/010-error-message-language.md)). Client errors raised by Express or the request validator become `VALIDATION_ERROR`, or `NOT_FOUND` for an unknown path or method. Anything else becomes `INTERNAL_ERROR`. Every 5xx error is logged with its cause. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
 9. **Transactions belong to repository adapters.** DAO methods take the database or transaction as their first argument, so one adapter can run several in one transaction. A SQLite driver with synchronous transactions (such as `better-sqlite3`) can't `await` inside one, so DAO methods are then synchronous; ports still return promises, so only `out/` would change with another database. A port spanning several repositories is added only if a use case needs it.
 10. **Soft deletes and versions** (NFR-4) are handled in `out/`, with shared helpers ([004](decisions/004-orm-and-migrations.md)). DAOs of sync tables extend `SyncTableDrizzleDao`, whose reads exclude soft-deleted rows by default.
 

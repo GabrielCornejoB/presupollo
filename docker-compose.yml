@@ -2,6 +2,8 @@ x-backend-image: &backend-image
   build:
     context: .
     dockerfile: backend/Dockerfile
+    args:
+      BUILD_VERSION: '${BUILD_VERSION:-dev}'
   pull_policy: build
   volumes:
     - data:/data

@@ -1,6 +1,7 @@
 export interface Env {
     port: number;
     databasePath: string;
+    buildVersion: string;
 }
 
 export class EnvParser {
@@ -8,7 +9,13 @@ export class EnvParser {
         return {
             port: this.parsePort(source.PORT),
             databasePath: this.parseDatabasePath(source.DATABASE_PATH),
+            buildVersion: this.parseBuildVersion(source.BUILD_VERSION),
         };
+    }
+
+    private parseBuildVersion(value: string | undefined): string {
+        if (value === undefined || value === '') return 'dev';
+        return value;
     }
 
     private parseDatabasePath(value: string | undefined): string {
