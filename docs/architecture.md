@@ -32,7 +32,7 @@ sequenceDiagram
   participant U as HealthUseCase
   participant R as Repository adapters
   participant D as SQLite
-  S->>C: fetchHealth()
+  S->>C: GET('/health')
   C->>V: GET /api/v1/health
   V->>U: HealthHandler → check()
   U->>R: countPending(), find()
@@ -43,7 +43,7 @@ sequenceDiagram
   V-->>C: 200 { status: "up", name, appVersion, buildVersion }
   C-->>S: Health
   Note over U,V: a failed check throws ServiceUnavailableError → 503 problem+json
-  Note over C,S: problem+json → ApiProblem (title, detail shown), no answer → ApiUnreachable
+  Note over C,S: problem+json → ApiProblem (title, detail shown), anything else → API not reachable
 ```
 
 - **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
@@ -55,7 +55,7 @@ The frontend is not containerized (NFR-11, [decisions/007-frontend-hosting.md](d
 
 ## Components
 - **Backend:** hexagonal (ports and adapters). `domain/` holds the business rules, use cases and ports, imports no framework and is unit-tested (NFR-7). `in/http/` (Express) and `out/drizzle/` (persistence) are adapters that depend on it. Details in [backend-architecture.md](backend-architecture.md) ([decisions/011](decisions/011-backend-hexagonal-architecture.md)).
-- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic lives in plain TypeScript modules and components stay thin, so the logic can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with screens composing presentational components: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
+- **Frontend:** a simple client-side rendered web UI, usable on a phone screen (NFR-1 later turns it into a PWA). It builds to static files; no SSR. Logic worth testing lives in plain TypeScript modules, so it can be unit-tested without rendering ([decisions/008](decisions/008-testing-tools.md)). Grouped by feature, with files split out only when needed: [frontend-architecture.md](frontend-architecture.md) ([decisions/014](decisions/014-frontend-architecture.md)).
 - **Running locally:** `docker compose up` builds the backend image from `backend/Dockerfile`, rebuilding on every start so it never runs old code. It runs the image twice: first as the one-shot `migrate` service, then as the `api` service once `migrate` has exited successfully. The port is published on localhost only. The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
 - **Configuration:** environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public. The backend's `BUILD_VERSION` is a Docker build argument, reported by the health endpoint.
 - **Health:** `GET /api/v1/health` answers `200` with `status: "up"`, the app name and version from the seeded `app_info` row, and the build version. It answers `503` [`SERVICE_UNAVAILABLE`](api/errors.md#SERVICE_UNAVAILABLE) when the database can't be read, has pending migrations or lacks the row. The UI's `/health` page shows it; the backend smoke tests (E8) will call it.
