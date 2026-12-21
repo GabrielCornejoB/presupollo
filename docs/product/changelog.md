@@ -2,6 +2,10 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-21 — Daily balance in the transaction list
+
+- Added **TX-6**: the transaction list shows each day's balance, income minus expenses. It came up while designing the E1 mockups. Mapped to E2, because without income it would only be the day's expenses.
+
 ## 2026-12-21 — How currencies are told apart is an open question
 
 - Added open question 3: the E1 mockups show COP with a plain `$`, so E6 must define how COP and USD amounts are told apart before it starts (**TX-5**, **FX-1**).

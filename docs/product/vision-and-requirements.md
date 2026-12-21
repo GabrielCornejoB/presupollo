@@ -66,6 +66,7 @@ IDs are stable. Use them in GitHub issues, commits, and epic docs.
   - `transfer`: money moving between my own payment methods (e.g. moving money to a savings account, paying a credit card). Transfers never count as spending or income.
 - **TX-4** List transactions, newest first. Filter by date range, category, category group, payment method, and currency.
 - **TX-5** A transaction in a foreign currency stores its original amount and currency. Its COP value is either **estimated** (from the current rate) or **settled** (the actual amount charged). See §4.5.
+- **TX-6** The transaction list shows the **balance of each day** next to its date: that day's income minus its expenses, in COP. Transfers don't count (TX-3).
 
 ### 4.2 Categories
 - **CAT-1** Create, rename, and delete categories. There is **no archiving**: one simple behavior. A category I keep using is renamed, or I create a new one; deleting is meant for categories created by mistake or no longer wanted, and it is intentionally simple.
