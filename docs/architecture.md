@@ -43,7 +43,7 @@ sequenceDiagram
   V-->>C: 200 { status: "up", name, appVersion, buildVersion }
   C-->>S: Health
   Note over U,V: a failed check throws ServiceUnavailableError → 503 problem+json
-  Note over C,S: problem+json → ApiProblem (title, detail shown); no answer → ApiUnreachable
+  Note over C,S: problem+json → ApiProblem (title, detail shown), no answer → ApiUnreachable
 ```
 
 - **Backend:** TypeScript on Node.js 26 (LTS) with Express 5 ([decisions/001](decisions/001-backend-language-and-framework.md)). Node runs the TypeScript sources directly, so there is no compile step; `tsc` only checks types.
