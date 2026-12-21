@@ -1,13 +1,15 @@
+import type { Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
 import { ProblemResponder } from './problem-responder.ts';
 
 describe('ProblemResponder', () => {
-    let res: any;
+    let res: Mocked<Response>;
     let responder: ProblemResponder;
 
     beforeEach(() => {
-        res = { status: vi.fn(), type: vi.fn(), set: vi.fn(), json: vi.fn() };
+        res = { status: vi.fn(), type: vi.fn(), set: vi.fn(), json: vi.fn() } as any;
         res.status.mockReturnValue(res);
         res.type.mockReturnValue(res);
         res.set.mockReturnValue(res);

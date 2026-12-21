@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
 import { ServiceUnavailableError } from '../errors/service-unavailable.error.ts';
+import type { AppInfoRepository } from '../ports/app-info.repository.ts';
+import type { MigrationRepository } from '../ports/migration.repository.ts';
 import { HealthUseCase } from './health.use-case.ts';
 
 describe('HealthUseCase', () => {
-    let appInfo: any;
-    let migrations: any;
+    let appInfo: Mocked<AppInfoRepository>;
+    let migrations: Mocked<MigrationRepository>;
     let useCase: HealthUseCase;
 
     beforeEach(() => {

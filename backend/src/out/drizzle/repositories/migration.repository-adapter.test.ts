@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
+import type { DrizzleMigrator } from '../database/drizzle-migrator.ts';
 import { MigrationRepositoryAdapter } from './migration.repository-adapter.ts';
 
 describe('MigrationRepositoryAdapter', () => {
-    let migrator: any;
+    let migrator: Mocked<DrizzleMigrator>;
     let adapter: MigrationRepositoryAdapter;
 
     beforeEach(() => {
-        migrator = { pendingMigrationCount: vi.fn() };
+        migrator = { pendingMigrationCount: vi.fn() } as any;
         adapter = new MigrationRepositoryAdapter(migrator);
     });
 

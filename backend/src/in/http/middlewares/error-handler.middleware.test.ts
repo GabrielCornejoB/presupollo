@@ -1,21 +1,25 @@
+import type { Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
+import type { Problem, ProblemHttpMapper } from '../mappers/problem.http-mapper.ts';
 import { ErrorHandlerMiddleware } from './error-handler.middleware.ts';
+import type { ProblemResponder } from './problem-responder.ts';
 
 describe('ErrorHandlerMiddleware', () => {
-    let mapper: any;
-    let responder: any;
-    let logger: any;
-    let req: any;
-    let res: any;
+    let mapper: Mocked<ProblemHttpMapper>;
+    let responder: Mocked<ProblemResponder>;
+    let logger: Mocked<Pick<Console, 'error'>>;
+    let req: Request;
+    let res: Response;
     let middleware: ErrorHandlerMiddleware;
 
     beforeEach(() => {
-        mapper = { toProblem: vi.fn() };
+        mapper = { toProblem: vi.fn() } as any;
         responder = { send: vi.fn() };
         logger = { error: vi.fn() };
-        req = { baseUrl: '/api/v1/health', path: '/' };
-        res = {};
+        req = { baseUrl: '/api/v1/health', path: '/' } as any;
+        res = {} as any;
         middleware = new ErrorHandlerMiddleware(mapper, responder, logger);
     });
 
@@ -24,7 +28,7 @@ describe('ErrorHandlerMiddleware', () => {
             describe('WHEN handling it', () => {
                 it('THEN maps it with the request path AND logs it AND sends the problem', () => {
                     const error = new Error('boom');
-                    const problem = { status: 500 };
+                    const problem: Problem = { status: 500 } as any;
                     mapper.toProblem.mockReturnValue(problem);
 
                     middleware.handle(error, req, res, vi.fn());
@@ -42,7 +46,7 @@ describe('ErrorHandlerMiddleware', () => {
         describe('GIVEN an error that maps to a client problem', () => {
             describe('WHEN handling it', () => {
                 it('THEN sends the problem without logging', () => {
-                    const problem = { status: 400 };
+                    const problem: Problem = { status: 400 } as any;
                     mapper.toProblem.mockReturnValue(problem);
 
                     middleware.handle({ status: 400 }, req, res, vi.fn());

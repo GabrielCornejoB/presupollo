@@ -1,15 +1,17 @@
 import { Router } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
+import type { HealthHandler } from '../handlers/health.handler.ts';
 import { HealthRouter } from './health.router.ts';
 
 vi.mock('express');
 
 describe('HealthRouter', () => {
-    let expressRouter: any;
+    let expressRouter: Mocked<Router>;
 
     beforeEach(() => {
-        expressRouter = { get: vi.fn() };
+        expressRouter = { get: vi.fn() } as any;
         vi.mocked(Router).mockReturnValue(expressRouter);
     });
 
@@ -17,7 +19,7 @@ describe('HealthRouter', () => {
         describe('GIVEN a health handler', () => {
             describe('WHEN building the router', () => {
                 it('THEN mounts at /api/v1/health AND routes GET to the handler', () => {
-                    const handler: any = { get: vi.fn() };
+                    const handler: HealthHandler = { get: vi.fn() } as any;
 
                     const router = new HealthRouter(handler);
 
