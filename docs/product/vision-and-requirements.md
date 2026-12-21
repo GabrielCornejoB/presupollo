@@ -322,3 +322,4 @@ Product decisions already made. Technical decisions live as decision records in 
 ## 9. Open questions
 1. **Richest notification channel.** Which of the three notifications carries the most complete details (amount, currency, card, merchant)? Check with real samples in the automatic capture epic; it decides which source wins when merging duplicates.
 2. **Previous app's CSV format.** What exactly does the export contain (columns, formats, how transfers and income appear)? Needed before the import epic starts; it defines the mapping for IMP-2.
+3. **Telling currencies apart.** Until USD arrives, COP amounts are shown with a plain `$` (e.g. `$186,400`), which USD also uses. How does each amount show its currency once both exist (e.g. `USD 10.00` next to `$186,400`, or a code on every amount)? Decide it before the USD epic starts; it affects every screen that shows an amount (TX-5, FX-1).
