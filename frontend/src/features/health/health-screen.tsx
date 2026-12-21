@@ -20,7 +20,6 @@ export function HealthScreen() {
         if (isPending) return <Skeleton className="h-40 w-full rounded-xl" />;
 
         if (error) {
-            // decisions/010: a problem's texts are shown as they come.
             const { title, detail } = error instanceof ApiProblem ? error.problem : unreachable;
             return (
                 <div className="flex flex-col gap-4">

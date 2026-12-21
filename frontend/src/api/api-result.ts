@@ -18,7 +18,6 @@ interface ClientResult<T> {
     response: Response;
 }
 
-// Turns an openapi-fetch result into its data, or throws: ApiProblem for Problem Details.
 export async function unwrap<T>(request: Promise<ClientResult<T>>): Promise<T> {
     const { data, error, response } = await request;
     if (response.ok && data !== undefined) return data;
