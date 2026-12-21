@@ -26,12 +26,17 @@ If the repo documents which layers get unit tests or adds its own rules (for exa
 4. **Isolated.** Build the unit under test and its mocks in `beforeEach`, never at module level, so no test sees state left by another. Tests never depend on the order they run in. The test config resets every mock between tests (see [Setup](#setup)); don't rely on a mock configured in another test.
 5. **One method at a time.** Each method's behavior is tested through that method. When the method under test calls other methods of the same class, don't ignore them: either give them what they need (mock the dependencies they use), or stub them on the instance with `vi.spyOn(unit, 'otherMethod').mockReturnValue(...)` when only their result matters.
 6. **No I/O, no real world.** No database, file system, network, child processes, real clock, randomness or environment variables. Replace them with mocks: `vi.fn()`, `vi.spyOn()`, `vi.mock()` for modules, `vi.useFakeTimers()` / `vi.setSystemTime()` for time, `vi.stubEnv()` for the environment.
-7. **Mocks, not real dependencies.** Use Vitest's mocks only. A mock may be a partial object: build only what the test uses and cast it with `as any` (allowed in tests only). Never open a real or in-memory database to test code that calls one: mock the object that runs the queries.
-8. **Test our logic, not configuration or libraries.**
+7. **Mocks, not real dependencies.** Use Vitest's mocks only. Never open a real or in-memory database to test code that calls one: mock the object that runs the queries.
+8. **Typed mocks and values, never `any` variables.** Declare every mock and test value with the type it stands for, so the editor still completes its members and the type checker still catches mistakes:
+   - A mock whose methods the test configures or asserts on is `Mocked<T>` (`import type { Mocked } from 'vitest'`): `let accounts: Mocked<AccountRepository>;`.
+   - A plain value is its own type: `let res: Response;`, `const entity: AccountEntity = …`.
+   - `as any` is allowed (in tests only) on the value, never on the declaration, and only when the value is a partial object, because the test needs just a few of the type's members: `accounts = { findById: vi.fn() } as any;`, `handler.get({} as any, res)`. Leave it out when the object already fits the type.
+   - Never `let x: any;` or `const x: any = …`.
+9. **Test our logic, not configuration or libraries.**
    - A generic helper is proven by one representative input per behavior. An env parser that reads one variable correctly reads them all: don't add a test per variable, per config entry, or per value of a list.
    - Cover distinct behaviors (default, valid input, each kind of invalid input), not many inputs of the same behavior.
    - Don't assert on what a framework or library produces (generated SQL, rendered framework output, a router's internal stack), and don't test constants, config files, generated code or composition roots.
-9. **Fast and repeatable.** A unit test runs in milliseconds and never flakes. If it needs a sleep, a retry or a real port, it isn't a unit test.
+10. **Fast and repeatable.** A unit test runs in milliseconds and never flakes. If it needs a sleep, a retry or a real port, it isn't a unit test.
 
 ## What to unit-test
 
@@ -57,22 +62,24 @@ test: {
 },
 ```
 
-Lint: allow `any` and unsafe assertions in `*.test.ts` only, so mocks can be partial objects.
+Lint: allow `any` and unsafe assertions in `*.test.ts` only, so mocks can be partial objects. Also turn off `unbound-method` there: `expect(mock.method)` passes a `vi.fn()` that never uses `this`.
 
 ## Example
 
 ```ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
 import { NotFoundError } from '../errors/not-found.error.ts';
+import type { AccountRepository } from '../ports/account.repository.ts';
 import { AccountUseCase } from './account.use-case.ts';
 
 describe('AccountUseCase', () => {
-    let accounts: any;
+    let accounts: Mocked<AccountRepository>;
     let useCase: AccountUseCase;
 
     beforeEach(() => {
-        accounts = { findById: vi.fn() };
+        accounts = { findById: vi.fn() } as any;
         useCase = new AccountUseCase(accounts);
     });
 
@@ -126,6 +133,7 @@ describe('AccountUseCase', () => {
 - [ ] The unit and its mocks are created in `beforeEach`; nothing mutable lives at module level.
 - [ ] Mock behavior used by one test is set in that test's arrange block; `beforeEach` only holds setup several tests share.
 - [ ] No database, file, network, clock, randomness or real env vars.
+- [ ] Mocks are `Mocked<T>` and values have their real type; no variable is declared `any`, and `as any` appears only on partial objects.
 - [ ] Each test covers a distinct scenario; no test exists only because another config entry or input value was added.
 - [ ] Same-class methods called by the method under test are either fed what they need or stubbed with `vi.spyOn`.
 - [ ] Nothing asserts on library or framework output.

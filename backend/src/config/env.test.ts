@@ -17,7 +17,11 @@ describe('EnvParser', () => {
 
                     const env = parser.parse(source);
 
-                    expect(env).toEqual({ port: 3000, databasePath: 'data/presupollo.db' });
+                    expect(env).toEqual({
+                        port: 3000,
+                        databasePath: 'data/presupollo.db',
+                        buildVersion: 'dev',
+                    });
                 });
             });
         });
@@ -25,11 +29,15 @@ describe('EnvParser', () => {
         describe('GIVEN variables set to empty strings', () => {
             describe('WHEN parsing', () => {
                 it('THEN treats them as unset', () => {
-                    const source = { PORT: '', DATABASE_PATH: '' };
+                    const source = { PORT: '', DATABASE_PATH: '', BUILD_VERSION: '' };
 
                     const env = parser.parse(source);
 
-                    expect(env).toEqual({ port: 3000, databasePath: 'data/presupollo.db' });
+                    expect(env).toEqual({
+                        port: 3000,
+                        databasePath: 'data/presupollo.db',
+                        buildVersion: 'dev',
+                    });
                 });
             });
         });
@@ -37,11 +45,19 @@ describe('EnvParser', () => {
         describe('GIVEN every variable is set', () => {
             describe('WHEN parsing', () => {
                 it('THEN reads their values', () => {
-                    const source = { PORT: '8080', DATABASE_PATH: '/data/app.db' };
+                    const source = {
+                        PORT: '8080',
+                        DATABASE_PATH: '/data/app.db',
+                        BUILD_VERSION: 'abc1234',
+                    };
 
                     const env = parser.parse(source);
 
-                    expect(env).toEqual({ port: 8080, databasePath: '/data/app.db' });
+                    expect(env).toEqual({
+                        port: 8080,
+                        databasePath: '/data/app.db',
+                        buildVersion: 'abc1234',
+                    });
                 });
             });
         });

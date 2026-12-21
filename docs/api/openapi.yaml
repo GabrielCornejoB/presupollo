@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: Presupollo API
+  version: 1.0.0
+  description: |
+    The contract between the Presupollo backend and its clients. Written by hand, contract-first
+    ([decisions/006](../decisions/006-api-style.md)), following [conventions.md](conventions.md).
+    Every error is a Problem Details object; the error types are listed in [errors.md](errors.md).
+servers:
+  - url: /api/v1
+tags:
+  - name: health
+    description: Whether the API and its database are up.
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check that the API is up
+      description: |
+        Reads the `app_info` record, so a success also means the database is reachable and every
+        migration is applied. Any failed check answers `503` with `SERVICE_UNAVAILABLE`.
+      tags: [health]
+      responses:
+        '200':
+          description: The API, its database and its migrations are up.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, name, appVersion, buildVersion]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [up]
+          description: Always `up`; a failed check answers `503` instead.
+        name:
+          type: string
+          description: Name of the app, from the `app_info` record.
+          examples: [Presupollo]
+        appVersion:
+          type: string
+          description: Version of the app, from the `app_info` record.
+          examples: [0.0.0]
+        buildVersion:
+          type: string
+          description: Version of the running backend build (`BUILD_VERSION`), `dev` when not set.
+          examples: [dev]
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details. See [conventions.md](conventions.md#errors).
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI of the error's entry in errors.md; the fragment is the error ID.
+          examples: ['https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#NOT_FOUND']
+        title:
+          type: string
+          description: Short summary of the error type, in the response language.
+        status:
+          type: integer
+          description: The HTTP status code, repeated.
+        detail:
+          type: string
+          description: Explanation of this occurrence, in the response language.
+        instance:
+          type: string
+          description: The request path.
+        errors:
+          type: array
+          description: Only in `VALIDATION_ERROR`, one entry per invalid field.
+          items:
+            $ref: '#/components/schemas/ProblemFieldError'
+
+    ProblemFieldError:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+          description: What is wrong with the field, in the response language.
+        pointer:
+          type: string
+          description: JSON Pointer into the request body, e.g. `#/amount/amountMinor`.
+        parameter:
+          type: string
+          description: Name of the invalid query or path parameter.
+
+  responses:
+    InternalError:
+      description: '`INTERNAL_ERROR`: an unexpected failure on the server.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: '`SERVICE_UNAVAILABLE`: the database can''t be read, has pending migrations or lacks its built-in records.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

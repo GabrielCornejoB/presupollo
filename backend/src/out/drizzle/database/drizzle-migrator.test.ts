@@ -1,19 +1,23 @@
+import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
+import type { MigrationMeta } from 'drizzle-orm/migrator';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
+import type { MigrationDrizzleDao } from '../daos/migration.drizzle-dao.ts';
 import { DrizzleMigrator } from './drizzle-migrator.ts';
 
 vi.mock('drizzle-orm/migrator');
 
-const migrationAt = (folderMillis: number): any => ({ folderMillis });
+const migrationAt = (folderMillis: number): MigrationMeta => ({ folderMillis }) as any;
 
 describe('DrizzleMigrator', () => {
-    let db: any;
-    let dao: any;
+    let db: BetterSQLite3Database;
+    let dao: Mocked<MigrationDrizzleDao>;
     let migrator: DrizzleMigrator;
 
     beforeEach(() => {
-        db = {};
+        db = {} as any;
         dao = { lastAppliedAt: vi.fn() };
         migrator = new DrizzleMigrator(db, dao, '/app/migrations');
         vi.mocked(readMigrationFiles).mockReturnValue([migrationAt(100), migrationAt(200)]);
