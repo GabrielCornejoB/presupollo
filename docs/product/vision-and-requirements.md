@@ -83,6 +83,8 @@ IDs are stable. Use them in GitHub issues, commits, and epic docs.
   - From the screen I can set the category (and subcategory and period type), confirm, or discard, one at a time or several at once (e.g. select 5 transactions → Groceries).
   - A transaction leaves the screen once it has a real category and is confirmed.
   - The app shows a badge with the number of pending items, so I know there is something to sort.
+- **CAT-6** **Group colors.** Every category group has a color that I choose from a fixed set. Its categories take that color, so moving a category to another group changes its color. A new group starts with a color no other group uses, if there is one. **Ungrouped** is always grey and its color can't be changed.
+- **CAT-7** **Category icons.** Every category has an icon that I choose from a fixed set, shown on its group's color (CAT-6) wherever the category appears. A new category starts with a generic icon. **Uncategorized** has its own icon, which can't be changed.
 
 ### 4.3 Payment methods
 - **PM-1** Register payment methods of three kinds: `cash`, `savings_account`, `credit_card`.

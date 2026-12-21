@@ -2,6 +2,11 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-21 — Group colors and category icons
+
+- Added **CAT-6** and **CAT-7**: each category group has a color and each category an icon, both chosen from a fixed set. A category takes its group's color. Mapped to E1, because adding them before the category tables exist avoids a later migration and rebuilding the category screens.
+- Domain model: added `color` to `CATEGORY_GROUP` and `icon` to `CATEGORY`.
+
 ## 2026-12-21 — Daily balance in the transaction list
 
 - Added **TX-6**: the transaction list shows each day's balance, income minus expenses. It came up while designing the E1 mockups. Mapped to E2, because without income it would only be the day's expenses.
