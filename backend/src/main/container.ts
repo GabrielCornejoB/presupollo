@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { EnvParser } from '#config/env.ts';
 import { HealthUseCase } from '#domain/use-cases/health.use-case.ts';
 import { HealthHandler } from '#in/http/handlers/health.handler.ts';
-import { HealthHttpMapper } from '#in/http/mappers/health.http-mapper.ts';
 import { ProblemHttpMapper } from '#in/http/mappers/problem.http-mapper.ts';
 import { ErrorHandlerMiddleware } from '#in/http/middlewares/error-handler.middleware.ts';
 import { NotFoundMiddleware } from '#in/http/middlewares/not-found.middleware.ts';
@@ -44,7 +43,7 @@ const problemResponder = new ProblemResponder();
 
 export const httpApp = new HttpApp({
     apiSpecPath: fileURLToPath(new URL('../../../docs/api/openapi.yaml', import.meta.url)),
-    routers: [new HealthRouter(new HealthHandler(healthUseCase, new HealthHttpMapper()))],
+    routers: [new HealthRouter(new HealthHandler(healthUseCase))],
     notFound: new NotFoundMiddleware(problemMapper, problemResponder),
     errorHandler: new ErrorHandlerMiddleware(problemMapper, problemResponder, console),
 });
