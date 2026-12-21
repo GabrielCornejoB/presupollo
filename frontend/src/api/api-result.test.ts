@@ -17,7 +17,7 @@ describe('unwrap', () => {
             it('THEN returns the data', async () => {
                 const request = Promise.resolve({
                     data: { status: 'up' },
-                    response: { ok: true, status: 200 } as Response,
+                    response: new Response(null, { status: 200 }),
                 });
 
                 const data = await unwrap(request);
@@ -32,7 +32,10 @@ describe('unwrap', () => {
             it('THEN throws an ApiProblem carrying the problem', async () => {
                 const request = Promise.resolve({
                     error: problem,
-                    response: { ok: false, status: 503 } as Response,
+                    response: new Response(null, {
+                        status: 503,
+                        headers: { 'content-type': 'application/problem+json; charset=utf-8' },
+                    }),
                 });
 
                 const act = unwrap(request);
@@ -47,8 +50,10 @@ describe('unwrap', () => {
         describe('WHEN unwrapping it', () => {
             it('THEN throws ApiUnreachable with the status', async () => {
                 const request = Promise.resolve({
-                    error: 'Bad Gateway',
-                    response: { ok: false, status: 502 } as Response,
+                    response: new Response(null, {
+                        status: 502,
+                        headers: { 'content-type': 'text/plain' },
+                    }),
                 });
 
                 const act = unwrap(request);
@@ -63,7 +68,7 @@ describe('unwrap', () => {
         describe('WHEN unwrapping it', () => {
             it('THEN throws ApiUnreachable with the status', async () => {
                 const request = Promise.resolve({
-                    response: { ok: true, status: 200 } as Response,
+                    response: new Response(null, { status: 200 }),
                 });
 
                 const act = unwrap(request);
