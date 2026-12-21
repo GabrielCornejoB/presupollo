@@ -6,9 +6,9 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 
 ## Start
 
-1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them. Ticked acceptance criteria were met and pushed by an earlier session. What is left is every unticked criterion, wherever it is in the list: criteria are not met in order, so a tick on a later one says nothing about the earlier ones.
+1. Read the story: `gh issue view <n> --comments`. Comments may hold progress notes from an earlier session; continue from them. The latest `## Baton pass` comment is the handoff from the session before you. Ticked acceptance criteria were met and pushed by an earlier session. What is left is every unticked criterion, wherever it is in the list: criteria are not met in order, so a tick on a later one says nothing about the earlier ones.
 2. Find its parent epic (`gh api repos/{owner}/{repo}/issues/<n>/parent`) and read it with `gh issue view <epic> --comments`. The epic holds the goal, requirement IDs, scope and exit criteria; design drafts live in the comments.
-3. If the branch already has work, read it: `git log --oneline origin/trunk..HEAD` and `git diff origin/trunk...HEAD --stat`.
+3. If the branch already has work, read it: `git log --oneline origin/trunk..HEAD`, `git diff origin/trunk...HEAD --stat`, and `git status` for uncommitted changes.
 4. Read what CLAUDE.md asks you to read first, then only the docs this story touches.
 5. Summarize to the user, in a few lines: what the story asks, its acceptance criteria (which are ticked), what is out of scope, what is already done, and your plan. If the branch and the ticks disagree, say so. Wait for the user to agree before changing files.
 

@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Start or resume parallel Claude Code sessions, one Rex tab and git worktree each, for the open and unblocked stories of an epic or for specific story issues. Use when the user asks to start, kick off, resume or begin working on an epic (e.g. "E8") or on a list of issues.
+description: Start or resume parallel Claude Code sessions, one Rex session and git worktree each, for the open and unblocked stories of an epic or for specific story issues. Use when the user asks to start, kick off, resume or begin working on an epic (e.g. "E8") or on a list of issues.
 argument-hint: <epic, e.g. E8 | issue numbers>
 ---
 
@@ -18,7 +18,7 @@ Both follow `.claude/story-workflow.md`.
 
 ## 1. Find the stories
 
-- For an epic: `.claude/skills/kickoff/kickoff.sh list <epic>` (`E8` or the epic's issue number). It prints the epic's open sub-issues with `blocked_by` (open blockers), `unblocked`, `started` (a `feature/<n>-*` branch already exists, locally or on the remote) and `running` (a Rex tab `#<n> …` is open).
+- For an epic: `.claude/skills/kickoff/kickoff.sh list <epic>` (`E8` or the epic's issue number). It prints the epic's open sub-issues with `blocked_by` (open blockers), `unblocked`, `started` (a `feature/<n>-*` branch already exists, locally or on the remote) and `running` (a Rex session `#<n> …` with a `claude` tab is open).
 - For explicit issue numbers: launch those, but still check their blockers with `gh api repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by` and warn about open ones.
 
 Launch only stories where `unblocked` is true and `running` is false, unless the user names them explicitly. A story that is `started` but not `running` is resumed: its earlier session ended.
@@ -44,20 +44,20 @@ It fetches from `origin`, then:
 - new story: creates the branch `feature/<n>-<slug>` off `trunk` in a worktree under `../presupollo-wt/`;
 - started story: reuses its worktree, or creates one for its existing local or remote branch, and merges `trunk` into it when it is behind;
 - moves the issue to **In progress** on the GitHub Project;
-- opens a Rex tab named `#<n> <slug>` running the story's agent, without switching to it.
+- opens a Rex session named `#<n> <slug>`, without switching to it, with two tabs in the worktree: `claude`, running the story's agent, and `cli`, a shell for the user. If the session is still open but its `claude` tab was closed, it reopens the tab there.
 
-It refuses when the story's tab is already open, and when merging `trunk` would conflict or the worktree has uncommitted changes. Launch stories one after another, not in parallel, so git worktree commands do not collide. If one launch fails, report it and continue with the rest.
+It refuses when the story's `claude` tab is already open, and when merging `trunk` would conflict or the worktree has uncommitted changes. Launch stories one after another, not in parallel, so git worktree commands do not collide. If one launch fails, report it and continue with the rest.
 
 ## 4. Report
 
-Reply with a short table: issue, title, agent, model, mode, branch, new or resumed. Then list the skipped stories with the reason (blocked by #x, already running).
+Reply with a short table: issue, title, Rex session, agent, model, mode, branch, new or resumed. Then list the skipped stories with the reason (blocked by #x, already running).
 
 ## Cleanup (only when the user asks)
 
-After a story's PR merges, run from outside its worktree:
+After a story's PR merges, run from outside its worktree and its Rex session:
 
 ```sh
 .claude/skills/kickoff/kickoff.sh cleanup <issue>
 ```
 
-It closes the story's Rex tab, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. If it refuses, report why; do not force it.
+It ends the story's Rex session with everything running in its tabs, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. If it refuses, report why; do not force it.
