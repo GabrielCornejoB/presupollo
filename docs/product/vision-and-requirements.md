@@ -66,6 +66,7 @@ IDs are stable. Use them in GitHub issues, commits, and epic docs.
   - `transfer`: money moving between my own payment methods (e.g. moving money to a savings account, paying a credit card). Transfers never count as spending or income.
 - **TX-4** List transactions, newest first. Filter by date range, category, category group, payment method, and currency.
 - **TX-5** A transaction in a foreign currency stores its original amount and currency. Its COP value is either **estimated** (from the current rate) or **settled** (the actual amount charged). See §4.5.
+- **TX-6** The transaction list shows the **balance of each day** next to its date: that day's income minus its expenses, in COP. Transfers don't count (TX-3).
 
 ### 4.2 Categories
 - **CAT-1** Create, rename, and delete categories. There is **no archiving**: one simple behavior. A category I keep using is renamed, or I create a new one; deleting is meant for categories created by mistake or no longer wanted, and it is intentionally simple.
@@ -82,6 +83,8 @@ IDs are stable. Use them in GitHub issues, commits, and epic docs.
   - From the screen I can set the category (and subcategory and period type), confirm, or discard, one at a time or several at once (e.g. select 5 transactions → Groceries).
   - A transaction leaves the screen once it has a real category and is confirmed.
   - The app shows a badge with the number of pending items, so I know there is something to sort.
+- **CAT-6** **Group colors.** Every category group has a color that I choose from a fixed set. Its categories take that color, so moving a category to another group changes its color. A new group starts with a color no other group uses, if there is one. **Ungrouped** is always grey and its color can't be changed.
+- **CAT-7** **Category icons.** Every category has an icon that I choose from a fixed set, shown on its group's color (CAT-6) wherever the category appears. A new category starts with a generic icon. **Uncategorized** has its own icon, which can't be changed.
 
 ### 4.3 Payment methods
 - **PM-1** Register payment methods of three kinds: `cash`, `savings_account`, `credit_card`.
@@ -322,3 +325,4 @@ Product decisions already made. Technical decisions live as decision records in 
 ## 9. Open questions
 1. **Richest notification channel.** Which of the three notifications carries the most complete details (amount, currency, card, merchant)? Check with real samples in the automatic capture epic; it decides which source wins when merging duplicates.
 2. **Previous app's CSV format.** What exactly does the export contain (columns, formats, how transfers and income appear)? Needed before the import epic starts; it defines the mapping for IMP-2.
+3. **Telling currencies apart.** Until USD arrives, COP amounts are shown with a plain `$` (e.g. `$186,400`), which USD also uses. How does each amount show its currency once both exist (e.g. `USD 10.00` next to `$186,400`, or a code on every amount)? Decide it before the USD epic starts; it affects every screen that shows an amount (TX-5, FX-1).

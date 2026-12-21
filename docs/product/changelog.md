@@ -2,6 +2,19 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-21 — Group colors and category icons
+
+- Added **CAT-6** and **CAT-7**: each category group has a color and each category an icon, both chosen from a fixed set. A category takes its group's color. Mapped to E1, because adding them before the category tables exist avoids a later migration and rebuilding the category screens.
+- Domain model: added `color` to `CATEGORY_GROUP` and `icon` to `CATEGORY`.
+
+## 2026-12-21 — Daily balance in the transaction list
+
+- Added **TX-6**: the transaction list shows each day's balance, income minus expenses. It came up while designing the E1 mockups. Mapped to E2, because without income it would only be the day's expenses.
+
+## 2026-12-21 — How currencies are told apart is an open question
+
+- Added open question 3: the E1 mockups show COP with a plain `$`, so E6 must define how COP and USD amounts are told apart before it starts (**TX-5**, **FX-1**).
+
 ## 2026-12-12 — Deploying with a Docker image is no longer decided
 
 - Rewrote **NFR-11**: Docker is required to run the backend and database locally; how the backend is deployed is decided in E8 and may not use a Docker image, in which case the Dockerfile is removed from the repo. Previously the same backend image had to be used for deployment. Reason: hosting isn't chosen yet, and options such as serverless functions don't run an image. See [decision 015](../decisions/015-backend-docker-image.md).

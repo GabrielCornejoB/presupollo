@@ -39,6 +39,7 @@ erDiagram
     CATEGORY_GROUP {
         uuid id
         string name
+        string color "name from a fixed set, e.g. sky"
         bool is_system "true for Ungrouped"
     }
     CATEGORY {
@@ -46,6 +47,7 @@ erDiagram
         uuid group_id "nullable for income categories"
         string name
         enum kind "spending | income"
+        string icon "name from a fixed set"
         uuid default_period_type_id
         bool is_system "true for Uncategorized"
     }
@@ -117,6 +119,7 @@ erDiagram
 - **Sync fields (NFR-4).** Every synced entity also carries `created_at`, `updated_at`, `deleted_at` (soft delete), and a `version` field. IDs are client-generated UUIDs. This applies from the first schema, even before offline sync exists.
 - **Money (NFR-6).** All `*_minor` fields are integers in minor units, always paired with an ISO 4217 currency code.
 - **Built-in records.** `CATEGORY.is_system` marks *Uncategorized* (CAT-1c); `CATEGORY_GROUP.is_system` marks *Ungrouped* (CAT-3a). Both are seeded and can't be renamed or deleted.
+- **Colors and icons (CAT-6, CAT-7).** `CATEGORY_GROUP.color` and `CATEGORY.icon` are never empty and hold a name from a fixed set, not a color code or an image, so the UI decides how each one looks. A category has no color of its own: it takes its group's. Income categories have no group, so E2 decides their color.
 - **Period types (BUD-0).** `PERIOD_TYPE` rows are data. Monthly and yearly are seeded; new ones need no schema change.
 - **Owner scoping (NFR-9).** Not modelled yet. Every table should be easy to scope by an owner later.
 - **Automatic capture epic.** Adds an `INGESTION_EVENT` entity (source, raw text, received time, processing status, linked transaction) and, on `TRANSACTION`, the fields `source` (manual/auto), `status` (confirmed/auto_confirmed/needs_review), `suggested_categories`, `confidence`, and `decision_model` (model name/version used) so each decision can be traced. It also stores merchant → category examples from corrections (AUTO-12).
