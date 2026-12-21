@@ -9,7 +9,7 @@ The style is **hexagonal** (ports and adapters). The core, `domain/`, holds the 
 | Zone | Holds | May import |
 |---|---|---|
 | `domain/` | Domain models, ports, domain errors, domain services, use cases | Only `domain/`: no packages, no Node I/O |
-| `in/http/` | Routers, handlers, middlewares, HTTP mappers, generated API types, error texts | `domain/` |
+| `in/http/` | Routers, handlers, middlewares, HTTP mappers, generated API types | `domain/` |
 | `out/drizzle/` | Schema, DB client, migrator, seed data, repository adapters, DAOs, DB entities, mappers | `domain/` |
 | `config/` | Typed environment variables, read once at startup, failing fast | Nothing else in `src/` |
 | `main/` | Composition root and entry points (API server, migrate step) | Everything |
@@ -23,7 +23,7 @@ backend/src/
 ├── domain/
 │   ├── models/        account.model.ts
 │   ├── ports/         account.repository.ts
-│   ├── errors/        domain-error.ts
+│   ├── errors/        app-error.ts, not-found.error.ts
 │   ├── services/      pure rules shared by use cases
 │   └── use-cases/     account.use-case.ts
 ├── in/http/
@@ -32,7 +32,6 @@ backend/src/
 │   ├── handlers/      account.handler.ts
 │   ├── mappers/       account.mapper.ts, problem.mapper.ts (errors to Problem Details)
 │   ├── middlewares/   error-handler.middleware.ts, not-found.middleware.ts, problem-responder.ts
-│   └── problems/      error types and their texts (English until E1)
 ├── out/drizzle/
 │   ├── database/      database client, migrator
 │   ├── schema/        account.table.ts, columns.ts (shared column helpers)
@@ -87,7 +86,7 @@ HTTP → middlewares → Router → Handler → HttpMapper
    | Request and response types | `in/http/api` | Generated from the [API contract](api/openapi.yaml), never written by hand. Never leave `in/` |
 
 7. **Validation is split.** The shape of a request is validated against the API contract ([006](decisions/006-api-style.md)). Business rules are checked in use cases and domain services.
-8. **Errors.** Use cases throw domain errors, which carry an error ID and its values: no HTTP status and no user-facing text. The error handler in `in/http` turns them into [Problem Details](api/conventions.md#errors), with the title and detail in the requested language ([010](decisions/010-error-message-language.md)). Client errors raised by Express or the request validator become `VALIDATION_ERROR`, or `NOT_FOUND` for an unknown path or method. Anything else becomes `INTERNAL_ERROR`. Every 5xx error is logged with its cause. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
+8. **Errors.** Each error type in [api/errors.md](api/errors.md) is a class in `domain/errors` extending `AppError`. The class holds its ID, HTTP status, title, detail and extension members, with any logic that builds them; the thrower passes only what the class can't know, such as which resource is missing ([020](decisions/020-self-describing-errors.md)). The error handler in `in/http` turns it into [Problem Details](api/conventions.md#errors), in the requested language ([010](decisions/010-error-message-language.md)). Client errors raised by Express or the request validator become `ValidationError`, or `NotFoundError` for an unknown path or method. Anything else becomes `InternalError`. Every 5xx error is logged with its cause. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
 9. **Transactions belong to repository adapters.** DAO methods take the database or transaction as their first argument, so one adapter can run several in one transaction. A SQLite driver with synchronous transactions (such as `better-sqlite3`) can't `await` inside one, so DAO methods are then synchronous; ports still return promises, so only `out/` would change with another database. A port spanning several repositories is added only if a use case needs it.
 10. **Soft deletes and versions** (NFR-4) are handled in `out/`, with shared helpers ([004](decisions/004-orm-and-migrations.md)). DAOs of sync tables extend `SyncTableDrizzleDao`, whose reads exclude soft-deleted rows by default.
 
@@ -115,7 +114,7 @@ export class AccountUseCase {
 
     async getById(id: string): Promise<Account> {
         const account = await this.accounts.findById(id);
-        if (!account) throw new NotFoundError('account', id);
+        if (!account) throw new NotFoundError(`account ${id}`);
         return account;
     }
 }

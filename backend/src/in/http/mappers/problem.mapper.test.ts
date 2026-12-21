@@ -113,22 +113,4 @@ describe('ProblemHttpMapper', () => {
             });
         });
     });
-
-    describe('notFound', () => {
-        describe('GIVEN a path with nothing at it', () => {
-            describe('WHEN building its problem', () => {
-                it('THEN returns a NOT_FOUND problem naming the path', () => {
-                    const problem = mapper.notFound('/api/v1/nope');
-
-                    expect(problem).toEqual({
-                        type: `${ERRORS_URL}#NOT_FOUND`,
-                        title: 'The resource was not found',
-                        status: 404,
-                        detail: 'Nothing exists at /api/v1/nope',
-                        instance: '/api/v1/nope',
-                    });
-                });
-            });
-        });
-    });
 });

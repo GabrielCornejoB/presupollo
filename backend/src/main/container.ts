@@ -44,6 +44,6 @@ const problemResponder = new ProblemResponder();
 export const httpApp = new HttpApp({
     apiSpecPath: fileURLToPath(new URL('../../../docs/api/openapi.yaml', import.meta.url)),
     routers: [new HealthRouter(new HealthHandler(healthUseCase))],
-    notFound: new NotFoundMiddleware(problemMapper, problemResponder),
+    notFound: new NotFoundMiddleware(),
     errorHandler: new ErrorHandlerMiddleware(problemMapper, problemResponder, console),
 });

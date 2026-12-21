@@ -1,7 +1,9 @@
 import type { Response } from 'express';
 
 import type { Problem } from '../mappers/problem.mapper.ts';
-import { PROBLEM_LANGUAGE } from '../problems/problem-texts.ts';
+
+// English only until the backend translates error texts in E1 (decisions/010).
+const PROBLEM_LANGUAGE = 'en';
 
 export class ProblemResponder {
     send(res: Response, problem: Problem): void {

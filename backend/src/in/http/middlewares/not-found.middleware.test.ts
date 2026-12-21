@@ -1,35 +1,28 @@
 import type { Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Mocked } from 'vitest';
 
-import type { Problem, ProblemHttpMapper } from '../mappers/problem.mapper.ts';
+import { NotFoundError } from '#domain/errors/not-found.error.ts';
+
 import { NotFoundMiddleware } from './not-found.middleware.ts';
-import type { ProblemResponder } from './problem-responder.ts';
 
 describe('NotFoundMiddleware', () => {
-    let mapper: Mocked<ProblemHttpMapper>;
-    let responder: Mocked<ProblemResponder>;
     let middleware: NotFoundMiddleware;
 
     beforeEach(() => {
-        mapper = { notFound: vi.fn() } as any;
-        responder = { send: vi.fn() };
-        middleware = new NotFoundMiddleware(mapper, responder);
+        middleware = new NotFoundMiddleware();
     });
 
     describe('handle', () => {
         describe('GIVEN a request no router handled', () => {
             describe('WHEN handling it', () => {
-                it('THEN sends a not found problem for its path', () => {
+                it('THEN passes on a not found error for its path', () => {
                     const req: Request = { baseUrl: '', path: '/nope' } as any;
                     const res: Response = {} as any;
-                    const problem: Problem = { status: 404 } as any;
-                    mapper.notFound.mockReturnValue(problem);
+                    const next = vi.fn();
 
-                    middleware.handle(req, res);
+                    middleware.handle(req, res, next);
 
-                    expect(mapper.notFound).toHaveBeenCalledExactlyOnceWith('/nope');
-                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem);
+                    expect(next).toHaveBeenCalledExactlyOnceWith(new NotFoundError('/nope'));
                 });
             });
         });
