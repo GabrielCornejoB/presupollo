@@ -4,39 +4,38 @@ import type { Mocked } from 'vitest';
 import type { AppInfoDrizzleDao } from '../daos/app-info.drizzle-dao.ts';
 import type { Database } from '../database/database.ts';
 import type { AppInfoEntity } from '../entities/app-info.entity.ts';
-import type { AppInfoDrizzleMapper } from '../mappers/app-info.mapper.ts';
 import { APP_INFO_ID } from '../seeds/app-info.seed.ts';
 import { AppInfoRepositoryAdapter } from './app-info.repository-adapter.ts';
 
 describe('AppInfoRepositoryAdapter', () => {
     let db: Database;
     let dao: Mocked<AppInfoDrizzleDao>;
-    let mapper: Mocked<AppInfoDrizzleMapper>;
     let adapter: AppInfoRepositoryAdapter;
 
     beforeEach(() => {
         db = {} as any;
         dao = { findById: vi.fn() } as any;
-        mapper = { toDomain: vi.fn() };
-        adapter = new AppInfoRepositoryAdapter(db, dao, mapper);
+        adapter = new AppInfoRepositoryAdapter(db, dao);
     });
 
     describe('find', () => {
         describe('GIVEN the built-in app info row exists', () => {
             describe('WHEN finding it', () => {
-                it('THEN reads it by its seeded id AND returns it mapped to the domain', async () => {
-                    const entity: AppInfoEntity = { id: APP_INFO_ID, name: 'Presupollo' } as any;
-                    dao.findById.mockReturnValue(entity);
-                    mapper.toDomain.mockReturnValue({
+                it('THEN reads it by its seeded id AND returns it without the sync columns', async () => {
+                    const entity: AppInfoEntity = {
                         id: APP_INFO_ID,
                         name: 'Presupollo',
                         appVersion: '0.0.0',
-                    });
+                        createdAt: '2026-12-20T10:00:00.000Z',
+                        updatedAt: '2026-12-20T10:00:00.000Z',
+                        deletedAt: null,
+                        version: 1,
+                    };
+                    dao.findById.mockReturnValue(entity);
 
                     const appInfo = await adapter.find();
 
                     expect(dao.findById).toHaveBeenCalledExactlyOnceWith(db, APP_INFO_ID);
-                    expect(mapper.toDomain).toHaveBeenCalledExactlyOnceWith(entity);
                     expect(appInfo).toEqual({
                         id: APP_INFO_ID,
                         name: 'Presupollo',

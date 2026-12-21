@@ -72,7 +72,7 @@ HTTP → middlewares → Router → Handler → HttpMapper
 
 ## Rules
 
-1. **One class per entity per role:** router, handler, use case, port, repository adapter, DAO and mappers. The one exception is an HTTP mapper whose mapping is minimal, such as the domain model spread with a fixed field, in an endpoint with no business weight like health: the handler builds the response inline and types it with the generated response type. Any mapping with logic or more than a few lines gets its own mapper ([019](decisions/019-inline-http-mapping.md)).
+1. **One class per entity per role:** router, handler, use case, port, repository adapter, DAO and mappers. The one exception is a mapper whose mapping is minimal: it only copies or picks fields or adds fixed values, in a record or endpoint with no business weight, such as health and `app_info`. Then the handler or repository adapter builds the result inline, typed with the target type. Any mapping with a conversion, a condition or more than a few lines gets its own mapper ([019](decisions/019-inline-minimal-mapping.md)).
 2. **Every entity has both a repository adapter and a DAO.** Use cases depend on the port, only the adapter implements it, and only the DAO queries the database. A pass-through adapter is fine.
 3. **Behavior is a class, data is an interface.** Behavior classes are stateless and there are no free-standing behavior functions. `type` is used only where an interface can't express the shape, such as a union or a type derived from a schema.
 4. **Manual dependency injection.** Constructor injection, no DI framework, no `getInstance()`. `main/container.ts` is the only place that instantiates behavior classes.

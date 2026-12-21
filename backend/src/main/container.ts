@@ -13,7 +13,6 @@ import { AppInfoDrizzleDao } from '#out/drizzle/daos/app-info.drizzle-dao.ts';
 import { MigrationDrizzleDao } from '#out/drizzle/daos/migration.drizzle-dao.ts';
 import { DrizzleMigrator } from '#out/drizzle/database/drizzle-migrator.ts';
 import { SqliteDatabaseFactory } from '#out/drizzle/database/sqlite-database-factory.ts';
-import { AppInfoDrizzleMapper } from '#out/drizzle/mappers/app-info.mapper.ts';
 import { AppInfoRepositoryAdapter } from '#out/drizzle/repositories/app-info.repository-adapter.ts';
 import { MigrationRepositoryAdapter } from '#out/drizzle/repositories/migration.repository-adapter.ts';
 import { DrizzleSeeder } from '#out/drizzle/seeds/drizzle-seeder.ts';
@@ -33,7 +32,7 @@ export const migrator = new DrizzleMigrator(
 export const seeder = new DrizzleSeeder(database, appInfoDao);
 
 const healthUseCase = new HealthUseCase(
-    new AppInfoRepositoryAdapter(database, appInfoDao, new AppInfoDrizzleMapper()),
+    new AppInfoRepositoryAdapter(database, appInfoDao),
     new MigrationRepositoryAdapter(migrator),
     env.buildVersion,
 );
