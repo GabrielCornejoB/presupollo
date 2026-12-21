@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ApiProblem, ApiUnreachable } from './api-errors.ts';
-import { unwrap } from './api-result.ts';
+import { ApiProblem, unwrap } from './api-result.ts';
 
 const problem = {
     type: 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#SERVICE_UNAVAILABLE',
@@ -48,7 +47,7 @@ describe('unwrap', () => {
 
     describe('GIVEN an error response without Problem Details, like a proxy error', () => {
         describe('WHEN unwrapping it', () => {
-            it('THEN throws ApiUnreachable with the status', async () => {
+            it('THEN throws an error with the status', async () => {
                 const request = Promise.resolve({
                     response: new Response(null, {
                         status: 502,
@@ -58,36 +57,34 @@ describe('unwrap', () => {
 
                 const act = unwrap(request);
 
-                await expect(act).rejects.toThrow(ApiUnreachable);
-                await expect(act).rejects.toMatchObject({ status: 502 });
+                await expect(act).rejects.toThrow('The API answered 502');
             });
         });
     });
 
     describe('GIVEN a successful response without a body', () => {
         describe('WHEN unwrapping it', () => {
-            it('THEN throws ApiUnreachable with the status', async () => {
+            it('THEN throws an error with the status', async () => {
                 const request = Promise.resolve({
                     response: new Response(null, { status: 200 }),
                 });
 
                 const act = unwrap(request);
 
-                await expect(act).rejects.toMatchObject({ name: 'ApiUnreachable', status: 200 });
+                await expect(act).rejects.toThrow('The API answered 200');
             });
         });
     });
 
     describe('GIVEN the request fails without a response', () => {
         describe('WHEN unwrapping it', () => {
-            it('THEN throws ApiUnreachable without a status AND keeps the failure as its cause', async () => {
+            it('THEN throws that failure', async () => {
                 const failure = new TypeError('Failed to fetch');
                 const request = Promise.reject(failure);
 
                 const act = unwrap(request);
 
-                await expect(act).rejects.toThrow(ApiUnreachable);
-                await expect(act).rejects.toMatchObject({ status: null, cause: failure });
+                await expect(act).rejects.toBe(failure);
             });
         });
     });
