@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Starts parallel Claude Code sessions for an epic's stories, one Rex tab and git worktree each.
+# Starts parallel Claude Code sessions for an epic's stories, one Rex session and git worktree each.
 #
 #   kickoff.sh list <epic>                        open, unblocked stories of an epic as JSON
-#   kickoff.sh launch <issue> <model> [mode]      worktree + branch + Rex tab running claude
-#   kickoff.sh cleanup <issue>                    close the tab, remove the worktree and local branch
+#   kickoff.sh launch <issue> <model> [mode]      worktree + branch + Rex session with a claude and a cli tab
+#   kickoff.sh cleanup <issue>                    end the Rex session, remove the worktree and local branch
 #
 # <epic> is a roadmap ID (E8) or an issue number (4). [mode] is a claude permission mode, e.g. plan.
 # launch resumes a story whose branch or worktree already exists, and merges trunk into it first.
@@ -41,6 +41,15 @@ branch_for() {
   echo "feature/${number}-$(slugify "$title")"
 }
 
+story_session() {
+  rex ls --json | jq -r --arg prefix "#$1 " \
+    'first(.sessions[] | select((.label // "") | startswith($prefix)) | .session_id) // empty'
+}
+
+has_tab() {
+  rex window ls -s "$1" --json | jq -e --arg label "$2" 'any(.windows[]; .label == $label)' >/dev/null
+}
+
 cmd_list() {
   local epic_number
   epic_number="$(resolve_epic "$1")"
@@ -48,10 +57,7 @@ cmd_list() {
   stories="$(gh api "repos/{owner}/{repo}/issues/${epic_number}/sub_issues" --paginate \
     --jq '.[] | select(.state == "open") | {number, title, labels: [.labels[].name]}')"
 
-  local windows
-  windows="$(rex window ls --json)"
-
-  local story number blockers started running
+  local story number blockers started running session
   while IFS= read -r story; do
     [[ -n "$story" ]] || continue
     number="$(jq -r .number <<<"$story")"
@@ -62,7 +68,8 @@ cmd_list() {
       started=true
     fi
     running=false
-    if jq -e --arg prefix "#${number} " '.windows[] | select(.label | startswith($prefix))' <<<"$windows" >/dev/null; then
+    session="$(story_session "$number")"
+    if [[ -n "$session" ]] && has_tab "$session" claude; then
       running=true
     fi
     jq -c --argjson blockers "$blockers" --argjson started "$started" --argjson running "$running" \
@@ -72,13 +79,15 @@ cmd_list() {
 
 cmd_launch() {
   local number="$1" model="$2" mode="${3:-}"
-  local branch worktree name agent prompt
+  local branch worktree name agent prompt session
   branch="$(branch_for "$number")"
   worktree="${worktrees_dir}/${branch#feature/}"
   name="#${number} ${branch#feature/${number}-}"
 
-  rex window ls --json | jq -e --arg name "$name" '.windows[] | select(.label == $name)' >/dev/null \
-    && die "a session is already running in tab '$name'"
+  session="$(story_session "$number")"
+  if [[ -n "$session" ]] && has_tab "$session" claude; then
+    die "an agent is already running in Rex session '#${number} …'"
+  fi
 
   git -C "$repo_root" fetch --quiet origin
   mkdir -p "$worktrees_dir"
@@ -111,13 +120,19 @@ cmd_launch() {
   [[ -n "$mode" ]] && claude_args+=(--permission-mode "$mode")
   claude_args+=("$prompt")
 
-  rex window new "$name" -c "$worktree" --focus=false --json -- "${claude_args[@]}" \
-    | jq -c --arg branch "$branch" --arg worktree "$worktree" --arg model "$model" --arg agent "$agent" \
-      '{window_id, block_id: .block_ids[0], branch: $branch, worktree: $worktree, model: $model, agent: $agent}'
+  if [[ -n "$session" ]]; then
+    rex window new claude -s "$session" -c "$worktree" --json -- "${claude_args[@]}" >/dev/null
+  else
+    session="$(rex new "$name" -c "$worktree" --window claude --json -- "${claude_args[@]}" | jq -r .session_id)"
+  fi
+  has_tab "$session" cli || rex window new cli -s "$session" -c "$worktree" --focus=false --json >/dev/null
+
+  jq -nc --arg session "$name" --arg session_id "$session" --arg branch "$branch" --arg worktree "$worktree" \
+    --arg model "$model" --arg agent "$agent" '$ARGS.named'
 }
 
 cmd_cleanup() {
-  local number="$1" branch head worktree windows window_id
+  local number="$1" branch head worktree session
   branch="$(git -C "$repo_root" for-each-ref --format='%(refname:short)' "refs/heads/feature/${number}-*")"
   [[ -n "$branch" ]] || die "no local branch for issue #${number}"
   [[ "$branch" != *$'\n'* ]] || die "several local branches for issue #${number}"
@@ -133,10 +148,12 @@ cmd_cleanup() {
     [[ -z "$(git -C "$worktree" status --porcelain)" ]] || die "uncommitted changes in ${worktree}; nothing was removed"
   fi
 
-  windows="$(rex window ls --json)"
-  window_id="$(jq -r --arg name "#${number} ${branch#feature/${number}-}" \
-    '.windows[] | select(.label == $name) | .window_id' <<<"$windows")"
-  [[ -z "$window_id" ]] || rex window close "$window_id" >/dev/null
+  session="$(story_session "$number")"
+  if [[ -n "$session" ]]; then
+    [[ "$(rex whoami --json | jq -r '.session_id // empty')" != "$session" ]] \
+      || die "run cleanup from outside the story's Rex session; nothing was removed"
+    rex kill "$session" >/dev/null
+  fi
 
   [[ -z "$worktree" ]] || git -C "$repo_root" worktree remove "$worktree"
   git -C "$repo_root" branch --quiet -D "$branch"

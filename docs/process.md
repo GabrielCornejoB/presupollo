@@ -96,7 +96,7 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 
 Stories are built in Claude Code sessions, one per story, each in its own git worktree so they can run in parallel without touching each other or `trunk`.
 
-**Starting.** Ask Claude to kick off an epic (`E0`) or specific issues; the `kickoff` skill (`.claude/skills/kickoff/`) opens one Rex tab per story that is open, unblocked and not already running. It creates the branch `feature/<n>-<slug>` in a worktree at `../presupollo-wt/<n>-<slug>`, moves the issue to In progress, and starts the agent there. A story that was started before (its branch exists) is **resumed** instead: same branch and worktree, with `trunk` merged in.
+**Starting.** Ask Claude to kick off an epic (`E0`) or specific issues; the `kickoff` skill (`.claude/skills/kickoff/`) opens one Rex session per story that is open, unblocked and not already running, with two tabs: `claude` for the agent and `cli`, a shell for me. It creates the branch `feature/<n>-<slug>` in a worktree at `../presupollo-wt/<n>-<slug>`, moves the issue to In progress, and starts both tabs there. A story that was started before (its branch exists) is **resumed** instead: same branch and worktree, with `trunk` merged in.
 
 **Two ways of working**, chosen per issue:
 
@@ -111,4 +111,6 @@ Both follow `.claude/story-workflow.md`: read the issue, its epic and progress c
 
 **Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session works on every unticked criterion, wherever it is in the list, using that comment for context.
 
-**Cleanup.** After a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree. It closes the story's Rex tab, removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.
+**Clearing the context.** To keep working with a fresh context, type `/baton-pass` in the story's session: the agent leaves a baton pass comment on the issue with the story's status. Then run `/clear` and paste the resume line it printed. Only I can start this skill; the agent never does it by itself. It doesn't commit or push: the work stays in the worktree.
+
+**Cleanup.** After a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.

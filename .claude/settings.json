@@ -8,6 +8,7 @@
       "Bash(gh issue list:*)",
       "Bash(gh api repos/{owner}/{repo}/issues/:*)",
       "Bash(git worktree list:*)",
+      "Bash(rex ls:*)",
       "Bash(rex window ls:*)"
     ]
   }
