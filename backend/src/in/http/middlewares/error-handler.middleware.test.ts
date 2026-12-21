@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
-import type { Problem, ProblemHttpMapper } from '../mappers/problem.http-mapper.ts';
+import type { Problem, ProblemHttpMapper } from '../mappers/problem.mapper.ts';
 import { ErrorHandlerMiddleware } from './error-handler.middleware.ts';
 import type { ProblemResponder } from './problem-responder.ts';
 

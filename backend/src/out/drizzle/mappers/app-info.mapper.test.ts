@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { AppInfoDrizzleMapper } from './app-info.drizzle-mapper.ts';
+import { AppInfoDrizzleMapper } from './app-info.mapper.ts';
 
 describe('AppInfoDrizzleMapper', () => {
     let mapper: AppInfoDrizzleMapper;

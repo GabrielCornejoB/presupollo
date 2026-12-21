@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ServiceUnavailableError } from '#domain/errors/service-unavailable.error.ts';
 
-import { ProblemHttpMapper } from './problem.http-mapper.ts';
+import { ProblemHttpMapper } from './problem.mapper.ts';
 
 const ERRORS_URL = 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md';
 

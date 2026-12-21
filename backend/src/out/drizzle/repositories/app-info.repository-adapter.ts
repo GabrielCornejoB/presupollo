@@ -3,7 +3,7 @@ import type { AppInfoRepository } from '#domain/ports/app-info.repository.ts';
 
 import type { AppInfoDrizzleDao } from '../daos/app-info.drizzle-dao.ts';
 import type { Database } from '../database/database.ts';
-import type { AppInfoDrizzleMapper } from '../mappers/app-info.drizzle-mapper.ts';
+import type { AppInfoDrizzleMapper } from '../mappers/app-info.mapper.ts';
 import { APP_INFO_ID } from '../seeds/app-info.seed.ts';
 
 export class AppInfoRepositoryAdapter implements AppInfoRepository {

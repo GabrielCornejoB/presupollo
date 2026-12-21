@@ -1,6 +1,6 @@
 import type { Response } from 'express';
 
-import type { Problem } from '../mappers/problem.http-mapper.ts';
+import type { Problem } from '../mappers/problem.mapper.ts';
 import { PROBLEM_LANGUAGE } from '../problems/problem-texts.ts';
 
 export class ProblemResponder {

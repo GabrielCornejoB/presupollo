@@ -4,7 +4,7 @@ import type { Mocked } from 'vitest';
 import type { AppInfoDrizzleDao } from '../daos/app-info.drizzle-dao.ts';
 import type { Database } from '../database/database.ts';
 import type { AppInfoEntity } from '../entities/app-info.entity.ts';
-import type { AppInfoDrizzleMapper } from '../mappers/app-info.drizzle-mapper.ts';
+import type { AppInfoDrizzleMapper } from '../mappers/app-info.mapper.ts';
 import { APP_INFO_ID } from '../seeds/app-info.seed.ts';
 import { AppInfoRepositoryAdapter } from './app-info.repository-adapter.ts';
 

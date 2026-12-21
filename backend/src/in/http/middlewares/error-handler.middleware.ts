@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import type { ProblemHttpMapper } from '../mappers/problem.http-mapper.ts';
+import type { ProblemHttpMapper } from '../mappers/problem.mapper.ts';
 import type { ProblemResponder } from './problem-responder.ts';
 
 export class ErrorHandlerMiddleware {
