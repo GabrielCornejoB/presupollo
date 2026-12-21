@@ -1,0 +1,23 @@
+{
+    "appName": "Presupollo",
+    "home": {
+        "checkApi": "Check the API"
+    },
+    "health": {
+        "title": "Health",
+        "homeLink": "Home",
+        "up": "API and database are up",
+        "appName": "App",
+        "appVersion": "App version",
+        "buildVersion": "Build",
+        "unreachableTitle": "The API is not reachable",
+        "unreachableDetail": "Check that the backend is running, then try again.",
+        "checking": "Checking…",
+        "tryAgain": "Try again"
+    },
+    "language": {
+        "label": "Language",
+        "en": "English",
+        "es": "Español"
+    }
+}

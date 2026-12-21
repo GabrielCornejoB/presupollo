@@ -5,22 +5,25 @@ import { Button } from '#components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '#components/ui/card.tsx';
 import { Skeleton } from '#components/ui/skeleton.tsx';
 import { CircleAlert, CircleCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import { useHealth } from './use-health.ts';
 
-const unreachable = {
-    title: 'The API is not reachable',
-    detail: 'Check that the backend is running, then try again.',
-};
-
 export function HealthScreen() {
+    const { t } = useTranslation();
     const { data, error, isPending, isFetching, refetch } = useHealth();
 
     function content() {
         if (isPending) return <Skeleton className="h-40 w-full rounded-xl" />;
 
         if (error) {
-            const { title, detail } = error instanceof ApiProblem ? error.problem : unreachable;
+            const { title, detail } =
+                error instanceof ApiProblem
+                    ? error.problem
+                    : {
+                          title: t('health.unreachableTitle'),
+                          detail: t('health.unreachableDetail'),
+                      };
             return (
                 <div className="flex flex-col gap-4">
                     <Alert variant="destructive">
@@ -34,23 +37,23 @@ export function HealthScreen() {
                         disabled={isFetching}
                         onClick={() => void refetch()}
                     >
-                        {isFetching ? 'Checking…' : 'Try again'}
+                        {isFetching ? t('health.checking') : t('health.tryAgain')}
                     </Button>
                 </div>
             );
         }
 
         const rows = [
-            { label: 'App', value: data.name },
-            { label: 'App version', value: data.appVersion },
-            { label: 'Build', value: data.buildVersion },
+            { label: t('health.appName'), value: data.name },
+            { label: t('health.appVersion'), value: data.appVersion },
+            { label: t('health.buildVersion'), value: data.buildVersion },
         ];
         return (
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <CircleCheck className="size-5 text-green-600" aria-hidden />
-                        API and database are up
+                        {t('health.up')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -70,12 +73,12 @@ export function HealthScreen() {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 p-4">
             <header className="flex items-center justify-between">
-                <h1 className="font-heading text-2xl font-semibold">Health</h1>
+                <h1 className="font-heading text-2xl font-semibold">{t('health.title')}</h1>
                 <Link
                     to="/"
                     className="text-sm text-muted-foreground underline-offset-4 hover:underline"
                 >
-                    Home
+                    {t('health.homeLink')}
                 </Link>
             </header>
             <section aria-live="polite" aria-busy={isFetching}>
