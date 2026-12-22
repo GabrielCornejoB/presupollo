@@ -5,11 +5,11 @@ Guide for Claude Code working on Presupollo.
 ## Read first
 - `docs/product/vision-and-requirements.md` — what the app must do. Every requirement has a stable ID (e.g. `TX-1`, `BUD-2d`, `NFR-6`).
 - `docs/process.md` — how we work.
-- `docs/architecture.md` — how the system is built, including the data conventions.
+- `docs/architecture.md` — how the system is built, on one page. It links the rest: diagrams, data conventions, backend and frontend layers, CI and testing.
 
 ## Find the current epic
 - The plan lives only in **GitHub Issues + Projects**. Read it with `gh`: the issue you are working on is a Story whose parent Epic holds the goal, requirement IDs, scope and exit criteria. Design drafts (endpoint sketches, mockups) are in the comments of those issues.
-- Only build what the current epic's scope covers. Later epics are not designed yet; don't implement them early, but don't block them either (check `docs/product/domain-model.md`).
+- Only build what the current epic's scope covers. Later epics are not designed yet; don't implement them early, but don't block them either (check `docs/product/domain-model.md` and `docs/diagrams/target-data-model.md`).
 
 ## Git workflow
 - Trunk-based development on `trunk`. Never commit or push directly to it.
@@ -23,6 +23,6 @@ Guide for Claude Code working on Presupollo.
 - **Business rules live in the backend domain layer** with unit tests (NFR-7).
 - **Unit tests follow the `unit-tests` skill** (`.claude/skills/unit-tests/SKILL.md`): load it before writing or reviewing any `*.test.ts`.
 - **Backend and database run with `docker compose up`**; the frontend is a static build run with its dev server, never containerized (NFR-11).
-- **Living docs change in the same PR as the code**: new or changed endpoints update `docs/api/openapi.yaml`, and any change to it is followed by `npm run generate:api` in `backend/` and `frontend/` with the generated types committed; new or changed error types update `docs/api/errors.md`; architecture changes update `docs/architecture.md`. Docs describe the whole system, never one epic.
+- **Living docs change in the same PR as the code**: new or changed endpoints update `docs/api/openapi.yaml`, and any change to it is followed by `npm run generate:api` in `backend/` and `frontend/` with the generated types committed; new or changed error types update `docs/api/errors.md`; architecture changes update `docs/architecture.md` or the page it links; a change to something drawn in `docs/diagrams/` updates its diagram. Docs describe the whole system, never one epic.
 - **Decisions**: when you make a design choice someone could later question, add a decision record in `docs/decisions/` (next number, template in its `README.md`).
 - **Requirement changes**: if implementation shows a requirement must change, update `vision-and-requirements.md` and add an entry to `docs/product/changelog.md`. Never renumber IDs.

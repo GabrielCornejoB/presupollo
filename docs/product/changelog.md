@@ -2,6 +2,16 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-22 — Sample data until E8, and a docs cleanup
+
+- **NFR-7:** until the app is deployed (E8), releases are tried with sample data instead of real data. Reason: before E8 there are no backups and the app only runs on my PC. The scope section and `process.md` say the same.
+- `process.md`: only the epic has to be usable end to end, so a story may cover just the backend or the frontend. Each epic starts with the design stories it needs.
+- Roadmap: E1 links its epic (#26). **TX-4** and **CAT-1a** stay mapped to E1, with notes on the parts E2, E3, E6 and E10 add.
+- **NFR-13:** backend unit tests also cover the HTTP and persistence logic (handlers, middlewares, routers, mappers and repository adapters), with mocks and no server or database. The code already did this; the requirement still said domain and services only.
+- **NFR-6** reworded to match [decision 022](../decisions/022-currency-decimals.md): COP is stored with two decimals. **DEP-6** now points to NFR-14 for the smoke and E2E tests. Neither changes what is required.
+- Domain model: its diagrams moved to [docs/diagrams/](../diagrams/README.md), next to new class, flow and navigation diagrams. No table changed.
+- Done in #30.
+
 ## 2026-12-22 — E1 data model
 
 - Domain model: added `name_key` to `PAYMENT_METHOD`, `CATEGORY_GROUP` and `CATEGORY`, for names that are unique ignoring case and extra spaces, with category names unique across all groups (**CAT-1**, **CAT-2**, **CAT-3**, [decision 023](../decisions/023-unique-names.md)).

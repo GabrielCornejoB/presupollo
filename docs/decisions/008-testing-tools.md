@@ -1,6 +1,6 @@
 # 008 — Unit testing tools
 
-- **Status:** decided
+- **Status:** decided; the backend's scope is superseded: handlers, middlewares, routers, mappers and repository adapters are also unit-tested, with mocks and no server ([ci-and-testing.md](../ci-and-testing.md#testing))
 - **Date:** 2026-12-11
 - **Issue:** #7
 - **Related requirements:** NFR-7, NFR-13

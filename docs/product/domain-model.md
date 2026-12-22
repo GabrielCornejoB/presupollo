@@ -1,52 +1,19 @@
 # Domain model
 
-This file has two parts:
+What the data means and the rules it follows, in two parts:
 
-- **[Decided model](#decided-model)** — **binding.** These tables were designed and approved in an epic's design story, and the backend builds exactly them. The schema code (`backend/src/out/drizzle/schema/`, migrations in `backend/migrations/`) is the column-level source of truth; a PR that changes the schema updates this diagram in the same PR, so the two always match.
-- **[Target model](#target-model)** — **not binding.** The shape later epics are heading toward. Each epic designs its tables with it in mind, so they don't force a redesign later, and moves what it approves into the decided model.
+- **[Decided model](#decided-model)** — **binding.** Designed and approved in an epic's design story. The backend builds exactly this.
+- **[Target model](#target-model)** — **not binding.** Where later epics are heading, so today's tables don't force a redesign later.
 
-Both follow the data conventions in [architecture.md](../architecture.md#data-conventions). Requirement IDs referenced here are in [vision-and-requirements.md](vision-and-requirements.md).
+Both follow the [data conventions](../data-conventions.md). Requirement IDs are in [vision-and-requirements.md](vision-and-requirements.md).
 
 ## Decided model
 
-```mermaid
-erDiagram
-    category_group ||--o{ category : contains
-    category ||--o{ transaction : classifies
-    payment_method ||--o{ transaction : "used in"
+**Diagram:** [diagrams/data-model.md](../diagrams/data-model.md).
 
-    category_group {
-        text id PK
-        text name
-        text name_key UK "internal"
-        text color "name from a fixed set"
-        boolean is_system "true for Ungrouped"
-    }
-    category {
-        text id PK
-        text group_id FK
-        text name
-        text name_key UK "internal"
-        text icon "name from a fixed set"
-        boolean is_system "true for Uncategorized"
-    }
-    payment_method {
-        text id PK
-        text name
-        text name_key UK "internal"
-    }
-    transaction {
-        text id PK
-        text date "YYYY-MM-DD"
-        integer amount_minor "above zero"
-        text currency "ISO 4217"
-        text category_id FK
-        text payment_method_id FK
-        text description "nullable"
-    }
-```
+A table can be approved here before the story that creates it is merged. From then on, the schema code (`backend/src/out/drizzle/schema/`) is the column-level source of truth, and a PR that changes it updates this page and the diagram.
 
-Every column is `not null` unless marked nullable. SQLite stores booleans as `0`/`1` integers. "Live" rows are those with `deleted_at is null`.
+SQLite stores booleans as `0`/`1` integers. "Live" rows are those with `deleted_at is null`.
 
 | Table | Constraints | Indexes |
 |---|---|---|
@@ -56,7 +23,7 @@ Every column is `not null` unless marked nullable. SQLite stores booleans as `0`
 | `transaction` | `category_id` → `category`<br>`payment_method_id` → `payment_method`<br>`typeof(amount_minor) = 'integer' and amount_minor > 0` | `(date, id)`, live rows<br>`(category_id, date, id)`, live rows |
 
 ### Rules
-- **Sync fields (NFR-4).** Every table also has `created_at`, `updated_at`, `deleted_at` (soft delete) and `version`. IDs are client-generated UUID v7s.
+- **Sync fields (NFR-4).** Every table also has `created_at`, `updated_at`, `deleted_at` (soft delete) and `version`. IDs are UUID v7s that the client can generate.
 - **Money (NFR-6).** Every `*_minor` field is an integer in minor units, paired with an ISO 4217 currency code. Each currency has its ISO 4217 decimals, so COP 120,000 is `12000000` ([decisions/022](../decisions/022-currency-decimals.md)). The `typeof` check is there because SQLite accepts `1.5` in an integer column.
 - **Amounts (TX-2).** Transaction amounts are always above zero; the type of movement says which way the money goes. Which currencies are accepted is a domain rule, not a database check, so adding one needs no table change.
 - **Dates and order (TX-4).** `date` is a calendar date with no time zone. Newest first is `date` descending, then `id` descending: UUID v7 ids start with their creation time.
@@ -68,105 +35,7 @@ Every column is `not null` unless marked nullable. SQLite stores booleans as `0`
 
 ## Target model
 
-Not decided. Tables from the decided model appear here only with their `id` and the fields later epics are expected to add; their decided fields are above.
-
-```mermaid
-erDiagram
-    payment_method ||--o| credit_card_settings : "has (credit card only)"
-    category ||--o{ subcategory : contains
-    period_type ||--o{ budget : "instances of"
-    budget ||--o{ budget_line : contains
-    budget ||--o{ budget_group_cap : "caps (optional)"
-    category_group ||--o{ budget_group_cap : "capped by"
-    category ||--o{ budget_line : "planned in"
-    period_type ||--o{ category : "default for"
-    period_type ||--o{ transaction : "counts in"
-    subcategory ||--o{ transaction : "classifies (optional)"
-    payment_method ||--o{ transaction : "transfer destination"
-    transaction ||--o{ line_item : "split into"
-    subcategory ||--o{ line_item : classifies
-    exchange_rate }o--o{ transaction : estimates
-
-    payment_method {
-        uuid id
-        enum kind "cash | savings_account | credit_card"
-        string institution "nullable"
-        string default_currency
-        bigint opening_balance_minor
-        bool archived
-    }
-    credit_card_settings {
-        uuid payment_method_id
-        int closing_day
-        int due_day
-        bigint credit_limit_minor "nullable"
-    }
-    category_group {
-        uuid id
-    }
-    category {
-        uuid id
-        uuid group_id "becomes nullable, for income categories"
-        enum kind "spending | income"
-        uuid default_period_type_id
-    }
-    subcategory {
-        uuid id
-        uuid category_id
-        string name
-    }
-    transaction {
-        uuid id
-        enum type "expense | income | transfer"
-        uuid category_id "becomes nullable, for transfers"
-        bigint amount_cop_settled_minor "nullable"
-        decimal settled_rate "nullable, exact; storage decided in E6"
-        uuid subcategory_id "nullable"
-        uuid period_type_id "expenses and reimbursements"
-        uuid transfer_to_id "nullable"
-        bool set_aside "credit card expenses only, visual"
-    }
-    line_item {
-        uuid id
-        uuid transaction_id
-        uuid subcategory_id
-        string description
-        bigint amount_minor
-    }
-    period_type {
-        uuid id
-        string name "Monthly, Yearly, Quarterly..."
-        enum unit "day | week | month | year"
-        int length "e.g. 3 for quarterly"
-        date anchor_date
-        bool active
-    }
-    budget {
-        uuid id
-        uuid period_type_id
-        date period_start
-    }
-    budget_group_cap {
-        uuid id
-        uuid budget_id
-        uuid group_id
-        bigint amount_cop_minor
-    }
-    budget_line {
-        uuid id
-        uuid budget_id
-        uuid category_id
-        enum line_kind "spending | income"
-        bigint amount_cop_minor
-    }
-    exchange_rate {
-        date date
-        string base "USD"
-        string quote "COP"
-        decimal rate
-        string source
-    }
-```
+**Diagram:** [diagrams/target-data-model.md](../diagrams/target-data-model.md).
 
 ### Notes
 - **Existing rows.** When `transaction.type` arrives, existing rows become `expense`. When `payment_method` gets its other fields, the seeded *Main account* becomes a COP savings account.

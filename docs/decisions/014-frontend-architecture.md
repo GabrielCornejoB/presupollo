@@ -1,6 +1,6 @@
 # 014 — Frontend architecture
 
-- **Status:** decided
+- **Status:** decided; the split into orchestrators and presentational components is superseded by [021](021-frontend-files-when-needed.md)
 - **Date:** 2026-12-12
 - **Issue:** #8
 - **Related requirements:** NFR-1, NFR-13
