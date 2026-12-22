@@ -1,6 +1,6 @@
 # 018 — Server data in the frontend
 
-- **Status:** decided
+- **Status:** decided; the `.api.ts` files and `ApiUnreachable` are superseded by [021](021-frontend-files-when-needed.md)
 - **Date:** 2026-12-20
 - **Issue:** #12
 - **Related requirements:** NFR-1, NFR-4, NFR-13

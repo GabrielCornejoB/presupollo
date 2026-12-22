@@ -1,6 +1,6 @@
 # API conventions
 
-The API has **one contract for the whole app**: [`openapi.yaml`](openapi.yaml) in this folder. It is written by hand, contract-first ([decisions/006-api-style.md](../decisions/006-api-style.md)): an endpoint is described in the spec before it is built, and every PR that adds or changes endpoints updates the spec in the same PR, so `trunk` always describes the API that exists. Backend and frontend each generate their types from it.
+The API has **one contract for the whole app**: [`openapi.yaml`](openapi.yaml) in this folder. It is written by hand, contract-first ([decisions/006](../decisions/006-api-style.md)): an endpoint is described in the spec before it is built. Backend and frontend each generate their types from it.
 
 Every endpoint follows the rules below. The error types the backend can return are listed in [errors.md](errors.md).
 
@@ -83,7 +83,7 @@ Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Det
 An error type may add **extension members** (like `errors` above). Each type sends only the extension members its entry in [errors.md](errors.md) lists; members it doesn't define are left out, not sent as `null`. The "always present, `null` when empty" rule for resources doesn't apply to errors.
 
 **Rules.**
-- Every error type has an ID in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`) and an entry in [errors.md](errors.md): status, title, when it happens, how to fix it and its extension members. A PR that adds or changes an error updates errors.md in the same PR.
+- Every error type has an ID in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`) and an entry in [errors.md](errors.md): status, title, when it happens, how to fix it and its extension members.
 - Clients decide what to do (retry, go back, reload) from the ID (the fragment of `type`), never by parsing `title` or `detail`.
 - Any error caused by specific fields says which ones in `errors`, in the format of [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR), so a form can show each message next to its field.
 - The UI shows `title`, `detail` and the `detail` of each entry in `errors` as they come. It holds no error texts of its own ([decisions/010](../decisions/010-error-message-language.md)).
@@ -111,7 +111,7 @@ Vary: Accept-Language
   "type": "https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#NOT_FOUND",
   "title": "No se encontró el recurso",
   "status": 404,
-  "detail": "La transacción no existe o fue eliminada.",
+  "detail": "La transacción no existe o se eliminó",
   "instance": "/api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90"
 }
 ```

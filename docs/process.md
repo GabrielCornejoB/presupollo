@@ -96,21 +96,9 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 
 Stories are built in Claude Code sessions, one per story, each in its own git worktree so they can run in parallel without touching each other or `trunk`.
 
-**Starting.** Ask Claude to kick off an epic (`E0`) or specific issues; the `kickoff` skill (`.claude/skills/kickoff/`) opens one Rex session per story that is open, unblocked and not already running, with two tabs: `claude` for the agent and `cli`, a shell for me. It creates the branch `feature/<n>-<slug>` in a worktree at `../presupollo-wt/<n>-<slug>`, moves the issue to In progress, and starts both tabs there. A story that was started before (its branch exists) is **resumed** instead: same branch and worktree, with `trunk` merged in.
-
-**Two ways of working**, chosen per issue:
-
-| Agent | When | How it works |
-|---|---|---|
-| `story-worker` | Default | Does the story by itself from issue to PR. I can step in at any time with questions or changes. |
-| `pair-story-worker` | Issue labelled `mode:pair` | Takes turns with me: we split the steps, I write some code in the worktree, it writes the rest, and it reads my changes before each of its turns. |
-
-Both follow `.claude/story-workflow.md`: read the issue, its epic and progress comments, follow CLAUDE.md, ask before the branch's first push and then push every later commit right away (so each change shows up as a diff on the PR), tick each acceptance criterion in the issue once the work that meets it is pushed, open the PR with `Closes #<n>`, move the issue to In review, and never merge.
-
-**Editing a story myself.** A worktree is a normal folder: open `../presupollo-wt/<n>-<slug>` in the editor or `cd` into it. Git won't check out that story's branch anywhere else while the worktree exists. Take turns with the agent; don't edit a file while it is changing it.
-
-**Pausing.** Before closing a session mid-story, ask the agent to push and leave a progress comment on the issue; the next session works on every unticked criterion, wherever it is in the list, using that comment for context.
-
-**Clearing the context.** To keep working with a fresh context, type `/baton-pass` in the story's session: the agent leaves a baton pass comment on the issue with the story's status. Then run `/clear` and paste the resume line it printed. Only I can start this skill; the agent never does it by itself. It doesn't commit or push: the work stays in the worktree.
-
-**Cleanup.** After a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.
+- **Starting or resuming:** ask Claude to kick off an epic (`E1`) or specific issues. The [`kickoff` skill](../.claude/skills/kickoff/SKILL.md) opens one Rex session per story that is open and unblocked, in a worktree at `../presupollo-wt/<n>-<slug>`.
+- **Two ways of working**, chosen per issue. By default, [`story-worker`](../.claude/agents/story-worker.md) does the story by itself and I step in when I want. With the `mode:pair` label, [`pair-story-worker`](../.claude/agents/pair-story-worker.md) takes turns with me.
+- **What both do**, from reading the issue to opening the PR, is in the [story workflow](../.claude/story-workflow.md): I agree to the plan and to the first push, the acceptance criteria are ticked as they are pushed, and the agent never merges.
+- **Editing a story myself:** a worktree is a normal folder, so I can open it in the editor. Take turns with the agent; don't edit a file while it is changing it.
+- **Stopping:** ask the agent to pause, and it pushes and leaves a progress comment. To continue with a fresh context instead, type `/baton-pass`, then `/clear`, and paste the line it printed.
+- **Cleanup:** after a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean.
