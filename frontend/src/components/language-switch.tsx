@@ -1,6 +1,5 @@
 import { Button } from '#components/ui/button.tsx';
-import { chooseLanguage } from '#i18n/i18n.ts';
-import { languages } from '#i18n/language.logic.ts';
+import { chooseLanguage, languages } from '#i18n/i18n.ts';
 import { useTranslation } from 'react-i18next';
 
 export function LanguageSwitch() {

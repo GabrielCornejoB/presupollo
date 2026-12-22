@@ -13,7 +13,6 @@ frontend/src/
 │   └── accounts/
 │       ├── account-list-screen.tsx   screen
 │       ├── use-accounts.ts           hook
-│       ├── account.logic.ts          pure functions, when needed
 │       └── components/
 │           └── account-card.tsx      component, when needed
 ├── api/                 typed API client, schema.d.ts generated from the contract, unwrap
@@ -42,7 +41,6 @@ frontend/src/
 |---|---|
 | `…-screen.tsx` | Always, one per route. It calls hooks and renders |
 | `use-….ts` | The feature reads or changes server data, or holds state worth separating |
-| `.logic.ts` | There is a real decision, validation or transformation. It is pure, and unit-tested |
 | `components/….tsx` | A part of the screen is used more than once, or the screen is hard to read with it inline. It only renders its props and reports events |
 | `…-section.tsx` | A large part of a screen calls its own hooks |
 
@@ -69,6 +67,6 @@ UI texts are translated with react-i18next (I18N-1, [decisions/002](decisions/00
 
 ## Naming
 
-- Files are kebab-case. `.tsx` files have no suffix; `.ts` files state their role (such as `.logic`) or start with `use-`.
+- Files are kebab-case. `.tsx` files have no suffix; `.ts` files start with `use-` or are named for what they hold (`api-result.ts`).
 - A component's name says what it is (`AccountCard`, `AccountForm`, `AccountListScreen`).
 - Components added by shadcn keep the names it gives them.

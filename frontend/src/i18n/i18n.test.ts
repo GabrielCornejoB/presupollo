@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveLanguage } from './language.logic.ts';
+import { resolveLanguage } from './i18n.ts';
 
 describe('resolveLanguage', () => {
     describe('GIVEN a stored supported language', () => {
