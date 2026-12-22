@@ -1,4 +1,4 @@
-# 024 — Partial updates
+# 025 — Partial updates
 
 - **Status:** decided
 - **Date:** 2026-12-22

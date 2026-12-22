@@ -18,7 +18,7 @@ Every endpoint follows the rules below. The error types the backend can return a
 
 ## Writing
 - **Create:** `POST` on the collection returns `201 Created` with the created resource.
-- **Edit:** `PATCH` on the resource returns `200 OK` with the updated resource ([decisions/024](../decisions/024-partial-updates.md)). The body holds only the fields to change, at least one:
+- **Edit:** `PATCH` on the resource returns `200 OK` with the updated resource ([decisions/025](../decisions/025-partial-updates.md)). The body holds only the fields to change, at least one:
   - A field left out keeps its value.
   - `null` clears a field, and only optional fields accept it.
   - An object such as [money](#money) is replaced whole.
