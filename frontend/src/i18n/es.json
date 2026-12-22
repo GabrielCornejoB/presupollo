@@ -1,0 +1,23 @@
+{
+    "appName": "Presupollo",
+    "home": {
+        "checkApi": "Probar la API"
+    },
+    "health": {
+        "title": "Estado",
+        "homeLink": "Inicio",
+        "up": "La API y la base de datos funcionan",
+        "appName": "Aplicación",
+        "appVersion": "Versión de la aplicación",
+        "buildVersion": "Compilación",
+        "unreachableTitle": "No se puede conectar con la API",
+        "unreachableDetail": "Revisa que el backend esté en ejecución y vuelve a intentarlo.",
+        "checking": "Comprobando…",
+        "tryAgain": "Reintentar"
+    },
+    "language": {
+        "label": "Idioma",
+        "en": "English",
+        "es": "Español"
+    }
+}

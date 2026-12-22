@@ -13,15 +13,15 @@ frontend/src/
 │   └── accounts/
 │       ├── account-list-screen.tsx   screen
 │       ├── use-accounts.ts           hook
-│       ├── account.logic.ts          pure functions, when needed
 │       └── components/
 │           └── account-card.tsx      component, when needed
 ├── api/                 typed API client, schema.d.ts generated from the contract, unwrap
 ├── components/          shared components; ui/ holds shadcn's
+├── i18n/                translation setup, one translation file per language
 └── lib/                 shared helpers, such as formatters
 ```
 
-`accounts` only illustrates the naming. A shared folder for something new (translations, say) is added next to these when first needed.
+`accounts` only illustrates the naming. A shared folder for something new is added next to these when first needed.
 
 ## Imports
 
@@ -29,10 +29,10 @@ frontend/src/
 |---|---|
 | `app/` | `features/` and shared folders |
 | `features/<name>/` | Its own files and shared folders |
-| Shared folders (`api/`, `components/`, `lib/`) | Shared folders |
+| Shared folders (`api/`, `components/`, `i18n/`, `lib/`) | Shared folders |
 
 - Features never import each other. What two features need moves to a shared folder.
-- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`) from `package.json`, with the file extension, as in the backend.
+- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`, `#i18n/*`) from `package.json`, with the file extension, as in the backend.
 - A lint rule enforces both. It expects a feature to be at most one folder deep.
 
 ## When to add a file
@@ -41,7 +41,6 @@ frontend/src/
 |---|---|
 | `…-screen.tsx` | Always, one per route. It calls hooks and renders |
 | `use-….ts` | The feature reads or changes server data, or holds state worth separating |
-| `.logic.ts` | There is a real decision, validation or transformation. It is pure, and unit-tested |
 | `components/….tsx` | A part of the screen is used more than once, or the screen is hard to read with it inline. It only renders its props and reports events |
 | `…-section.tsx` | A large part of a screen calls its own hooks |
 
@@ -55,10 +54,19 @@ Server data is fetched and cached with TanStack Query ([decisions/018](decisions
 
 - **`api/`** holds the one typed client (`openapi-fetch`, generated types in `schema.d.ts`, never edited by hand: `npm run generate:api`) and `unwrap`, which returns a response's data or throws: `ApiProblem` for a Problem Details answer, another error otherwise.
 - **Hooks** call `useQuery` or `useMutation` with the client through `unwrap`, and own the query keys.
-- **Errors on screen:** a problem's `title` and `detail` are shown as they come; the UI holds no texts for API errors ([decisions/010](decisions/010-error-message-language.md)), only for when the API can't be reached.
+- **Errors on screen:** a problem's `title` and `detail` are shown as they come; the UI holds no texts for API errors ([decisions/010](decisions/010-error-message-language.md)), only for when the API can't be reached, which are [translations](#translations).
+
+## Translations
+
+UI texts are translated with react-i18next (I18N-1, [decisions/002](decisions/002-frontend-framework.md)). They live in `i18n/`, one file per language: `en.json` and `es.json`.
+
+- Components get texts with `t('…')` from `useTranslation`; no user-facing text is written in them.
+- Keys are type-checked against `en.json`, and `es.json` must have all of them. A new text is added to both files.
+- English is the default and the fallback; the browser's language is not used (I18N-2). The language chosen in the app is kept in `localStorage` (I18N-3).
+- The API client sends the language in `Accept-Language`, and server data is fetched again when it changes, so texts from the API follow it.
 
 ## Naming
 
-- Files are kebab-case. `.tsx` files have no suffix; `.ts` files state their role (such as `.logic`) or start with `use-`.
+- Files are kebab-case. `.tsx` files have no suffix; `.ts` files start with `use-` or are named for what they hold (`api-result.ts`).
 - A component's name says what it is (`AccountCard`, `AccountForm`, `AccountListScreen`).
 - Components added by shadcn keep the names it gives them.
