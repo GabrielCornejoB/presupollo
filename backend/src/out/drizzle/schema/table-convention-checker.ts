@@ -16,7 +16,7 @@ const SYNC_COLUMNS: Record<string, ExpectedColumn> = {
 const FRACTIONAL_TYPES = ['real', 'numeric', 'double', 'float', 'decimal'];
 const MONEY_WORDS = /(^|_)(amount|price|balance|cost|fee)(_|$)/;
 
-// NFR-4, NFR-6: the data conventions in docs/architecture.md, checked on every table.
+// NFR-4, NFR-6: the data conventions in docs/data-conventions.md, checked on every table.
 export class TableConventionChecker {
     check(table: SQLiteTable): string[] {
         const { name, columns } = getTableConfig(table);

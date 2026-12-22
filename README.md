@@ -34,10 +34,13 @@ The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and
 | Document | What it is |
 |---|---|
 | [docs/product/vision-and-requirements.md](docs/product/vision-and-requirements.md) | Vision, glossary, the full requirements catalog with stable IDs, NFRs, scenarios, decisions log |
-| [docs/product/domain-model.md](docs/product/domain-model.md) | Target conceptual data model (not binding) |
+| [docs/product/domain-model.md](docs/product/domain-model.md) | The data model: approved tables and their rules (binding), and notes on where it is heading (not binding) |
 | [docs/product/changelog.md](docs/product/changelog.md) | History of requirement changes |
 | [docs/process.md](docs/process.md) | How we work: the epic cycle, where things live, the GitHub workflow |
-| [docs/architecture.md](docs/architecture.md) | How the system is built today: components, data conventions, CI, testing |
+| [docs/architecture.md](docs/architecture.md) | How the system is built, on one page, with links to the rest |
+| [docs/diagrams/](docs/diagrams/README.md) | Diagrams: components, data model, classes, flows, screens |
+| [docs/data-conventions.md](docs/data-conventions.md) | Rules for tables, money, migrations and seed data |
+| [docs/ci-and-testing.md](docs/ci-and-testing.md) | CI, test layers and the deployment pipeline |
 | [docs/backend-architecture.md](docs/backend-architecture.md) | How the backend is layered: zones, class roles, import rules |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | How the frontend is organized: feature folders, component roles, naming |
 | [docs/api/](docs/api/) | API conventions and the single OpenAPI contract |
