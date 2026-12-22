@@ -1,25 +1,26 @@
 # How we work
 
-Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can use it with real data and learn what to change (NFR-7). The exception is **E0 Foundations**: it only sets up decisions and prerequisites, has nothing to use, and so has no release.
+Presupollo is built one **epic** at a time. Each epic is a usable release: it ships backend, API, and a simple web UI for its features, so I can try it and learn what to change (NFR-7). Only the epic has to be usable end to end; a story may cover just the backend or just the frontend. Until **E8** deploys the app, releases are tried with sample data, not real data. The exception is **E0 Foundations**: it only sets up decisions and prerequisites, has nothing to use, and so has no release.
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | What the product should do (requirements, IDs) | [docs/product/vision-and-requirements.md](product/vision-and-requirements.md) |
-| The decided data model (binding) and where it is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
+| The rules of the data model: decided (binding), and notes on where it is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
+| Diagrams: components, data model, classes, flows, screens | [docs/diagrams/](diagrams/README.md) |
 | How requirements changed over time | [docs/product/changelog.md](product/changelog.md) |
-| How the system is built today (architecture, data conventions, CI) | [docs/architecture.md](architecture.md), [docs/backend-architecture.md](backend-architecture.md), [docs/frontend-architecture.md](frontend-architecture.md) |
+| How the system is built | [docs/architecture.md](architecture.md), one page that links the rest: backend, frontend, data conventions, CI and testing |
 | The API: conventions, error types and the single contract for the whole app | [docs/api/](api/) |
 | Why things are the way they are | [docs/decisions/](decisions/) (one global log) |
-| The concrete database schema | The code (migrations / schema files), drawn in the decided model |
+| The concrete database schema | The code (migrations / schema files), drawn in the [data model diagram](diagrams/data-model.md) |
 | The plan: epics (goal, requirement IDs, scope, exit criteria), stories, priorities, status, and which epic covers which requirements | GitHub Issues + GitHub Projects |
 | Epic-specific design drafts (endpoint sketches, mockups) | Comments and attachments on the epic or story issue |
 | Release notes | GitHub Releases |
 
 Docs hold the **what** and the **living design**: each document describes the whole system as it is now, never one epic. GitHub holds the **plan** and the **progress**. Nothing in the docs tracks status or repeats an issue.
 
-**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml` and regenerates the API types in both projects; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md`. So `trunk` always describes what exists, and what an epic changed is the diff of its PRs.
+**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml` and regenerates the API types in both projects; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md` or the page it links; and a PR that changes something drawn in `docs/diagrams/` updates its diagram. So `trunk` describes what exists, and what an epic changed is the diff of its PRs. The one exception is the data model and the diagrams, which can show an approved design before it is built.
 
 ## The epic cycle
 
@@ -30,9 +31,9 @@ flowchart LR
 ```
 
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
-2. **Design.** Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on the epic or story issues. Approved tables move into the decided model. Record each meaningful choice as a decision record. Break the work into stories.
-3. **Build.** Implement the stories. Each PR updates the living docs it affects (API contract, architecture) together with the code.
-4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
+2. **Design.** Break the work into stories. An epic starts with the design stories it needs, and a feature story waits for the design it depends on. Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on those issues. Approved tables move into the decided model, and approved diagrams into `docs/diagrams/`. Record each meaningful choice as a decision record.
+3. **Build.** Implement the stories. Each PR updates the living docs it affects.
+4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it: with sample data until E8, and with my real data after it. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.
 
 ## Rules
@@ -53,7 +54,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 | Type | What it is |
 |---|---|
 | **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria, and a release checklist (none for E0). |
-| **Story** | A usable slice of an epic, with acceptance criteria that reference requirement IDs. |
+| **Story** | A slice of an epic, with acceptance criteria and the requirement IDs it covers. It may be only design, backend or frontend. |
 | **Task** | A technical piece of a big story. |
 | **Bug** | An unexpected problem or behavior. |
 | **Feedback** | A change I want after using a release; triaged into later epics. |
