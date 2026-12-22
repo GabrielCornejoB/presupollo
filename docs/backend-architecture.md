@@ -9,7 +9,7 @@ The style is **hexagonal** (ports and adapters). The core, `domain/`, holds the 
 | Zone | Holds | May import |
 |---|---|---|
 | `domain/` | Domain models, ports, domain errors, domain services, use cases | Only `domain/`: no packages, no Node I/O |
-| `in/http/` | Routers, handlers, middlewares, HTTP mappers, generated API types | `domain/` |
+| `in/http/` | Routers, handlers, middlewares, HTTP mappers, the request validation error, error texts in each language, generated API types | `domain/` |
 | `out/drizzle/` | Schema, DB client, migrator, seed data, repository adapters, DAOs, DB entities, mappers | `domain/` |
 | `config/` | Typed environment variables, read once at startup, failing fast | Nothing else in `src/` |
 | `main/` | Composition root and entry points (API server, migrate step) | Everything |
@@ -30,7 +30,9 @@ backend/src/
 │   ├── api/           schema.d.ts (generated from the API contract)
 │   ├── routers/       account.router.ts, app.ts
 │   ├── handlers/      account.handler.ts
-│   ├── mappers/       account.mapper.ts, problem.mapper.ts (errors to Problem Details)
+│   ├── mappers/       account.mapper.ts, problem.mapper.ts (errors to Problem Details), violation.mapper.ts (validator errors to violations)
+│   ├── errors/        validation.error.ts
+│   ├── i18n/          en.json, es.json (error texts), translator.ts
 │   ├── middlewares/   error-handler.middleware.ts, not-found.middleware.ts, problem-responder.ts
 ├── out/drizzle/
 │   ├── database/      database client, migrator
@@ -86,7 +88,7 @@ HTTP → middlewares → Router → Handler → HttpMapper
    | Request and response types | `in/http/api` | Generated from the [API contract](api/openapi.yaml), never written by hand. Never leave `in/` |
 
 7. **Validation is split.** The shape of a request is validated against the API contract ([006](decisions/006-api-style.md)). Business rules are checked in use cases and domain services.
-8. **Errors.** Each error type in [api/errors.md](api/errors.md) is a class in `domain/errors` extending `AppError`. The class holds its ID, HTTP status, title, detail and extension members, with any logic that builds them; the thrower passes only what the class can't know, such as which resource is missing ([020](decisions/020-self-describing-errors.md)). The error handler in `in/http` turns it into [Problem Details](api/conventions.md#errors), in the requested language ([010](decisions/010-error-message-language.md)). Client errors raised by Express or the request validator become `ValidationError`, or `NotFoundError` for an unknown path or method. Anything else becomes `InternalError`. Every 5xx error is logged with its cause. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
+8. **Errors.** Each error type in [api/errors.md](api/errors.md) is a class in `domain/errors` extending `AppError`, except `ValidationError`: it lives in `in/http/errors`, because only valid requests reach the domain. The class holds its ID, HTTP status and the values its texts need (`params`), but no text for the user; the thrower passes only what the class can't know, such as which resource is missing ([020](decisions/020-self-describing-errors.md)). The texts are in `in/http/i18n`, one JSON file per language, keyed by error ID ([024](decisions/024-error-text-catalogs.md)). The error handler in `in/http` turns the error into [Problem Details](api/conventions.md#errors), in the requested language ([010](decisions/010-error-message-language.md)). Client errors raised by Express or the request validator become `ValidationError`, or `NotFoundError` for an unknown path or method. Anything else becomes `InternalError`. Every 5xx error is logged with its cause. Handlers have no `try`/`catch`: Express 5 forwards rejected promises.
 9. **Transactions belong to repository adapters.** DAO methods take the database or transaction as their first argument, so one adapter can run several in one transaction. A SQLite driver with synchronous transactions (such as `better-sqlite3`) can't `await` inside one, so DAO methods are then synchronous; ports still return promises, so only `out/` would change with another database. A port spanning several repositories is added only if a use case needs it.
 10. **Soft deletes and versions** (NFR-4) are handled in `out/`, with shared helpers ([004](decisions/004-orm-and-migrations.md)). DAOs of sync tables extend `SyncTableDrizzleDao`, whose reads exclude soft-deleted rows by default.
 

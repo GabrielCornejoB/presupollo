@@ -1,0 +1,60 @@
+{
+    "INTERNAL_ERROR": {
+        "title": "Something went wrong on the server",
+        "detail": "The server could not handle the request. Try again later."
+    },
+    "NOT_FOUND": {
+        "title": "The resource was not found",
+        "detail": "Nothing exists at {{resource}}"
+    },
+    "SERVICE_UNAVAILABLE": {
+        "title": "The service is not available",
+        "detail": "$t(SERVICE_UNAVAILABLE.reasons.{{reason}})",
+        "reasons": {
+            "database_unreachable": "The database cannot be read. Try again later.",
+            "migrations_pending": "The database is not up to date. Try again later.",
+            "app_info_missing": "The database is missing its built-in records."
+        }
+    },
+    "VALIDATION_ERROR": {
+        "title": "The request is not valid",
+        "detail_zero": "The request does not match the API contract",
+        "detail_one": "{{count}} field is not valid",
+        "detail_other": "{{count}} fields are not valid",
+        "rules": {
+            "required": "is required",
+            "unknown": "is not a known field",
+            "empty": "must not be empty",
+            "type": "$t(VALIDATION_ERROR.types.{{type}})",
+            "format": "$t(VALIDATION_ERROR.formats.{{format}})",
+            "enum": "must be one of: {{values}}",
+            "minimum": "must be at least {{limit}}",
+            "maximum": "must be at most {{limit}}",
+            "exclusiveMinimum": "must be greater than {{limit}}",
+            "exclusiveMaximum": "must be less than {{limit}}",
+            "minLength_one": "must have at least {{count}} character",
+            "minLength_other": "must have at least {{count}} characters",
+            "maxLength_one": "must have at most {{count}} character",
+            "maxLength_other": "must have at most {{count}} characters",
+            "minItems_one": "must have at least {{count}} item",
+            "minItems_other": "must have at least {{count}} items",
+            "maxItems_one": "must have at most {{count}} item",
+            "maxItems_other": "must have at most {{count}} items",
+            "uniqueItems": "must not have repeated items",
+            "invalid": "is not valid"
+        },
+        "types": {
+            "string": "must be text",
+            "integer": "must be an integer",
+            "number": "must be a number",
+            "boolean": "must be true or false",
+            "array": "must be a list",
+            "object": "must be an object"
+        },
+        "formats": {
+            "date": "must be a date (YYYY-MM-DD)",
+            "date-time": "must be a date and time (YYYY-MM-DDTHH:MM:SSZ)",
+            "uuid": "must be a UUID"
+        }
+    }
+}

@@ -12,7 +12,7 @@ https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#VALI
 
 Each entry gives:
 - **Status:** the HTTP status code.
-- **Title:** the `title` sent with it, in English. The backend holds its English and Spanish texts and answers in the language negotiated with `Accept-Language` ([conventions](conventions.md#language-of-error-texts)); adding an error adds both.
+- **Title:** the `title` sent with it, in English. The backend holds its English and Spanish texts and answers in the language negotiated with `Accept-Language` ([conventions](conventions.md#language-of-error-texts)); adding an error adds both, in `backend/src/in/http/i18n`.
 - **When:** what causes it.
 - **How to fix:** what the client or user can do about it.
 - **Extension members:** the members it sends besides the five standard ones, or "none".

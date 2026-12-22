@@ -6,13 +6,12 @@ describe('ServiceUnavailableError', () => {
     describe('constructor', () => {
         describe('GIVEN a failed check AND its cause', () => {
             describe('WHEN building the error', () => {
-                it('THEN explains that check AND keeps the reason and cause', () => {
+                it('THEN keeps the reason AND the cause', () => {
                     const cause = new Error('SQLITE_CANTOPEN');
 
                     const error = new ServiceUnavailableError('database_unreachable', { cause });
 
-                    expect(error.message).toBe('The database cannot be read. Try again later.');
-                    expect(error.reason).toBe('database_unreachable');
+                    expect(error.params).toEqual({ reason: 'database_unreachable' });
                     expect(error.cause).toBe(cause);
                 });
             });

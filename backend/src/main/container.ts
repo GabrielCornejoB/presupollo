@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { EnvParser } from '#config/env.ts';
 import { HealthUseCase } from '#domain/use-cases/health.use-case.ts';
 import { HealthHandler } from '#in/http/handlers/health.handler.ts';
+import { Translator } from '#in/http/i18n/translator.ts';
 import { ProblemHttpMapper } from '#in/http/mappers/problem.mapper.ts';
+import { ViolationHttpMapper } from '#in/http/mappers/violation.mapper.ts';
 import { ErrorHandlerMiddleware } from '#in/http/middlewares/error-handler.middleware.ts';
 import { NotFoundMiddleware } from '#in/http/middlewares/not-found.middleware.ts';
 import { ProblemResponder } from '#in/http/middlewares/problem-responder.ts';
@@ -37,7 +39,7 @@ const healthUseCase = new HealthUseCase(
     env.buildVersion,
 );
 
-const problemMapper = new ProblemHttpMapper();
+const problemMapper = new ProblemHttpMapper(new Translator(), new ViolationHttpMapper());
 const problemResponder = new ProblemResponder();
 
 export const httpApp = new HttpApp({

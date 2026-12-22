@@ -17,9 +17,9 @@ describe('ProblemResponder', () => {
     });
 
     describe('send', () => {
-        describe('GIVEN a problem', () => {
+        describe('GIVEN a problem AND a language', () => {
             describe('WHEN sending it', () => {
-                it('THEN answers with its status as problem+json in English AND varies on Accept-Language', () => {
+                it('THEN answers with its status as problem+json in the given language AND varies on Accept-Language', () => {
                     const problem = {
                         type: 't',
                         title: 'x',
@@ -28,12 +28,12 @@ describe('ProblemResponder', () => {
                         instance: '/api/v1/health',
                     };
 
-                    responder.send(res, problem);
+                    responder.send(res, problem, 'es');
 
                     expect(res.status).toHaveBeenCalledExactlyOnceWith(503);
                     expect(res.type).toHaveBeenCalledExactlyOnceWith('application/problem+json');
                     expect(res.set).toHaveBeenCalledExactlyOnceWith({
-                        'Content-Language': 'en',
+                        'Content-Language': 'es',
                         Vary: 'Accept-Language',
                     });
                     expect(res.json).toHaveBeenCalledExactlyOnceWith(problem);
