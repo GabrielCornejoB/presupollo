@@ -27,7 +27,7 @@ Every endpoint follows the rules below. The error types the backend can return a
 
 ## Filters
 - Filters are query parameters, and different filters combine with *and* unless the endpoint says otherwise.
-- A filter that takes several values repeats its parameter, named in the singular: `?categoryId=<id>&categoryId=<id>`.
+- A filter that takes several values repeats its parameter, named in the singular: `?categoryId=<id>&categoryId=<id>`. It accepts up to 50 values ([decisions/026](../decisions/026-list-filters-in-the-url.md)).
 - Date ranges use `dateFrom` and `dateTo`. Both days are included, and either can be left out.
 - A valid filter that matches nothing returns an empty list, not an error, even if it names a record that doesn't exist.
 
