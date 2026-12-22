@@ -6,7 +6,7 @@
 - **Related requirements:** NFR-7
 
 ## Context
-[014](014-frontend-architecture.md) and [018](018-frontend-server-data.md) describe a feature as a screen, presentational components, a hook, and `.model`, `.logic` and `.api` files. Following that for the health page, which reads one endpoint and shows it, gave nine files, mostly a few lines each, and tests that only checked one line passing data to another.
+[014](014-frontend-architecture.md) and [018](018-frontend-server-data.md) describe a feature as a screen, presentational components, a hook, and `.model` and `.api` files. Following that for the health page, which reads one endpoint and shows it, gave nine files, mostly a few lines each, and tests that only checked one line passing data to another.
 
 ## Options
 1. **The full set for every feature** — one shape everywhere. A simple feature is spread over many files that add nothing.
@@ -17,6 +17,7 @@ Option 2, described in [frontend-architecture.md](../frontend-architecture.md#wh
 
 - A hook calls the typed client through `unwrap` itself; there are no `.api.ts` files.
 - There are no `.model.ts` files for types that alias the generated ones.
+- There are no `.logic.ts` files either: pure functions go in a plain `.ts` module named for what it holds, next to the code that uses it.
 - `unwrap` throws `ApiProblem` for Problem Details and a plain error for anything else, since the UI only tells those two apart.
 
 ## Consequences
