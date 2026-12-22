@@ -83,7 +83,7 @@ Every table follows these rules. The concrete schema lives in the code (migratio
 | Timestamps | `created_at`, `updated_at` in UTC | NFR-4 |
 | Soft delete | `deleted_at` nullable; queries exclude deleted rows by default | NFR-4 |
 | Versioning | `version` integer, incremented on every update | NFR-4 |
-| Money | `*_minor` integer + `currency` ISO 4217 code; never floats | NFR-6 |
+| Money | `*_minor` integer + `currency` ISO 4217 code; never floats. Minor units follow ISO 4217 decimals: COP 2 (COP 120,000 is `12000000`), USD 2 ([decisions/022](decisions/022-currency-decimals.md)) | NFR-6 |
 | Owner scoping | Not added yet, but no design choice should prevent adding `owner_id` later | NFR-9 |
 | Built-in rows | `is_system` boolean for seeded records that can't be renamed/deleted | — |
 

@@ -25,8 +25,16 @@ Every endpoint follows the rules below. The error types the backend can return a
 - Timestamps: RFC 3339 in UTC with a `Z` suffix and milliseconds, e.g. `"2026-12-11T14:03:00.000Z"`.
 
 ## Money
-- Always an object: `{ "amountMinor": 120000, "currency": "COP" }` (NFR-6).
+- Always an object: `{ "amountMinor": 12000000, "currency": "COP" }` is COP 120,000.00 (NFR-6).
 - `amountMinor` is an integer in the currency's minor units. It may be negative only where a field says so.
+- Each currency has its ISO 4217 number of decimals ([decisions/022](../decisions/022-currency-decimals.md)):
+
+  | Currency | Decimals | Example | `amountMinor` |
+  |---|---|---|---|
+  | COP | 2 | COP 120,000.00 | `12000000` |
+  | USD | 2 | USD 10.00 | `1000` |
+
+  The backend accepts only the currencies the endpoint lists; USD is defined here but not accepted yet. How many decimals the UI shows is a separate choice; it may show COP as whole pesos.
 - `currency` is an uppercase ISO 4217 code.
 - Never a float, and never a decimal string.
 
