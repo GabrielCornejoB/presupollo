@@ -22,10 +22,11 @@ Option 3, and option 2 for the validator.
 
 - The texts are in `backend/src/in/http/i18n`, one JSON file per language, keyed by error ID. This replaces the part of 020 that put them in the class. An error class keeps its ID, its status and the values its texts need.
 - `ViolationHttpMapper` is the only code that knows the validator's format. It turns each validator error into a rule and its values. A rule or message it doesn't recognize becomes a translated "is not valid", never the validator's English text.
+- `ValidationError` moves from the domain to `in/http/errors` and no longer extends `AppError`: validating a request against the contract is the entry point's job, and only valid requests reach the domain.
 - Express negotiates `Accept-Language`.
 
 ## Consequences
-- A new language is one JSON file and its registration in `translator.ts`. A new error is a class, its ID in `ErrorId`, its texts in every file and its entry in [errors.md](../api/errors.md). Type checking fails if a text is missing.
+- A new language is one JSON file and its registration in `translator.ts`. A new error is a class, its ID in the domain's `ErrorId`, its texts in every file and its entry in [errors.md](../api/errors.md). Type checking fails if a text is missing.
 - The domain has no user-facing text. An error's `message` is only for the logs.
 - Upgrading `express-openapi-validator` can reword a message. The user then sees the generic text instead of the specific one, so check `ViolationHttpMapper` when upgrading it.
 - `VALIDATION_ERROR` is the only error with an extension member, built by `ProblemHttpMapper`. Another error with its own members will need a general way to add them.

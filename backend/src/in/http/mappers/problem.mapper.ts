@@ -1,9 +1,9 @@
 import { AppError } from '#domain/errors/app-error.ts';
 import { InternalError } from '#domain/errors/internal.error.ts';
 import { NotFoundError } from '#domain/errors/not-found.error.ts';
-import { ValidationError, type Violation } from '#domain/errors/validation.error.ts';
 
 import type { components } from '../api/schema.d.ts';
+import { ValidationError, type Violation } from '../errors/validation.error.ts';
 import type { Language, Translator } from '../i18n/translator.ts';
 import type { ValidatorError, ViolationHttpMapper } from './violation.mapper.ts';
 
@@ -28,8 +28,8 @@ export class ProblemHttpMapper {
     }
 
     toProblem(error: unknown, instance: string, language: Language): Problem {
-        const appError = this.toAppError(error, instance);
-        const { id, status, params } = appError;
+        const knownError = this.toKnownError(error, instance);
+        const { id, status, params } = knownError;
         const problem: Problem = {
             type: `${ERRORS_URL}#${id}`,
             title: this.translator.translate(language, `${id}.title`),
@@ -37,8 +37,8 @@ export class ProblemHttpMapper {
             detail: this.translator.translate(language, `${id}.detail`, params),
             instance,
         };
-        if (appError instanceof ValidationError && appError.violations.length > 0) {
-            problem.errors = appError.violations.map((violation) =>
+        if (knownError instanceof ValidationError && knownError.violations.length > 0) {
+            problem.errors = knownError.violations.map((violation) =>
                 this.toFieldError(violation, language),
             );
         }
@@ -50,14 +50,14 @@ export class ProblemHttpMapper {
         return { ...place, detail: this.translator.translate(language, key, params) };
     }
 
-    private toAppError(error: unknown, instance: string): AppError {
-        if (error instanceof AppError) return error;
+    private toKnownError(error: unknown, instance: string): AppError | ValidationError {
+        if (error instanceof AppError || error instanceof ValidationError) return error;
         if (!this.isClientError(error)) return new InternalError({ cause: error });
         if (error.status === 404 || error.status === 405) return new NotFoundError(instance);
         return new ValidationError(this.violationMapper.toViolations(error.errors));
     }
 
-    // Errors raised by Express and express-openapi-validator for a request that doesn't match the contract.
+    /** Errors raised by Express and express-openapi-validator for a request that doesn't match the contract. */
     private isClientError(error: unknown): error is ClientError {
         if (typeof error !== 'object' || error === null) return false;
         const { status } = error as { status?: unknown };

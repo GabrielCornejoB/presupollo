@@ -1,5 +1,6 @@
 import type { ErrorParams } from '#domain/errors/app-error.ts';
-import type { ValidationRule, Violation } from '#domain/errors/validation.error.ts';
+
+import type { ValidationRule, Violation } from '../errors/validation.error.ts';
 
 export interface ValidatorError {
     path: string;
@@ -13,8 +14,10 @@ interface RulePattern {
     message?: RegExp;
 }
 
-// The validator gives a rule's values only inside its English message. If an upgrade rewords one,
-// it stops matching and the rule becomes `invalid` (decisions/024).
+/**
+ * The validator gives a rule's values only inside its English message. If an upgrade rewords one,
+ * it stops matching and the rule becomes `invalid` (decisions/024).
+ */
 const PATTERNS: RulePattern[] = [
     { rule: 'required', keyword: 'required' },
     { rule: 'unknown', keyword: 'additionalProperties' },
@@ -47,7 +50,7 @@ const PATTERNS: RulePattern[] = [
 const FIELD_PATH = /^\/(?<location>body|query|params|headers|cookies)(?:\/(?<field>.+))?$/;
 
 export class ViolationHttpMapper {
-    // Errors about the whole request, like an unsupported media type, carry its URL as path.
+    /** Skips errors about the whole request, like an unsupported media type: their path is its URL. */
     toViolations(errors: ValidatorError[] = []): Violation[] {
         return errors.flatMap((error) => {
             const place = this.toPlace(error.path);

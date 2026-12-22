@@ -1,4 +1,4 @@
-import { AppError, type ErrorParams } from './app-error.ts';
+import type { ErrorParams } from '#domain/errors/app-error.ts';
 
 export type ValidationRule =
     | 'required'
@@ -25,11 +25,15 @@ export interface Violation {
     params?: ErrorParams;
 }
 
-export class ValidationError extends AppError {
+export class ValidationError extends Error {
+    readonly id = 'VALIDATION_ERROR';
+    readonly status = 400;
+    readonly params: ErrorParams;
     readonly violations: readonly Violation[];
 
     constructor(violations: readonly Violation[] = []) {
-        super('VALIDATION_ERROR', 400, { count: violations.length });
+        super('VALIDATION_ERROR');
+        this.params = { count: violations.length };
         this.violations = violations;
     }
 }
