@@ -86,7 +86,7 @@ An error type may add **extension members** (like `errors` above). Each type sen
 - Every error type has an ID in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`) and an entry in [errors.md](errors.md): status, title, when it happens, how to fix it and its extension members.
 - Clients decide what to do (retry, go back, reload) from the ID (the fragment of `type`), never by parsing `title` or `detail`.
 - Any error caused by specific fields says which ones in `errors`, in the format of [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR), so a form can show each message next to its field.
-- The UI shows `title`, `detail` and the `detail` of each entry in `errors` as they come. It holds no error texts of its own ([decisions/010](../decisions/010-error-message-language.md)).
+- The UI shows `title`, `detail` and the `detail` of each entry in `errors` as they come. It holds no texts for API errors ([decisions/010](../decisions/010-error-message-language.md)); the texts of the checks a form makes before sending are its own ([decisions/027](../decisions/027-form-validation-in-two-layers.md)).
 - A request that doesn't match the contract returns [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR). A broken business rule returns its own error, not `VALIDATION_ERROR`.
 - Anything unexpected returns [`INTERNAL_ERROR`](errors.md#INTERNAL_ERROR) and never exposes internals (stack traces, SQL). Internals go to the server logs.
 

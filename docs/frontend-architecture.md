@@ -46,7 +46,7 @@ frontend/src/
 
 - Types come from the generated `schema.d.ts`; declare one next to its use, not in a file of its own.
 - Hooks stay thin, since tests don't render ([008](decisions/008-testing-tools.md)).
-- Business rules belong to the backend (NFR-7).
+- Business rules belong to the backend (NFR-7). Forms only repeat simple checks, such as a required field, to explain a mistake before sending ([decisions/027](decisions/027-form-validation-in-two-layers.md)).
 
 ## Server data
 
