@@ -75,7 +75,7 @@ docker-compose.yml   runs the backend and its database
 - The only thing they share is the API contract, `docs/api/openapi.yaml`, from which each generates its own types ([decisions/006](decisions/006-api-style.md)). Either project can be rebuilt, deployed or rewritten on its own as long as it keeps the contract.
 
 ## Data conventions
-Every table follows these rules. The concrete schema lives in the code (migrations / schema files, per [decisions/004-orm-and-migrations.md](decisions/004-orm-and-migrations.md)), not in a doc. The target conceptual model is [product/domain-model.md](product/domain-model.md).
+Every table follows these rules. The concrete schema lives in the code (migrations / schema files, per [decisions/004-orm-and-migrations.md](decisions/004-orm-and-migrations.md)), and [product/domain-model.md](product/domain-model.md) draws the same tables as its decided model, updated in the same PR as the schema. That file also holds the target model later epics are heading toward.
 
 | Convention | Rule | Requirement |
 |---|---|---|
