@@ -1,6 +1,6 @@
 # 020 — Errors describe their own response
 
-- **Status:** decided
+- **Status:** decided; where texts and extension members live is superseded by [024](024-error-text-catalogs.md)
 - **Date:** 2026-12-21
 - **Issue:** #12
 - **Related requirements:** NFR-7, I18N-1

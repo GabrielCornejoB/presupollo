@@ -48,7 +48,7 @@ describe('HealthUseCase', () => {
 
                     await expect(act).rejects.toMatchObject({
                         id: 'SERVICE_UNAVAILABLE',
-                        reason: 'migrations_pending',
+                        params: { reason: 'migrations_pending' },
                     });
                     expect(appInfo.find).not.toHaveBeenCalled();
                 });
@@ -63,7 +63,9 @@ describe('HealthUseCase', () => {
 
                     const act = useCase.check();
 
-                    await expect(act).rejects.toMatchObject({ reason: 'app_info_missing' });
+                    await expect(act).rejects.toMatchObject({
+                        params: { reason: 'app_info_missing' },
+                    });
                 });
             });
         });
@@ -78,7 +80,7 @@ describe('HealthUseCase', () => {
 
                     await expect(act).rejects.toThrow(ServiceUnavailableError);
                     await expect(act).rejects.toMatchObject({
-                        reason: 'database_unreachable',
+                        params: { reason: 'database_unreachable' },
                         cause: failure,
                     });
                 });
@@ -93,7 +95,9 @@ describe('HealthUseCase', () => {
 
                     const act = useCase.check();
 
-                    await expect(act).rejects.toMatchObject({ reason: 'database_unreachable' });
+                    await expect(act).rejects.toMatchObject({
+                        params: { reason: 'database_unreachable' },
+                    });
                 });
             });
         });
