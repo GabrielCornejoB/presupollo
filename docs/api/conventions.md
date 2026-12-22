@@ -12,9 +12,24 @@ Every endpoint follows the rules below. The error types the backend can return a
 ## Format
 - JSON (`application/json`, UTF-8) in requests and responses.
 - Field names are `camelCase`. The database uses `snake_case`; the backend's persistence adapters map between them.
-- In resources (request and response bodies that represent a record), optional fields are always present, with `null` when they have no value, never omitted. Error responses follow their own rule (see [Errors](#errors)).
+- In responses, a resource's optional fields are always present, with `null` when they have no value, never omitted. Requests may leave them out (see [Writing](#writing)). Error responses follow their own rule (see [Errors](#errors)).
 - Enum values are `snake_case` strings (e.g. `"credit_card"`).
 - A single resource is returned as the bare object. A list is always an object with an `items` array (see [Pagination](#pagination)).
+
+## Writing
+- **Create:** `POST` on the collection returns `201 Created` with the created resource.
+- **Edit:** `PATCH` on the resource returns `200 OK` with the updated resource ([decisions/025](../decisions/025-partial-updates.md)). The body holds only the fields to change, at least one:
+  - A field left out keeps its value.
+  - `null` clears a field, and only optional fields accept it.
+  - An object such as [money](#money) is replaced whole.
+- **Delete:** `DELETE` returns `204 No Content`.
+- A request body accepts only the fields the client can set. Any other field, including the ones the server sets (`createdAt`, `updatedAt`, `version`), is a [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR).
+
+## Filters
+- Filters are query parameters, and different filters combine with *and* unless the endpoint says otherwise.
+- A filter that takes several values repeats its parameter, named in the singular: `?categoryId=<id>&categoryId=<id>`. It accepts up to 50 values ([decisions/026](../decisions/026-list-filters-in-the-url.md)).
+- Date ranges use `dateFrom` and `dateTo`. Both days are included, and either can be left out.
+- A valid filter that matches nothing returns an empty list, not an error, even if it names a record that doesn't exist.
 
 ## IDs
 - UUID v7 strings (e.g. `"01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90"`).
@@ -70,6 +85,7 @@ An error type may add **extension members** (like `errors` above). Each type sen
 **Rules.**
 - Every error type has an ID in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`) and an entry in [errors.md](errors.md): status, title, when it happens, how to fix it and its extension members. A PR that adds or changes an error updates errors.md in the same PR.
 - Clients decide what to do (retry, go back, reload) from the ID (the fragment of `type`), never by parsing `title` or `detail`.
+- Any error caused by specific fields says which ones in `errors`, in the format of [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR), so a form can show each message next to its field.
 - The UI shows `title`, `detail` and the `detail` of each entry in `errors` as they come. It holds no error texts of its own ([decisions/010](../decisions/010-error-message-language.md)).
 - A request that doesn't match the contract returns [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR). A broken business rule returns its own error, not `VALIDATION_ERROR`.
 - Anything unexpected returns [`INTERNAL_ERROR`](errors.md#INTERNAL_ERROR) and never exposes internals (stack traces, SQL). Internals go to the server logs.
@@ -106,7 +122,8 @@ Lists that grow (e.g. transactions) are paginated with a page token:
 - Request: `GET /api/v1/transactions?pageSize=50&page=<token>`. Leave out `page` for the first page.
 - Response: `{ "items": [...], "nextPage": "<token>" }`. Send `nextPage` back as `page` to get the next page; it is `null` on the last page.
 - `pageSize` defaults to 50, maximum 200.
-- The token is opaque: clients never build or parse it. The server encodes the position after the last row returned (the list's sort key plus `id`).
+- Filters aren't part of the token: send the same ones with every page.
+- The token is opaque: clients never build or parse it. The server encodes the position after the last row returned (the list's sort key plus `id`). A token it can't read is a [`VALIDATION_ERROR`](errors.md#VALIDATION_ERROR) on `page`.
 
 There are no page numbers, no jumping to page N and no total count, on purpose. A token marks a position in the data, not an offset, so rows never repeat or get skipped when records are added or deleted while paging (e.g. from another device after sync). No count query runs on every request, and it fits an infinite-scroll list on a phone (NFR-1).
 
@@ -116,6 +133,6 @@ Small lists that stay small (e.g. categories) are not paginated but still return
 Every record is sync-ready (NFR-4), and the API exposes it:
 
 - Every resource includes `id`, `createdAt`, `updatedAt` and `version`.
-- The server sets `createdAt`, `updatedAt` and `version`; values sent by the client for them are ignored.
-- `DELETE` is a soft delete and returns `204 No Content`. Deleted records are not returned by normal reads (`404` for a single one).
+- The server sets `createdAt`, `updatedAt` and `version`. Clients can't send them ([Writing](#writing)).
+- `DELETE` is a soft delete. Deleted records are not returned by normal reads (`404` for a single one).
 - How conflicts are resolved (NFR-5) and the "changes since" feed for sync are designed in E9; the fields above are all they need.
