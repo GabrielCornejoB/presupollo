@@ -2,6 +2,14 @@
 
 Every change to the requirements catalog, the roadmap mapping, or the target domain model gets a line here: date, what changed, why, and the IDs affected. Newest first.
 
+## 2026-12-22 — E1 data model
+
+- Domain model: added `name_key` to `PAYMENT_METHOD`, `CATEGORY_GROUP` and `CATEGORY`, for names that are unique ignoring case and extra spaces, with category names unique across all groups (**CAT-1**, **CAT-2**, **CAT-3**, [decision 023](../decisions/023-unique-names.md)).
+- Domain model: transaction amounts are above zero, and `description` is nullable (**TX-2**). *Uncategorized* belongs to *Ungrouped* and can't be moved (**CAT-1c**).
+- Domain model: each currency is stored with its ISO 4217 decimals, so COP has two (**NFR-6**, [decision 022](../decisions/022-currency-decimals.md)). The E1 plan had stored COP without decimals; keeping centavos makes USD to COP conversions exact.
+- `domain-model.md` split into a binding **decided model** (the four E1 tables, with their constraints and indexes) and a non-binding **target model** for later epics, so it's clear which part the code must follow.
+- Designed in #28. **PM-4** is unchanged: every transaction references one payment method, a seeded default account in E1.
+
 ## 2026-12-21 — Group colors and category icons
 
 - Added **CAT-6** and **CAT-7**: each category group has a color and each category an icon, both chosen from a fixed set. A category takes its group's color. Mapped to E1, because adding them before the category tables exist avoids a later migration and rebuilding the category screens.

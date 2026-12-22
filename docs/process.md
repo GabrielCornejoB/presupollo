@@ -7,12 +7,12 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 | What | Where |
 |---|---|
 | What the product should do (requirements, IDs) | [docs/product/vision-and-requirements.md](product/vision-and-requirements.md) |
-| Where the product is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
+| The decided data model (binding) and where it is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
 | How requirements changed over time | [docs/product/changelog.md](product/changelog.md) |
 | How the system is built today (architecture, data conventions, CI) | [docs/architecture.md](architecture.md), [docs/backend-architecture.md](backend-architecture.md), [docs/frontend-architecture.md](frontend-architecture.md) |
 | The API: conventions, error types and the single contract for the whole app | [docs/api/](api/) |
 | Why things are the way they are | [docs/decisions/](decisions/) (one global log) |
-| The concrete database schema | The code (migrations / schema files) |
+| The concrete database schema | The code (migrations / schema files), drawn in the decided model |
 | The plan: epics (goal, requirement IDs, scope, exit criteria), stories, priorities, status, and which epic covers which requirements | GitHub Issues + GitHub Projects |
 | Epic-specific design drafts (endpoint sketches, mockups) | Comments and attachments on the epic or story issue |
 | Release notes | GitHub Releases |
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
-2. **Design.** Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on the epic or story issues. Record each meaningful choice as a decision record. Break the work into stories.
+2. **Design.** Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on the epic or story issues. Approved tables move into the decided model. Record each meaningful choice as a decision record. Break the work into stories.
 3. **Build.** Implement the stories. Each PR updates the living docs it affects (API contract, architecture) together with the code.
 4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it with real data. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.
