@@ -1,51 +1,34 @@
 import { describe, expect, it } from 'vitest';
 
-import { ValidationError } from './validation.error.ts';
+import { ValidationError, type Violation } from './validation.error.ts';
 
 describe('ValidationError', () => {
     describe('constructor', () => {
-        describe('GIVEN a body field and a query parameter', () => {
+        describe('GIVEN some violations', () => {
             describe('WHEN building the error', () => {
-                it('THEN counts them AND lists a pointer AND a parameter entry', () => {
-                    const items = [
-                        { path: '/body/amount/amountMinor', message: 'must be integer' },
-                        { path: '/query/pageSize', message: 'must be <= 200' },
+                it('THEN keeps AND counts them', () => {
+                    const violations: Violation[] = [
+                        { pointer: '#/name', rule: 'required' },
+                        { parameter: 'pageSize', rule: 'maximum', params: { limit: '200' } },
                     ];
 
-                    const error = new ValidationError(items);
+                    const error = new ValidationError(violations);
 
-                    expect(error.message).toBe('2 fields are not valid');
-                    expect(error.extensions).toEqual({
-                        errors: [
-                            { pointer: '#/amount/amountMinor', detail: 'must be integer' },
-                            { parameter: 'pageSize', detail: 'must be <= 200' },
-                        ],
-                    });
+                    expect(error.violations).toEqual(violations);
+                    expect(error.params).toEqual({ count: 2 });
                 });
             });
         });
 
-        describe('GIVEN one invalid field', () => {
+        describe('GIVEN no violations, like a malformed JSON body', () => {
             describe('WHEN building the error', () => {
-                it('THEN describes it in singular', () => {
-                    const items = [{ path: '/body/name', message: 'is required' }];
+                it('THEN counts zero', () => {
+                    const violations = undefined;
 
-                    const error = new ValidationError(items);
+                    const error = new ValidationError(violations);
 
-                    expect(error.message).toBe('1 field is not valid');
-                });
-            });
-        });
-
-        describe('GIVEN no invalid fields, like a malformed JSON body', () => {
-            describe('WHEN building the error', () => {
-                it('THEN blames the request AND adds no extension members', () => {
-                    const items = undefined;
-
-                    const error = new ValidationError(items);
-
-                    expect(error.message).toBe('The request does not match the API contract');
-                    expect(error.extensions).toEqual({});
+                    expect(error.violations).toEqual([]);
+                    expect(error.params).toEqual({ count: 0 });
                 });
             });
         });

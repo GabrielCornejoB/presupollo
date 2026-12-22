@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import { request as expressRequest, type Request, type Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -18,7 +18,7 @@ describe('ErrorHandlerMiddleware', () => {
         mapper = { toProblem: vi.fn() } as any;
         responder = { send: vi.fn() };
         logger = { error: vi.fn() };
-        req = { baseUrl: '/api/v1/health', path: '/' } as any;
+        req = { baseUrl: '/api/v1/health', path: '/', acceptsLanguages: vi.fn() } as any;
         res = {} as any;
         middleware = new ErrorHandlerMiddleware(mapper, responder, logger);
     });
@@ -36,9 +36,10 @@ describe('ErrorHandlerMiddleware', () => {
                     expect(mapper.toProblem).toHaveBeenCalledExactlyOnceWith(
                         error,
                         '/api/v1/health/',
+                        'en',
                     );
                     expect(logger.error).toHaveBeenCalledExactlyOnceWith(error);
-                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem);
+                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem, 'en');
                 });
             });
         });
@@ -52,7 +53,45 @@ describe('ErrorHandlerMiddleware', () => {
                     middleware.handle({ status: 400 }, req, res, vi.fn());
 
                     expect(logger.error).not.toHaveBeenCalled();
-                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem);
+                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem, 'en');
+                });
+            });
+        });
+
+        describe('GIVEN a client that prefers Spanish by weight', () => {
+            describe('WHEN handling an error', () => {
+                it('THEN maps AND sends the problem in Spanish', () => {
+                    const error = new Error('boom');
+                    const problem: Problem = { status: 400 } as any;
+                    const spanishReq: Request = Object.create(expressRequest, {
+                        headers: { value: { 'accept-language': 'fr, en;q=0.5, es-CO;q=0.9' } },
+                        baseUrl: { value: '/api/v1' },
+                        path: { value: '/health' },
+                    });
+                    mapper.toProblem.mockReturnValue(problem);
+
+                    middleware.handle(error, spanishReq, res, vi.fn());
+
+                    expect(mapper.toProblem).toHaveBeenCalledExactlyOnceWith(
+                        error,
+                        '/api/v1/health',
+                        'es',
+                    );
+                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem, 'es');
+                });
+            });
+        });
+
+        describe('GIVEN a client that accepts no supported language', () => {
+            describe('WHEN handling an error', () => {
+                it('THEN falls back to English', () => {
+                    const problem: Problem = { status: 400 } as any;
+                    vi.mocked(req.acceptsLanguages).mockReturnValue(false);
+                    mapper.toProblem.mockReturnValue(problem);
+
+                    middleware.handle({ status: 400 }, req, res, vi.fn());
+
+                    expect(responder.send).toHaveBeenCalledExactlyOnceWith(res, problem, 'en');
                 });
             });
         });

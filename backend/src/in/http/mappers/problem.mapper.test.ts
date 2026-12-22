@@ -1,79 +1,102 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mocked } from 'vitest';
 
 import { ServiceUnavailableError } from '#domain/errors/service-unavailable.error.ts';
 
+import type { Translator } from '../i18n/translator.ts';
 import { ProblemHttpMapper } from './problem.mapper.ts';
+import type { ValidatorError, ViolationHttpMapper } from './violation.mapper.ts';
 
 const ERRORS_URL = 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md';
 
 describe('ProblemHttpMapper', () => {
+    let translator: Mocked<Translator>;
+    let violationMapper: Mocked<ViolationHttpMapper>;
     let mapper: ProblemHttpMapper;
 
     beforeEach(() => {
-        mapper = new ProblemHttpMapper();
+        translator = { translate: vi.fn() } as any;
+        translator.translate.mockImplementation((language, key) => `${language}:${key}`);
+        violationMapper = { toViolations: vi.fn() } as any;
+        mapper = new ProblemHttpMapper(translator, violationMapper);
     });
 
     describe('toProblem', () => {
-        describe('GIVEN a service unavailable error', () => {
+        describe('GIVEN an app error AND a language', () => {
             describe('WHEN mapping it', () => {
-                it('THEN returns a SERVICE_UNAVAILABLE problem explaining the failed check', () => {
+                it('THEN returns its problem with the texts in that language', () => {
                     const error = new ServiceUnavailableError('migrations_pending');
 
-                    const problem = mapper.toProblem(error, '/api/v1/health');
+                    const problem = mapper.toProblem(error, '/api/v1/health', 'es');
 
+                    expect(translator.translate).toHaveBeenCalledWith(
+                        'es',
+                        'SERVICE_UNAVAILABLE.detail',
+                        { reason: 'migrations_pending' },
+                    );
                     expect(problem).toEqual({
                         type: `${ERRORS_URL}#SERVICE_UNAVAILABLE`,
-                        title: 'The service is not available',
+                        title: 'es:SERVICE_UNAVAILABLE.title',
                         status: 503,
-                        detail: 'The database is not up to date. Try again later.',
+                        detail: 'es:SERVICE_UNAVAILABLE.detail',
                         instance: '/api/v1/health',
                     });
                 });
             });
         });
 
-        describe('GIVEN a validation error with a body field and a query parameter', () => {
+        describe('GIVEN a request validator error with invalid fields', () => {
             describe('WHEN mapping it', () => {
-                it('THEN returns a VALIDATION_ERROR problem with a pointer AND a parameter entry', () => {
-                    const error = {
-                        status: 400,
-                        errors: [
-                            { path: '/body/amount/amountMinor', message: 'must be integer' },
-                            { path: '/query/pageSize', message: 'must be <= 200' },
-                        ],
-                    };
+                it('THEN returns a VALIDATION_ERROR problem with a translated entry per field', () => {
+                    const errors: ValidatorError[] = [{ path: '/body/name', message: 'x' }];
+                    violationMapper.toViolations.mockReturnValue([
+                        { pointer: '#/name', rule: 'required' },
+                        { parameter: 'pageSize', rule: 'maximum', params: { limit: '200' } },
+                    ]);
 
-                    const problem = mapper.toProblem(error, '/api/v1/transactions');
+                    const problem = mapper.toProblem({ status: 400, errors }, '/api/v1/x', 'es');
 
+                    expect(violationMapper.toViolations).toHaveBeenCalledExactlyOnceWith(errors);
+                    expect(translator.translate).toHaveBeenCalledWith(
+                        'es',
+                        'VALIDATION_ERROR.detail',
+                        { count: 2 },
+                    );
+                    expect(translator.translate).toHaveBeenCalledWith(
+                        'es',
+                        'VALIDATION_ERROR.rules.maximum',
+                        { limit: '200' },
+                    );
                     expect(problem).toEqual({
                         type: `${ERRORS_URL}#VALIDATION_ERROR`,
-                        title: 'The request is not valid',
+                        title: 'es:VALIDATION_ERROR.title',
                         status: 400,
-                        detail: '2 fields are not valid',
-                        instance: '/api/v1/transactions',
+                        detail: 'es:VALIDATION_ERROR.detail',
+                        instance: '/api/v1/x',
                         errors: [
-                            { pointer: '#/amount/amountMinor', detail: 'must be integer' },
-                            { parameter: 'pageSize', detail: 'must be <= 200' },
+                            { pointer: '#/name', detail: 'es:VALIDATION_ERROR.rules.required' },
+                            { parameter: 'pageSize', detail: 'es:VALIDATION_ERROR.rules.maximum' },
                         ],
                     });
                 });
             });
         });
 
-        describe('GIVEN a client error without field errors, like a malformed JSON body', () => {
+        describe('GIVEN a client error without invalid fields, like a malformed JSON body', () => {
             describe('WHEN mapping it', () => {
                 it('THEN returns a VALIDATION_ERROR problem without an errors member', () => {
                     const error = Object.assign(new SyntaxError('Unexpected token'), {
                         status: 400,
                     });
+                    violationMapper.toViolations.mockReturnValue([]);
 
-                    const problem = mapper.toProblem(error, '/api/v1/health');
+                    const problem = mapper.toProblem(error, '/api/v1/health', 'en');
 
                     expect(problem).toEqual({
                         type: `${ERRORS_URL}#VALIDATION_ERROR`,
-                        title: 'The request is not valid',
+                        title: 'en:VALIDATION_ERROR.title',
                         status: 400,
-                        detail: 'The request does not match the API contract',
+                        detail: 'en:VALIDATION_ERROR.detail',
                         instance: '/api/v1/health',
                     });
                 });
@@ -88,7 +111,7 @@ describe('ProblemHttpMapper', () => {
                         errors: [{ path: '/api/v1/health', message: 'POST method not allowed' }],
                     };
 
-                    const problem = mapper.toProblem(error, '/api/v1/health');
+                    const problem = mapper.toProblem(error, '/api/v1/health', 'en');
 
                     expect(problem).toMatchObject({ type: `${ERRORS_URL}#NOT_FOUND`, status: 404 });
                 });
@@ -100,13 +123,13 @@ describe('ProblemHttpMapper', () => {
                 it('THEN returns an INTERNAL_ERROR problem that hides the error', () => {
                     const error = new Error('SQLITE_CORRUPT: database disk image is malformed');
 
-                    const problem = mapper.toProblem(error, '/api/v1/health');
+                    const problem = mapper.toProblem(error, '/api/v1/health', 'en');
 
                     expect(problem).toEqual({
                         type: `${ERRORS_URL}#INTERNAL_ERROR`,
-                        title: 'Something went wrong on the server',
+                        title: 'en:INTERNAL_ERROR.title',
                         status: 500,
-                        detail: 'The server could not handle the request. Try again later.',
+                        detail: 'en:INTERNAL_ERROR.detail',
                         instance: '/api/v1/health',
                     });
                 });

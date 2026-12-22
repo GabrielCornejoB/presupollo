@@ -1,38 +1,35 @@
-import { AppError } from './app-error.ts';
+import { AppError, type ErrorParams } from './app-error.ts';
 
-export interface InvalidItem {
-    path: string;
-    message: string;
-}
+export type ValidationRule =
+    | 'required'
+    | 'unknown'
+    | 'empty'
+    | 'type'
+    | 'format'
+    | 'enum'
+    | 'minimum'
+    | 'maximum'
+    | 'exclusiveMinimum'
+    | 'exclusiveMaximum'
+    | 'minLength'
+    | 'maxLength'
+    | 'minItems'
+    | 'maxItems'
+    | 'uniqueItems'
+    | 'invalid';
 
-export interface FieldError {
-    detail: string;
+export interface Violation {
     pointer?: string;
     parameter?: string;
+    rule: ValidationRule;
+    params?: ErrorParams;
 }
 
 export class ValidationError extends AppError {
-    readonly id = 'VALIDATION_ERROR';
-    readonly status = 400;
-    readonly title = 'The request is not valid';
-    override readonly extensions: { errors?: FieldError[] };
+    readonly violations: readonly Violation[];
 
-    constructor(items: InvalidItem[] = []) {
-        super(ValidationError.describe(items.length));
-        this.extensions =
-            items.length > 0
-                ? { errors: items.map((item) => ValidationError.toFieldError(item)) }
-                : {};
-    }
-
-    private static describe(count: number): string {
-        if (count === 0) return 'The request does not match the API contract';
-        return count === 1 ? '1 field is not valid' : `${count} fields are not valid`;
-    }
-
-    private static toFieldError({ path, message }: InvalidItem): FieldError {
-        const [, location = '', ...rest] = path.split('/');
-        if (location === 'body') return { pointer: `#/${rest.join('/')}`, detail: message };
-        return { parameter: rest.join('/') || location, detail: message };
+    constructor(violations: readonly Violation[] = []) {
+        super('VALIDATION_ERROR', 400, { count: violations.length });
+        this.violations = violations;
     }
 }

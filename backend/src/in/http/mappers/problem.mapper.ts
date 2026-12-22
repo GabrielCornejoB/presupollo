@@ -1,31 +1,60 @@
 import { AppError } from '#domain/errors/app-error.ts';
 import { InternalError } from '#domain/errors/internal.error.ts';
 import { NotFoundError } from '#domain/errors/not-found.error.ts';
-import { ValidationError, type InvalidItem } from '#domain/errors/validation.error.ts';
+import { ValidationError, type Violation } from '#domain/errors/validation.error.ts';
 
 import type { components } from '../api/schema.d.ts';
+import type { Language, Translator } from '../i18n/translator.ts';
+import type { ValidatorError, ViolationHttpMapper } from './violation.mapper.ts';
 
 export type Problem = components['schemas']['Problem'];
 
+type FieldError = components['schemas']['ProblemFieldError'];
+
 interface ClientError {
     status: number;
-    errors?: InvalidItem[];
+    errors?: ValidatorError[];
 }
 
 const ERRORS_URL = 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md';
 
 export class ProblemHttpMapper {
-    toProblem(error: unknown, instance: string): Problem {
-        const { id, title, status, message, extensions } = this.toAppError(error, instance);
-        const type = `${ERRORS_URL}#${id}`;
-        return { type, title, status, detail: message, instance, ...extensions };
+    private readonly translator: Translator;
+    private readonly violationMapper: ViolationHttpMapper;
+
+    constructor(translator: Translator, violationMapper: ViolationHttpMapper) {
+        this.translator = translator;
+        this.violationMapper = violationMapper;
+    }
+
+    toProblem(error: unknown, instance: string, language: Language): Problem {
+        const appError = this.toAppError(error, instance);
+        const { id, status, params } = appError;
+        const problem: Problem = {
+            type: `${ERRORS_URL}#${id}`,
+            title: this.translator.translate(language, `${id}.title`),
+            status,
+            detail: this.translator.translate(language, `${id}.detail`, params),
+            instance,
+        };
+        if (appError instanceof ValidationError && appError.violations.length > 0) {
+            problem.errors = appError.violations.map((violation) =>
+                this.toFieldError(violation, language),
+            );
+        }
+        return problem;
+    }
+
+    private toFieldError({ rule, params, ...place }: Violation, language: Language): FieldError {
+        const key = `VALIDATION_ERROR.rules.${rule}` as const;
+        return { ...place, detail: this.translator.translate(language, key, params) };
     }
 
     private toAppError(error: unknown, instance: string): AppError {
         if (error instanceof AppError) return error;
         if (!this.isClientError(error)) return new InternalError({ cause: error });
         if (error.status === 404 || error.status === 405) return new NotFoundError(instance);
-        return new ValidationError(error.errors);
+        return new ValidationError(this.violationMapper.toViolations(error.errors));
     }
 
     // Errors raised by Express and express-openapi-validator for a request that doesn't match the contract.

@@ -1,0 +1,60 @@
+{
+    "INTERNAL_ERROR": {
+        "title": "Algo salió mal en el servidor",
+        "detail": "El servidor no pudo procesar la solicitud. Inténtalo más tarde."
+    },
+    "NOT_FOUND": {
+        "title": "No se encontró el recurso",
+        "detail": "No existe nada en {{resource}}"
+    },
+    "SERVICE_UNAVAILABLE": {
+        "title": "El servicio no está disponible",
+        "detail": "$t(SERVICE_UNAVAILABLE.reasons.{{reason}})",
+        "reasons": {
+            "database_unreachable": "No se puede leer la base de datos. Inténtalo más tarde.",
+            "migrations_pending": "La base de datos no está actualizada. Inténtalo más tarde.",
+            "app_info_missing": "A la base de datos le faltan sus registros predefinidos."
+        }
+    },
+    "VALIDATION_ERROR": {
+        "title": "La solicitud no es válida",
+        "detail_zero": "La solicitud no cumple el contrato de la API",
+        "detail_one": "{{count}} campo no es válido",
+        "detail_other": "{{count}} campos no son válidos",
+        "rules": {
+            "required": "es obligatorio",
+            "unknown": "no es un campo conocido",
+            "empty": "no puede estar vacío",
+            "type": "$t(VALIDATION_ERROR.types.{{type}})",
+            "format": "$t(VALIDATION_ERROR.formats.{{format}})",
+            "enum": "debe ser uno de: {{values}}",
+            "minimum": "debe ser como mínimo {{limit}}",
+            "maximum": "debe ser como máximo {{limit}}",
+            "exclusiveMinimum": "debe ser mayor que {{limit}}",
+            "exclusiveMaximum": "debe ser menor que {{limit}}",
+            "minLength_one": "debe tener al menos {{count}} carácter",
+            "minLength_other": "debe tener al menos {{count}} caracteres",
+            "maxLength_one": "debe tener como máximo {{count}} carácter",
+            "maxLength_other": "debe tener como máximo {{count}} caracteres",
+            "minItems_one": "debe tener al menos {{count}} elemento",
+            "minItems_other": "debe tener al menos {{count}} elementos",
+            "maxItems_one": "debe tener como máximo {{count}} elemento",
+            "maxItems_other": "debe tener como máximo {{count}} elementos",
+            "uniqueItems": "no puede tener elementos repetidos",
+            "invalid": "no es válido"
+        },
+        "types": {
+            "string": "debe ser texto",
+            "integer": "debe ser un número entero",
+            "number": "debe ser un número",
+            "boolean": "debe ser verdadero o falso",
+            "array": "debe ser una lista",
+            "object": "debe ser un objeto"
+        },
+        "formats": {
+            "date": "debe ser una fecha (AAAA-MM-DD)",
+            "date-time": "debe ser una fecha y hora (AAAA-MM-DDTHH:MM:SSZ)",
+            "uuid": "debe ser un UUID"
+        }
+    }
+}
