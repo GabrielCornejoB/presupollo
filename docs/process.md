@@ -107,7 +107,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 |---|---|---|
 | **Backlog** | Not started. Whether it can start is given by its blockers, not by a column. | Default for new issues |
 | **In progress** | A branch exists and someone (me or an agent session) is working on it. | kickoff, when it starts or resumes the story's session |
-| **In review** | Its PR is open. | The story's agent right after opening the PR, or GitHub when a PR is linked to the issue |
+| **In review** | Its PR is open. A draft is still in its automated review; once it is ready, it is my turn. | The story's agent when the PR is ready for me, or GitHub when a PR is linked to the issue |
 | **Done** | Closed, usually by its PR merging. | GitHub's built-in Project workflow |
 
 There is no "Ready" column: "ready to be picked up" is exactly "open and not blocked", which GitHub's blocked-by relationships already say and kickoff checks.
@@ -141,6 +141,7 @@ Stories are built in Claude Code sessions, one per story, each in its own git wo
 - **Starting or resuming:** ask Claude to kick off an epic (`E1`) or specific issues. The [`kickoff` skill](../.claude/skills/kickoff/SKILL.md) opens one Rex session per story that is open and unblocked, in a worktree at `../presupollo-wt/<n>-<slug>`.
 - **Two ways of working**, chosen per issue. By default, [`story-worker`](../.claude/agents/story-worker.md) does the story by itself and I step in when I want. With the `mode:pair` label, [`pair-story-worker`](../.claude/agents/pair-story-worker.md) takes turns with me.
 - **What both do**, from reading the issue to opening the PR, is in the [story workflow](../.claude/story-workflow.md): I agree to the plan and to the first push, the acceptance criteria are ticked as they are pushed, and the agent never merges.
+- **Automated review:** a PR with more than docs opens as a draft. The [`pr-reviewer`](../.claude/agents/pr-reviewer.md) agent checks it against the [`code-review-checklist`](../.claude/skills/code-review-checklist/SKILL.md) skill, and the story's agent fixes the clear problems and comments what was fixed and what I have to decide. Then the PR is marked ready, and I review and merge it ([decisions/032](decisions/032-automated-review-before-mine.md)). To review any other PR, ask Claude to run `pr-reviewer` on it.
 - **Editing a story myself:** a worktree is a normal folder, so I can open it in the editor. Take turns with the agent; don't edit a file while it is changing it.
 - **Stopping:** ask the agent to pause, and it pushes and leaves a progress comment. To continue with a fresh context instead, type `/baton-pass`, then `/clear`, and paste the line it printed.
 - **Cleanup:** after a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean. Then it updates the main checkout with `git pull --ff-only` if it is on `trunk`; if it can't, it says why and changes nothing there, and the cleanup still counts as done.

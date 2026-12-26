@@ -10,6 +10,9 @@
       "Bash(git worktree list:*)",
       "Bash(rex ls:*)",
       "Bash(rex window ls:*)"
+    ],
+    "deny": [
+      "Bash(gh pr merge:*)"
     ]
   }
 }
