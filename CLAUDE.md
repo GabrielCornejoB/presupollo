@@ -17,7 +17,9 @@ Guide for Claude Code working on Presupollo.
 - Merge only through a PR to `trunk` whose body includes `Closes #<n>`.
 
 ## Conventions
-- **Reference requirement IDs** in commits, PRs, and code comments where the rule is implemented (e.g. `// BUD-2d: reimbursements offset spending`).
+- **Reference requirement IDs** in commits and PRs, not in code comments.
+- **Comment only what the code can't say**, as JSDoc when it is on a class, method, property or type. Never to restate a name or cite a requirement.
+- **Code follows the `code-review-checklist` skill** (`.claude/skills/code-review-checklist/SKILL.md`): load it before writing or reviewing code.
 - **Money is integers in minor units** with a currency code. Never floats (NFR-6).
 - **Sync-ready records**: client-generated UUIDs, `created_at`, `updated_at`, `deleted_at`, `version` (NFR-4).
 - **Business rules live in the backend domain layer** with unit tests (NFR-7).
