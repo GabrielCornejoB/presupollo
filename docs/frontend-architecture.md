@@ -21,7 +21,7 @@ frontend/src/
 └── lib/                 shared helpers, such as formatters
 ```
 
-`accounts` only illustrates the naming. A shared folder for something new is added next to these when first needed.
+`accounts` only illustrates the naming; the real screens, components and hooks are drawn in [diagrams/class-diagram-frontend.md](diagrams/class-diagram-frontend.md). A shared folder for something new is added next to these when first needed.
 
 ## Imports
 
