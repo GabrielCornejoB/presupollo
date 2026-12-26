@@ -9,5 +9,5 @@ Closes #
 - [ ] Living docs updated (`openapi.yaml`, `errors.md`, diagrams, architecture docs)
 - [ ] API types regenerated in `backend/` and `frontend/` if `openapi.yaml` changed
 - [ ] Decision record added for any choice someone could question
-- [ ] Requirement IDs referenced in commits and code
+- [ ] Requirement IDs referenced in commits
 - [ ] `Closes #<n>` filled in above
