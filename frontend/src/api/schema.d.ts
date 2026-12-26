@@ -25,6 +25,217 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    '/category-groups': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every category group
+         * @description Not paginated, built-in records included. The order is not significant: the client sorts,
+         *     because it shows the names of built-in records in the user's language.
+         */
+        get: operations['listCategoryGroups'];
+        put?: never;
+        /**
+         * Create a category group
+         * @description Without a `color`, the group gets the first color in the list that no other group uses, or the
+         *     first color if all are taken (CAT-6).
+         */
+        post: operations['createCategoryGroup'];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/category-groups/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a category group
+         * @description Soft delete. Its categories move to *Ungrouped* and keep their transactions (CAT-3a).
+         */
+        delete: operations['deleteCategoryGroup'];
+        options?: never;
+        head?: never;
+        /** Edit a category group */
+        patch: operations['updateCategoryGroup'];
+        trace?: never;
+    };
+    '/category-groups/{id}/deletion-impact': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        /**
+         * Count what deleting a category group would change
+         * @description For the warning shown before deleting. Changes nothing.
+         */
+        get: operations['getCategoryGroupDeletionImpact'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/categories': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every category
+         * @description Not paginated, built-in records included. The order is not significant: the client sorts,
+         *     because it shows the names of built-in records in the user's language.
+         */
+        get: operations['listCategories'];
+        put?: never;
+        /**
+         * Create a category
+         * @description Without an `icon`, the category gets `tag` (CAT-7).
+         */
+        post: operations['createCategory'];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/categories/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a category
+         * @description Soft delete. Its transactions move to *Uncategorized*; nothing else on them changes (CAT-1b).
+         */
+        delete: operations['deleteCategory'];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a category
+         * @description Sending `groupId` moves the category to that group (CAT-2).
+         */
+        patch: operations['updateCategory'];
+        trace?: never;
+    };
+    '/categories/{id}/deletion-impact': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        /**
+         * Count what deleting a category would change
+         * @description For the warning shown before deleting. Changes nothing.
+         */
+        get: operations['getCategoryDeletionImpact'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/payment-methods': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every payment method
+         * @description Not paginated. For now it holds only the seeded *Main account* (PM-4).
+         */
+        get: operations['listPaymentMethods'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/transactions': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List transactions, newest first
+         * @description Ordered by `date` descending, then `id` descending (TX-4). A transaction matches when it is in any of the
+         *     given categories or groups, and inside the date range. Without filters, everything is listed.
+         *     Filters that match nothing, such as an unknown ID or an inverted range, give an empty list.
+         */
+        get: operations['listTransactions'];
+        put?: never;
+        /** Record a transaction */
+        post: operations['createTransaction'];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/transactions/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        /** Read a transaction */
+        get: operations['getTransaction'];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a transaction
+         * @description Soft delete.
+         */
+        delete: operations['deleteTransaction'];
+        options?: never;
+        head?: never;
+        /** Edit a transaction */
+        patch: operations['updateTransaction'];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -59,24 +270,377 @@ export interface components {
              * @example https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#NOT_FOUND
              */
             type: string;
-            /** @description Short summary of the error type, in the response language. */
+            /**
+             * @description Short summary of the error type, in the response language.
+             * @example The resource was not found
+             */
             title: string;
-            /** @description The HTTP status code, repeated. */
+            /**
+             * @description The HTTP status code, repeated.
+             * @example 404
+             */
             status: number;
-            /** @description Explanation of this occurrence, in the response language. */
+            /**
+             * @description Explanation of this occurrence, in the response language.
+             * @example Nothing exists at /api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
             detail: string;
-            /** @description The request path. */
+            /**
+             * @description The request path.
+             * @example /api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
             instance: string;
-            /** @description Only in `VALIDATION_ERROR`, one entry per invalid field. */
+            /** @description Only in the error types that list it in errors.md, one entry per invalid field. */
             errors?: components['schemas']['ProblemFieldError'][];
         };
         ProblemFieldError: {
-            /** @description What is wrong with the field, in the response language. */
+            /**
+             * @description What is wrong with the field, in the response language.
+             * @example must be an integer
+             */
             detail: string;
-            /** @description JSON Pointer into the request body, e.g. `#/amount/amountMinor`. */
+            /**
+             * @description JSON Pointer into the request body, e.g. `#/amount/amountMinor`.
+             * @example #/amount/amountMinor
+             */
             pointer?: string;
-            /** @description Name of the invalid query or path parameter. */
+            /**
+             * @description Name of the invalid query or path parameter.
+             * @example dateFrom
+             */
             parameter?: string;
+        };
+        /**
+         * @description UUID v7 generated by the client (NFR-4). The server generates one when it is missing.
+         * @example 01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+         */
+        NewId: string;
+        /**
+         * @description Trimmed before it is saved. Unique among live records of its kind, ignoring case and extra
+         *     spaces but not accents.
+         * @example Groceries
+         */
+        Name: string;
+        /**
+         * @description Trimmed before it is saved. `null` when there is none.
+         * @example Weekly groceries
+         */
+        Description: string | null;
+        Money: {
+            /**
+             * @description In the currency's minor units, so `12000000` is COP 120,000 (NFR-6).
+             * @example 12000000
+             */
+            amountMinor: number;
+            /**
+             * @example COP
+             * @enum {string}
+             */
+            currency: 'COP';
+        };
+        ExpenseAmount: {
+            /**
+             * @description Above zero, and in whole pesos, so a multiple of 100 (TX-2).
+             * @example 12000000
+             */
+            amountMinor: number;
+            /**
+             * @example COP
+             * @enum {string}
+             */
+            currency: 'COP';
+        };
+        /**
+         * @description Colors a group can be given, in the order they are assigned by default (CAT-6).
+         * @example emerald
+         * @enum {string}
+         */
+        SelectableColor:
+            | 'red'
+            | 'orange'
+            | 'amber'
+            | 'lime'
+            | 'emerald'
+            | 'cyan'
+            | 'blue'
+            | 'violet'
+            | 'fuchsia'
+            | 'pink';
+        /**
+         * @description A selectable color, or `gray`, which only *Ungrouped* has.
+         * @example gray
+         */
+        GroupColor: components['schemas']['SelectableColor'] | 'gray';
+        /**
+         * @description Icons a category can be given. `tag` is the default (CAT-7).
+         * @example shopping_cart
+         * @enum {string}
+         */
+        SelectableIcon:
+            | 'tag'
+            | 'shopping_cart'
+            | 'shopping_basket'
+            | 'shopping_bag'
+            | 'utensils'
+            | 'coffee'
+            | 'pizza'
+            | 'beer'
+            | 'wine'
+            | 'cake'
+            | 'house'
+            | 'bed'
+            | 'sofa'
+            | 'lamp'
+            | 'wrench'
+            | 'zap'
+            | 'droplet'
+            | 'wifi'
+            | 'smartphone'
+            | 'tv'
+            | 'car'
+            | 'bus'
+            | 'bike'
+            | 'fuel'
+            | 'plane'
+            | 'train_front'
+            | 'luggage'
+            | 'shirt'
+            | 'footprints'
+            | 'scissors'
+            | 'pill'
+            | 'stethoscope'
+            | 'dumbbell'
+            | 'film'
+            | 'gamepad_2'
+            | 'music'
+            | 'ticket'
+            | 'book_open'
+            | 'graduation_cap'
+            | 'gift'
+            | 'paw_print'
+            | 'baby'
+            | 'briefcase'
+            | 'landmark'
+            | 'receipt';
+        /**
+         * @description A selectable icon, or `circle_question_mark`, which only *Uncategorized* has.
+         * @example circle_question_mark
+         */
+        CategoryIcon: components['schemas']['SelectableIcon'] | 'circle_question_mark';
+        CategoryGroup: {
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
+            id: string;
+            /** @example Food */
+            name: components['schemas']['Name'];
+            color: components['schemas']['GroupColor'];
+            /**
+             * @description Built-in record, which can't be edited or deleted.
+             * @example false
+             */
+            isSystem: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            updatedAt: string;
+            /** @example 1 */
+            version: number;
+        };
+        CategoryGroupList: {
+            items: components['schemas']['CategoryGroup'][];
+        };
+        CreateCategoryGroup: {
+            id?: components['schemas']['NewId'];
+            /** @example Food */
+            name: components['schemas']['Name'];
+            color?: components['schemas']['SelectableColor'];
+        };
+        UpdateCategoryGroup: {
+            /** @example Food */
+            name?: components['schemas']['Name'];
+            color?: components['schemas']['SelectableColor'];
+        };
+        GroupDeletionImpact: {
+            /**
+             * @description Categories that would move to *Ungrouped*.
+             * @example 3
+             */
+            categoryCount: number;
+        };
+        Category: {
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d
+             */
+            groupId: string;
+            name: components['schemas']['Name'];
+            icon: components['schemas']['CategoryIcon'];
+            /**
+             * @description Built-in record, which can't be edited or deleted.
+             * @example false
+             */
+            isSystem: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            updatedAt: string;
+            /** @example 1 */
+            version: number;
+        };
+        CategoryList: {
+            items: components['schemas']['Category'][];
+        };
+        CreateCategory: {
+            id?: components['schemas']['NewId'];
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d
+             */
+            groupId: string;
+            name: components['schemas']['Name'];
+            icon?: components['schemas']['SelectableIcon'];
+        };
+        UpdateCategory: {
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d
+             */
+            groupId?: string;
+            name?: components['schemas']['Name'];
+            icon?: components['schemas']['SelectableIcon'];
+        };
+        CategoryDeletionImpact: {
+            /**
+             * @description Transactions that would move to *Uncategorized*.
+             * @example 12
+             */
+            transactionCount: number;
+        };
+        PaymentMethod: {
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
+            id: string;
+            /** @example Main account */
+            name: components['schemas']['Name'];
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            updatedAt: string;
+            /** @example 1 */
+            version: number;
+        };
+        PaymentMethodList: {
+            items: components['schemas']['PaymentMethod'][];
+        };
+        Transaction: {
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90
+             */
+            id: string;
+            /**
+             * Format: date
+             * @example 2026-12-22
+             */
+            date: string;
+            amount: components['schemas']['Money'];
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e
+             */
+            categoryId: string;
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f
+             */
+            paymentMethodId: string;
+            description: components['schemas']['Description'];
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-22T14:03:00.000Z
+             */
+            updatedAt: string;
+            /** @example 1 */
+            version: number;
+        };
+        TransactionPage: {
+            items: components['schemas']['Transaction'][];
+            /**
+             * @description Opaque token for the next page, `null` on the last one.
+             * @example eyJkYXRlIjoiMjAyNi0xMi0yMiJ9
+             */
+            nextPage: string | null;
+        };
+        CreateTransaction: {
+            id?: components['schemas']['NewId'];
+            /**
+             * Format: date
+             * @example 2026-12-22
+             */
+            date: string;
+            amount: components['schemas']['ExpenseAmount'];
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e
+             */
+            categoryId: string;
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f
+             */
+            paymentMethodId: string;
+            description?: components['schemas']['Description'];
+        };
+        UpdateTransaction: {
+            /**
+             * Format: date
+             * @example 2026-12-22
+             */
+            date?: string;
+            amount?: components['schemas']['ExpenseAmount'];
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e
+             */
+            categoryId?: string;
+            /**
+             * Format: uuid
+             * @example 01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f
+             */
+            paymentMethodId?: string;
+            description?: components['schemas']['Description'];
         };
     };
     responses: {
@@ -98,8 +662,95 @@ export interface components {
                 'application/problem+json': components['schemas']['Problem'];
             };
         };
+        /** @description `VALIDATION_ERROR`: the request does not match the contract. */
+        ValidationError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `NOT_FOUND`: no live record has this ID. */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `ID_ALREADY_EXISTS`: the `id` sent is already used. */
+        IdAlreadyExists: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `ID_ALREADY_EXISTS` or `NAME_ALREADY_EXISTS`. */
+        CreateConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `BUILT_IN_RECORD` or `NAME_ALREADY_EXISTS`. */
+        UpdateConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `BUILT_IN_RECORD`: built-in records can not be deleted. */
+        BuiltInRecord: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
+        /** @description `REFERENCE_NOT_FOUND`: a record named in the body does not exist or was deleted. */
+        ReferenceNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                'application/problem+json': components['schemas']['Problem'];
+            };
+        };
     };
-    parameters: never;
+    parameters: {
+        Id: string;
+        /**
+         * @description First day to include.
+         * @example 2026-12-01
+         */
+        DateFrom: string;
+        /**
+         * @description Last day to include.
+         * @example 2026-12-31
+         */
+        DateTo: string;
+        /** @description Repeat it to give several, as in `?categoryId=<id>&categoryId=<id>`. */
+        CategoryIds: string[];
+        /** @description Matches the categories that are in the group now. Repeat it to give several. */
+        GroupIds: string[];
+        /** @example 50 */
+        PageSize: number;
+        /**
+         * @description The `nextPage` of the previous page, sent with the same filters. Leave it out for the first page.
+         *     A token the server can't read is a `VALIDATION_ERROR`.
+         * @example eyJkYXRlIjoiMjAyNi0xMi0yMiJ9
+         */
+        Page: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -126,6 +777,436 @@ export interface operations {
             };
             500: components['responses']['InternalError'];
             503: components['responses']['ServiceUnavailable'];
+        };
+    };
+    listCategoryGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every live record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['CategoryGroupList'];
+                };
+            };
+            500: components['responses']['InternalError'];
+        };
+    };
+    createCategoryGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateCategoryGroup'];
+            };
+        };
+        responses: {
+            /** @description The created record. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['CategoryGroup'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            409: components['responses']['CreateConflict'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    deleteCategoryGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['BuiltInRecord'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    updateCategoryGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateCategoryGroup'];
+            };
+        };
+        responses: {
+            /** @description The updated record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['CategoryGroup'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['UpdateConflict'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    getCategoryGroupDeletionImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What would change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['GroupDeletionImpact'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['BuiltInRecord'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every live record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['CategoryList'];
+                };
+            };
+            500: components['responses']['InternalError'];
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateCategory'];
+            };
+        };
+        responses: {
+            /** @description The created record. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Category'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            409: components['responses']['CreateConflict'];
+            422: components['responses']['ReferenceNotFound'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['BuiltInRecord'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateCategory'];
+            };
+        };
+        responses: {
+            /** @description The updated record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Category'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['UpdateConflict'];
+            422: components['responses']['ReferenceNotFound'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    getCategoryDeletionImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What would change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['CategoryDeletionImpact'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            409: components['responses']['BuiltInRecord'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    listPaymentMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every live record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['PaymentMethodList'];
+                };
+            };
+            500: components['responses']['InternalError'];
+        };
+    };
+    listTransactions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description First day to include.
+                 * @example 2026-12-01
+                 */
+                dateFrom?: components['parameters']['DateFrom'];
+                /**
+                 * @description Last day to include.
+                 * @example 2026-12-31
+                 */
+                dateTo?: components['parameters']['DateTo'];
+                /** @description Repeat it to give several, as in `?categoryId=<id>&categoryId=<id>`. */
+                categoryId?: components['parameters']['CategoryIds'];
+                /** @description Matches the categories that are in the group now. Repeat it to give several. */
+                groupId?: components['parameters']['GroupIds'];
+                /** @example 50 */
+                pageSize?: components['parameters']['PageSize'];
+                /**
+                 * @description The `nextPage` of the previous page, sent with the same filters. Leave it out for the first page.
+                 *     A token the server can't read is a `VALIDATION_ERROR`.
+                 * @example eyJkYXRlIjoiMjAyNi0xMi0yMiJ9
+                 */
+                page?: components['parameters']['Page'];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of transactions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['TransactionPage'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    createTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateTransaction'];
+            };
+        };
+        responses: {
+            /** @description The created record. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Transaction'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            409: components['responses']['IdAlreadyExists'];
+            422: components['responses']['ReferenceNotFound'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    getTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transaction. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Transaction'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    deleteTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            500: components['responses']['InternalError'];
+        };
+    };
+    updateTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components['parameters']['Id'];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateTransaction'];
+            };
+        };
+        responses: {
+            /** @description The updated record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Transaction'];
+                };
+            };
+            400: components['responses']['ValidationError'];
+            404: components['responses']['NotFound'];
+            422: components['responses']['ReferenceNotFound'];
+            500: components['responses']['InternalError'];
         };
     };
 }

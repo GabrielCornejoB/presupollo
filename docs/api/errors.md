@@ -62,4 +62,30 @@ Errors that any endpoint can return, not tied to a business rule.
 - **Extension members:** none.
 
 ## Business rule errors
-None yet. Each business rule the backend enforces gets its own error here, named after the rule (e.g. `BUDGET_PERIOD_CLOSED`), with the requirement ID it comes from.
+Each business rule the backend enforces gets its own error here, named after the rule, with the requirement IDs it comes from.
+
+<a id="NAME_ALREADY_EXISTS"></a>
+### NAME_ALREADY_EXISTS
+- **Status:** 409
+- **Title:** The name is already in use
+- **When:** another live record of the same kind, category or group, has this name, ignoring case and extra spaces but not accents (CAT-1, CAT-3).
+- **How to fix:** choose another name.
+- **Extension members:**
+  - `errors`: one entry, with the `pointer` `#/name` and the same text as `detail`.
+
+<a id="BUILT_IN_RECORD"></a>
+### BUILT_IN_RECORD
+- **Status:** 409
+- **Title:** Built-in records can't be changed
+- **When:** the request edits or deletes *Uncategorized* or *Ungrouped*, or asks for the impact of deleting them (CAT-1c, CAT-3a).
+- **How to fix:** nothing; built-in records always stay as they are.
+- **Extension members:** none.
+
+<a id="REFERENCE_NOT_FOUND"></a>
+### REFERENCE_NOT_FOUND
+- **Status:** 422
+- **Title:** A selected item no longer exists
+- **When:** the body names a category, group or account that doesn't exist or was deleted (CAT-2, TX-2, PM-4). A missing `id` in the path is [`NOT_FOUND`](#NOT_FOUND) instead.
+- **How to fix:** reload the data and choose another one.
+- **Extension members:**
+  - `errors`: one entry per missing reference, with the `pointer` `#/categoryId`, `#/groupId` or `#/paymentMethodId`. `detail` is the text of the first one.
