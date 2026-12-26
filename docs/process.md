@@ -20,7 +20,7 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 
 Docs hold the **what** and the **living design**: each document describes the whole system as it is now, never one epic. GitHub holds the **plan** and the **progress**. Nothing in the docs tracks status or repeats an issue.
 
-**Living docs change with the code.** A PR that adds endpoints updates `docs/api/openapi.yaml` and regenerates the API types in both projects; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md` or the page it links; and a PR that changes something drawn in `docs/diagrams/` updates its diagram. So `trunk` describes what exists, and what an epic changed is the diff of its PRs. The one exception is the data model and the diagrams, which can show an approved design before it is built.
+**Living docs change with the code.** A PR that changes `docs/api/openapi.yaml` regenerates the API types in both projects; a PR that adds or changes an error type updates `docs/api/errors.md`; a PR that changes the architecture updates `docs/architecture.md` or the page it links; and a PR that changes something drawn in `docs/diagrams/` updates its diagram. So `trunk` describes what exists, and what an epic changed is the diff of its PRs. The exceptions are the API contract, the data model and the diagrams, which can show an approved design before it is built.
 
 ## The epic cycle
 
@@ -31,10 +31,49 @@ flowchart LR
 ```
 
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
-2. **Design.** Break the work into stories. An epic starts with the design stories it needs, and a feature story waits for the design it depends on. Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on those issues. Approved tables and diagrams move into `docs/diagrams/`. **Classes are designed before they are coded:** the [backend](diagrams/class-diagram-backend.md) and [frontend](diagrams/class-diagram-frontend.md) class diagrams show what the epic will create, and no feature story starts until its part is approved. Record each meaningful choice as a decision record.
-3. **Build.** Implement the stories. Each PR updates the living docs it affects.
+2. **Design.** Break the work into stories. An epic starts with the [design stories](#design-stories) it needs, and a feature story waits for the design it depends on. Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on those issues. Approved tables and diagrams move into `docs/diagrams/`, and approved endpoints into `docs/api/openapi.yaml`. **Classes are designed before they are coded:** the [backend](diagrams/class-diagram-backend.md) and [frontend](diagrams/class-diagram-frontend.md) class diagrams show what the epic will create, and no feature story starts until its part is approved. Record each meaningful choice as a decision record.
+3. **Build.** Implement the stories, with [backend and frontend in parallel](#building-in-parallel). Each PR updates the living docs it affects.
 4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it: with sample data until E8, and with my real data after it. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.
+
+### Design stories
+Each one starts when the designs it needs are approved, and its issue is blocked by theirs. An epic skips the ones it doesn't need.
+
+| Design story | Needs |
+|---|---|
+| Mockups | The epic's requirements |
+| Data model | The epic's requirements |
+| API, ending with its endpoints and error types in `docs/api/` and the types generated | Mockups and data model |
+| Frontend class diagram | Mockups and API |
+| Backend class diagram | Data model and API |
+| Consistency check: the designs agree with each other and with the feature stories | All of the above |
+
+If a design shows that an earlier one is wrong, fix the earlier one first and check what else was built on it.
+
+### Building in parallel
+Once the contract is on `trunk`, backend and frontend stories don't block each other ([decisions/028](decisions/028-contract-first-parallel-tracks.md)):
+
+- **Backend stories** implement the endpoints.
+- **Frontend stories** build the screens on mocks of the API, typed with the generated types.
+- **Integration stories** turn the mocks off, test the flows by hand against the real backend and fix the mismatches. There is one per group of features, blocked by the backend and frontend stories it connects, so problems appear early.
+
+### Changing the contract
+The approved contract can change when building shows that something is wrong or missing. It never changes inside a feature story's PR, whichever side finds the problem:
+
+1. **Agree.** The story's agent stops the part that needs the change and explains it to me. Other work in the story can go on.
+2. **Open an issue.** Once I agree, the agent creates a small story under the epic, titled `Contract change: <what>`, with what changes, why, and the stories it affects on both sides. It blocks the story that needs it.
+3. **Merge a small PR.** It has only the contract (`openapi.yaml`, and `errors.md` or `conventions.md` if they change), the generated types, any design doc it changes, and what merged code and mocks need to keep working.
+4. **Tell the affected stories.** Right after opening the PR, the agent that made it does this for each one:
+
+| The affected story is | Do |
+|---|---|
+| Open, started or not | Comment on its issue: what changed, the PR and what to adapt. Edit its acceptance criteria if they are no longer right |
+| Closed, and the fix was small | Nothing: step 3 already fixed it |
+| Closed, and the fix is bigger | Open a new issue for the fix, blocking the integration story. If that one is closed too, the issue goes directly under the epic |
+
+5. **Catch up.** Once the PR merges, each affected story that has started merges `trunk` into its branch. Type errors show changes of shape; the comment is what tells about changes of behavior.
+
+A change that breaks merged code that can't be fixed in a small PR is made in steps: add the new shape, move both sides to it, then remove the old one.
 
 ## Rules
 
@@ -54,7 +93,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 | Type | What it is |
 |---|---|
 | **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria, and a release checklist (none for E0). |
-| **Story** | A slice of an epic, with acceptance criteria and the requirement IDs it covers. It may be only design, backend or frontend. |
+| **Story** | A slice of an epic, with acceptance criteria and the requirement IDs it covers. It may be only design, backend, frontend or integration. |
 | **Task** | A technical piece of a big story. |
 | **Bug** | An unexpected problem or behavior. |
 | **Feedback** | A change I want after using a release; triaged into later epics. |
