@@ -35,6 +35,7 @@ flowchart LR
       CATFORM[CategoryFormSection]
       GROUPFORM[GroupFormSection]
       DELETE[DeleteSection]
+      GROUPCARD[GroupCard]
       ICONS[IconPicker]
       COLORS[ColorPicker]
     end
@@ -55,10 +56,15 @@ flowchart LR
     subgraph hooks [hooks]
       UCATS([useCategories])
       UGROUPS([useCategoryGroups])
+      UERROR([useErrorText])
     end
     subgraph components [components]
       ICON[CategoryIcon]
+      SCREEN[Screen]
       ERROR[ErrorState]
+      FORMDIALOG[FormDialog<br/>sheet or dialog]
+      FORMFIELD[FormField]
+      DOT[GroupDot]
       LANG[LanguageSwitch]
     end
     subgraph api [api]
@@ -78,13 +84,18 @@ flowchart LR
 
   CATS --> CATFORM & GROUPFORM & DELETE & ERROR
   CATS --> UCATS & UGROUPS
-  CATS --> ICON
-  CATFORM --> ICONS & UCATMUT
+  CATS --> GROUPCARD
+  GROUPCARD --> ICON & DOT
+  CATFORM --> ICONS & UCATMUT & DOT
   GROUPFORM --> COLORS & UGROUPMUT
+  CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD
+  ICONS --> ICON
+  ERROR & FORMDIALOG --> UERROR
   DELETE --> UIMPACT & UCATMUT & UGROUPMUT
 
   SETTINGS --> LANG
-  HEALTH --> UHEALTH
+  HEALTH --> UHEALTH & UERROR
+  LIST & CATS & SETTINGS --> SCREEN
 
   expensesH --> UNWRAP
   categoriesH --> UNWRAP
@@ -96,7 +107,7 @@ flowchart LR
 - **Inside a feature**, hooks and sections are files next to the screen, and only the other components go in `components/`. The boxes just group them.
 - **A section** is a component that calls its own hooks. The other components only get props and report events.
 - **`useCategories` and `useCategoryGroups` are shared** because expenses only carry IDs, so both features need them, and features never import each other.
-- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, and the helpers in `lib/` that format amounts and dates and give each color name its style.
+- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style and arrange categories by group, and the API mocks in `mocks/`.
 
 ## Hooks
 There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
@@ -113,4 +124,5 @@ There is no services layer: hooks call the typed `apiClient` through `unwrap`, w
 | `useCategoryMutations()` | Creates, edits and deletes | `POST /categories`, `PATCH` and `DELETE /categories/{id}` |
 | `useGroupMutations()` | Creates, edits and deletes | `POST /category-groups`, `PATCH` and `DELETE /category-groups/{id}` |
 | `useDeletionImpact(record)` | Counts what a deletion would move | `GET /categories/{id}/deletion-impact`, `GET /category-groups/{id}/deletion-impact` |
+| `useErrorText()` | Gives an error's title and detail: the API's, or the UI's own if it can't be reached | None |
 | `useHealth()` | Checks the API | `GET /health` |
