@@ -11,6 +11,14 @@ servers:
 tags:
   - name: health
     description: Whether the API and its database are up.
+  - name: category-groups
+    description: Groups of categories, each with a color (CAT-2, CAT-3, CAT-6).
+  - name: categories
+    description: Spending categories, each in one group and with an icon (CAT-1, CAT-7).
+  - name: payment-methods
+    description: Where the money comes from. Read-only, with one seeded account (PM-4).
+  - name: transactions
+    description: Expenses (TX-1, TX-2, TX-4).
 
 paths:
   /health:
@@ -33,7 +41,444 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
+  /category-groups:
+    get:
+      operationId: listCategoryGroups
+      summary: List every category group
+      description: |
+        Not paginated, built-in records included. The order is not significant: the client sorts,
+        because it shows the names of built-in records in the user's language.
+      tags: [category-groups]
+      responses:
+        '200':
+          description: Every live record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroupList'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: createCategoryGroup
+      summary: Create a category group
+      description: |
+        Without a `color`, the group gets the first color in the list that no other group uses, or the
+        first color if all are taken (CAT-6).
+      tags: [category-groups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryGroup'
+      responses:
+        '201':
+          description: The created record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroup'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/CreateConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /category-groups/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: updateCategoryGroup
+      summary: Edit a category group
+      tags: [category-groups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryGroup'
+      responses:
+        '200':
+          description: The updated record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroup'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/UpdateConflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteCategoryGroup
+      summary: Delete a category group
+      description: |
+        Soft delete. Its categories move to *Ungrouped* and keep their transactions (CAT-3a).
+      tags: [category-groups]
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/BuiltInRecord'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /category-groups/{id}/deletion-impact:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getCategoryGroupDeletionImpact
+      summary: Count what deleting a category group would change
+      description: |
+        For the warning shown before deleting. Changes nothing.
+      tags: [category-groups]
+      responses:
+        '200':
+          description: What would change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupDeletionImpact'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/BuiltInRecord'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List every category
+      description: |
+        Not paginated, built-in records included. The order is not significant: the client sorts,
+        because it shows the names of built-in records in the user's language.
+      tags: [categories]
+      responses:
+        '200':
+          description: Every live record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: createCategory
+      summary: Create a category
+      description: |
+        Without an `icon`, the category gets `tag` (CAT-7).
+      tags: [categories]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategory'
+      responses:
+        '201':
+          description: The created record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/CreateConflict'
+        '422':
+          $ref: '#/components/responses/ReferenceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: updateCategory
+      summary: Edit a category
+      description: |
+        Sending `groupId` moves the category to that group (CAT-2).
+      tags: [categories]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategory'
+      responses:
+        '200':
+          description: The updated record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/UpdateConflict'
+        '422':
+          $ref: '#/components/responses/ReferenceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteCategory
+      summary: Delete a category
+      description: |
+        Soft delete. Its transactions move to *Uncategorized*; nothing else on them changes (CAT-1b).
+      tags: [categories]
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/BuiltInRecord'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories/{id}/deletion-impact:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getCategoryDeletionImpact
+      summary: Count what deleting a category would change
+      description: |
+        For the warning shown before deleting. Changes nothing.
+      tags: [categories]
+      responses:
+        '200':
+          description: What would change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDeletionImpact'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/BuiltInRecord'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payment-methods:
+    get:
+      operationId: listPaymentMethods
+      summary: List every payment method
+      description: |
+        Not paginated. For now it holds only the seeded *Main account* (PM-4).
+      tags: [payment-methods]
+      responses:
+        '200':
+          description: Every live record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodList'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      summary: List transactions, newest first
+      description: |
+        Ordered by `date` descending, then `id` descending (TX-4). A transaction matches when it is in any of the
+        given categories or groups, and inside the date range. Without filters, everything is listed.
+        Filters that match nothing, such as an unknown ID or an inverted range, give an empty list.
+      tags: [transactions]
+      parameters:
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/CategoryIds'
+        - $ref: '#/components/parameters/GroupIds'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: One page of transactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionPage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: createTransaction
+      summary: Record a transaction
+      tags: [transactions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransaction'
+      responses:
+        '201':
+          description: The created record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/IdAlreadyExists'
+        '422':
+          $ref: '#/components/responses/ReferenceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /transactions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getTransaction
+      summary: Read a transaction
+      tags: [transactions]
+      responses:
+        '200':
+          description: The transaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateTransaction
+      summary: Edit a transaction
+      tags: [transactions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTransaction'
+      responses:
+        '200':
+          description: The updated record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ReferenceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteTransaction
+      summary: Delete a transaction
+      description: |
+        Soft delete.
+      tags: [transactions]
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+        examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+    DateFrom:
+      name: dateFrom
+      in: query
+      description: First day to include.
+      schema:
+        type: string
+        format: date
+      example: '2026-12-01'
+    DateTo:
+      name: dateTo
+      in: query
+      description: Last day to include.
+      schema:
+        type: string
+        format: date
+      example: '2026-12-31'
+    CategoryIds:
+      name: categoryId
+      in: query
+      description: Repeat it to give several, as in `?categoryId=<id>&categoryId=<id>`.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 50
+        items:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e]
+    GroupIds:
+      name: groupId
+      in: query
+      description: Matches the categories that are in the group now. Repeat it to give several.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 50
+        items:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d]
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+      example: 50
+    Page:
+      name: page
+      in: query
+      description: |
+        The `nextPage` of the previous page, sent with the same filters. Leave it out for the first page.
+        A token the server can't read is a `VALIDATION_ERROR`.
+      schema:
+        type: string
+        minLength: 1
+      example: eyJkYXRlIjoiMjAyNi0xMi0yMiJ9
+
   schemas:
     Health:
       type: object
@@ -70,18 +515,22 @@ components:
         title:
           type: string
           description: Short summary of the error type, in the response language.
+          examples: [The resource was not found]
         status:
           type: integer
           description: The HTTP status code, repeated.
+          examples: [404]
         detail:
           type: string
           description: Explanation of this occurrence, in the response language.
+          examples: [Nothing exists at /api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
         instance:
           type: string
           description: The request path.
+          examples: [/api/v1/transactions/01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
         errors:
           type: array
-          description: Only in `VALIDATION_ERROR`, one entry per invalid field.
+          description: Only in the error types that list it in errors.md, one entry per invalid field.
           items:
             $ref: '#/components/schemas/ProblemFieldError'
 
@@ -92,12 +541,413 @@ components:
         detail:
           type: string
           description: What is wrong with the field, in the response language.
+          examples: [must be an integer]
         pointer:
           type: string
           description: JSON Pointer into the request body, e.g. `#/amount/amountMinor`.
+          examples: ['#/amount/amountMinor']
         parameter:
           type: string
           description: Name of the invalid query or path parameter.
+          examples: [dateFrom]
+
+    NewId:
+      type: string
+      description: UUID v7 generated by the client (NFR-4). The server generates one when it is missing.
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+      examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+    Name:
+      type: string
+      description: |
+        Trimmed before it is saved. Unique among live records of its kind, ignoring case and extra
+        spaces but not accents.
+      minLength: 1
+      maxLength: 50
+      pattern: '\S'
+      examples: [Groceries]
+    Description:
+      type: [string, 'null']
+      description: Trimmed before it is saved. `null` when there is none.
+      minLength: 1
+      maxLength: 200
+      pattern: '\S'
+      examples: [Weekly groceries]
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      additionalProperties: false
+      properties:
+        amountMinor:
+          type: integer
+          description: In the currency's minor units, so `12000000` is COP 120,000 (NFR-6).
+          examples: [12000000]
+        currency:
+          type: string
+          enum: [COP]
+          examples: [COP]
+    ExpenseAmount:
+      type: object
+      required: [amountMinor, currency]
+      additionalProperties: false
+      properties:
+        amountMinor:
+          type: integer
+          description: Above zero, and in whole pesos, so a multiple of 100 (TX-2).
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+          multipleOf: 100
+          examples: [12000000]
+        currency:
+          type: string
+          enum: [COP]
+          examples: [COP]
+    SelectableColor:
+      type: string
+      description: Colors a group can be given, in the order they are assigned by default (CAT-6).
+      enum: [red, orange, amber, lime, emerald, cyan, blue, violet, fuchsia, pink]
+      examples: [emerald]
+    GroupColor:
+      description: A selectable color, or `gray`, which only *Ungrouped* has.
+      anyOf:
+        - $ref: '#/components/schemas/SelectableColor'
+        - type: string
+          enum: [gray]
+      examples: [gray]
+    SelectableIcon:
+      type: string
+      description: Icons a category can be given. `tag` is the default (CAT-7).
+      enum:
+        - tag
+        - shopping_cart
+        - shopping_basket
+        - shopping_bag
+        - utensils
+        - coffee
+        - pizza
+        - beer
+        - wine
+        - cake
+        - house
+        - bed
+        - sofa
+        - lamp
+        - wrench
+        - zap
+        - droplet
+        - wifi
+        - smartphone
+        - tv
+        - car
+        - bus
+        - bike
+        - fuel
+        - plane
+        - train_front
+        - luggage
+        - shirt
+        - footprints
+        - scissors
+        - pill
+        - stethoscope
+        - dumbbell
+        - film
+        - gamepad_2
+        - music
+        - ticket
+        - book_open
+        - graduation_cap
+        - gift
+        - paw_print
+        - baby
+        - briefcase
+        - landmark
+        - receipt
+      examples: [shopping_cart]
+    CategoryIcon:
+      description: A selectable icon, or `circle_question_mark`, which only *Uncategorized* has.
+      anyOf:
+        - $ref: '#/components/schemas/SelectableIcon'
+        - type: string
+          enum: [circle_question_mark]
+      examples: [circle_question_mark]
+    CategoryGroup:
+      type: object
+      required: [id, name, color, isSystem, createdAt, updatedAt, version]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+        name:
+          $ref: '#/components/schemas/Name'
+          examples: [Food]
+        color:
+          $ref: '#/components/schemas/GroupColor'
+        isSystem:
+          type: boolean
+          description: Built-in record, which can't be edited or deleted.
+          examples: [false]
+        createdAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        updatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        version:
+          type: integer
+          minimum: 1
+          examples: [1]
+    CategoryGroupList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryGroup'
+    CreateCategoryGroup:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/NewId'
+        name:
+          $ref: '#/components/schemas/Name'
+          examples: [Food]
+        color:
+          $ref: '#/components/schemas/SelectableColor'
+    UpdateCategoryGroup:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name:
+          $ref: '#/components/schemas/Name'
+          examples: [Food]
+        color:
+          $ref: '#/components/schemas/SelectableColor'
+    GroupDeletionImpact:
+      type: object
+      required: [categoryCount]
+      additionalProperties: false
+      properties:
+        categoryCount:
+          type: integer
+          minimum: 0
+          description: Categories that would move to *Ungrouped*.
+          examples: [3]
+    Category:
+      type: object
+      required: [id, groupId, name, icon, isSystem, createdAt, updatedAt, version]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+        groupId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d]
+        name:
+          $ref: '#/components/schemas/Name'
+        icon:
+          $ref: '#/components/schemas/CategoryIcon'
+        isSystem:
+          type: boolean
+          description: Built-in record, which can't be edited or deleted.
+          examples: [false]
+        createdAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        updatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        version:
+          type: integer
+          minimum: 1
+          examples: [1]
+    CategoryList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    CreateCategory:
+      type: object
+      required: [groupId, name]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/NewId'
+        groupId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d]
+        name:
+          $ref: '#/components/schemas/Name'
+        icon:
+          $ref: '#/components/schemas/SelectableIcon'
+    UpdateCategory:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        groupId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7a11-8c2d-4e6f8a0b1c2d]
+        name:
+          $ref: '#/components/schemas/Name'
+        icon:
+          $ref: '#/components/schemas/SelectableIcon'
+    CategoryDeletionImpact:
+      type: object
+      required: [transactionCount]
+      additionalProperties: false
+      properties:
+        transactionCount:
+          type: integer
+          minimum: 0
+          description: Transactions that would move to *Uncategorized*.
+          examples: [12]
+    PaymentMethod:
+      type: object
+      required: [id, name, createdAt, updatedAt, version]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+        name:
+          $ref: '#/components/schemas/Name'
+          examples: [Main account]
+        createdAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        updatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        version:
+          type: integer
+          minimum: 1
+          examples: [1]
+    PaymentMethodList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentMethod'
+    Transaction:
+      type: object
+      required: [id, date, amount, categoryId, paymentMethodId, description, createdAt, updatedAt, version]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7d2a-9f1e-3b5c6d7e8f90]
+        date:
+          type: string
+          format: date
+          examples: ['2026-12-22']
+        amount:
+          $ref: '#/components/schemas/Money'
+        categoryId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e]
+        paymentMethodId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f]
+        description:
+          $ref: '#/components/schemas/Description'
+        createdAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        updatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-22T14:03:00.000Z']
+        version:
+          type: integer
+          minimum: 1
+          examples: [1]
+    TransactionPage:
+      type: object
+      required: [items, nextPage]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        nextPage:
+          type: [string, 'null']
+          description: Opaque token for the next page, `null` on the last one.
+          examples: [eyJkYXRlIjoiMjAyNi0xMi0yMiJ9]
+    CreateTransaction:
+      type: object
+      required: [date, amount, categoryId, paymentMethodId]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/NewId'
+        date:
+          type: string
+          format: date
+          examples: ['2026-12-22']
+        amount:
+          $ref: '#/components/schemas/ExpenseAmount'
+        categoryId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e]
+        paymentMethodId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f]
+        description:
+          $ref: '#/components/schemas/Description'
+    UpdateTransaction:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+          examples: ['2026-12-22']
+        amount:
+          $ref: '#/components/schemas/ExpenseAmount'
+        categoryId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7b22-9d3e-5f7a9b1c2d3e]
+        paymentMethodId:
+          type: string
+          format: uuid
+          examples: [01938a2e-7c4b-7c33-ae4f-6a8b0c2d3e4f]
+        description:
+          $ref: '#/components/schemas/Description'
 
   responses:
     InternalError:
@@ -108,6 +958,48 @@ components:
             $ref: '#/components/schemas/Problem'
     ServiceUnavailable:
       description: '`SERVICE_UNAVAILABLE`: the database can''t be read, has pending migrations or lacks its built-in records.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidationError:
+      description: '`VALIDATION_ERROR`: the request does not match the contract.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: '`NOT_FOUND`: no live record has this ID.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdAlreadyExists:
+      description: '`ID_ALREADY_EXISTS`: the `id` sent is already used.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    CreateConflict:
+      description: '`ID_ALREADY_EXISTS` or `NAME_ALREADY_EXISTS`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UpdateConflict:
+      description: '`BUILT_IN_RECORD` or `NAME_ALREADY_EXISTS`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BuiltInRecord:
+      description: '`BUILT_IN_RECORD`: built-in records can not be deleted.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ReferenceNotFound:
+      description: '`REFERENCE_NOT_FOUND`: a record named in the body does not exist or was deleted.'
       content:
         application/problem+json:
           schema:
