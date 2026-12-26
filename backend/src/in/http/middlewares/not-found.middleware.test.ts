@@ -22,7 +22,9 @@ describe('NotFoundMiddleware', () => {
 
                     middleware.handle(req, res, next);
 
-                    expect(next).toHaveBeenCalledExactlyOnceWith(new NotFoundError('/nope'));
+                    expect(next).toHaveBeenCalledExactlyOnceWith(
+                        new NotFoundError({ resource: 'path', path: '/nope' }),
+                    );
                 });
             });
         });

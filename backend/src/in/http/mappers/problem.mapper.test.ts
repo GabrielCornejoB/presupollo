@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
+import { NameAlreadyExistsError } from '#domain/errors/name-already-exists.error.ts';
 import { ServiceUnavailableError } from '#domain/errors/service-unavailable.error.ts';
 
 import type { Translator } from '../i18n/translator.ts';
@@ -40,6 +41,27 @@ describe('ProblemHttpMapper', () => {
                         status: 503,
                         detail: 'es:SERVICE_UNAVAILABLE.detail',
                         instance: '/api/v1/health',
+                    });
+                });
+            });
+        });
+
+        describe('GIVEN an app error caused by a field', () => {
+            describe('WHEN mapping it', () => {
+                it('THEN returns its problem with an entry for that field, with its own text', () => {
+                    const error = new NameAlreadyExistsError('category');
+
+                    const problem = mapper.toProblem(error, '/api/v1/categories', 'es');
+
+                    expect(translator.translate).toHaveBeenLastCalledWith(
+                        'es',
+                        'NAME_ALREADY_EXISTS.detail',
+                        { resource: 'category' },
+                    );
+                    expect(problem).toMatchObject({
+                        type: `${ERRORS_URL}#NAME_ALREADY_EXISTS`,
+                        status: 409,
+                        errors: [{ pointer: '#/name', detail: 'es:NAME_ALREADY_EXISTS.detail' }],
                     });
                 });
             });

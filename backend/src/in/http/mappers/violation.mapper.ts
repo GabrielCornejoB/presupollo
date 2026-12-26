@@ -24,6 +24,7 @@ const PATTERNS: RulePattern[] = [
     { rule: 'unknown', keyword: 'unevaluatedProperties' },
     { rule: 'unknown', message: /^Unknown query parameter / },
     { rule: 'empty', message: /^Empty value found for query parameter / },
+    { rule: 'blank', keyword: 'pattern', message: /^must match pattern "\\S"$/ },
     {
         rule: 'type',
         keyword: 'type',
@@ -44,6 +45,7 @@ const PATTERNS: RulePattern[] = [
     { rule: 'maxLength', keyword: 'maxLength', message: /more than (?<count>\d+) / },
     { rule: 'minItems', keyword: 'minItems', message: /fewer than (?<count>\d+) / },
     { rule: 'maxItems', keyword: 'maxItems', message: /more than (?<count>\d+) / },
+    { rule: 'minProperties', keyword: 'minProperties', message: /fewer than (?<count>\d+) / },
     { rule: 'uniqueItems', keyword: 'uniqueItems' },
 ];
 
