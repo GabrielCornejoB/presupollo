@@ -12,6 +12,8 @@ import { ProblemResponder } from '#in/http/middlewares/problem-responder.ts';
 import { HttpApp } from '#in/http/routers/app.ts';
 import { HealthRouter } from '#in/http/routers/health.router.ts';
 import { AppInfoDrizzleDao } from '#out/drizzle/daos/app-info.drizzle-dao.ts';
+import { CategoryGroupDrizzleDao } from '#out/drizzle/daos/category-group.drizzle-dao.ts';
+import { CategoryDrizzleDao } from '#out/drizzle/daos/category.drizzle-dao.ts';
 import { MigrationDrizzleDao } from '#out/drizzle/daos/migration.drizzle-dao.ts';
 import { DrizzleMigrator } from '#out/drizzle/database/drizzle-migrator.ts';
 import { SqliteDatabaseFactory } from '#out/drizzle/database/sqlite-database-factory.ts';
@@ -24,6 +26,8 @@ export const env = new EnvParser().parse(process.env);
 export const database = new SqliteDatabaseFactory().open(env.databasePath);
 
 const appInfoDao = new AppInfoDrizzleDao();
+const categoryGroupDao = new CategoryGroupDrizzleDao();
+const categoryDao = new CategoryDrizzleDao();
 
 export const migrator = new DrizzleMigrator(
     database,
@@ -31,7 +35,7 @@ export const migrator = new DrizzleMigrator(
     fileURLToPath(new URL('../../migrations', import.meta.url)),
 );
 
-export const seeder = new DrizzleSeeder(database, appInfoDao);
+export const seeder = new DrizzleSeeder(database, appInfoDao, categoryGroupDao, categoryDao);
 
 const healthUseCase = new HealthUseCase(
     new AppInfoRepositoryAdapter(database, appInfoDao),
