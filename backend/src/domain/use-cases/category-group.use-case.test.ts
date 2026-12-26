@@ -141,6 +141,10 @@ describe('CategoryGroupUseCase', () => {
                     const act = useCase.create({ name: 'Food' });
 
                     await expect(act).rejects.toThrow(new NameAlreadyExistsError('category_group'));
+                    expect(nameKeys.checkIsFree).toHaveBeenCalledExactlyOnceWith(
+                        'category_group',
+                        group,
+                    );
                     expect(groups.create).not.toHaveBeenCalled();
                 });
             });
@@ -203,8 +207,9 @@ describe('CategoryGroupUseCase', () => {
         describe('GIVEN the name of another record', () => {
             describe('WHEN updating it', () => {
                 it('THEN throws a name already exists error AND updates nothing', async () => {
+                    const nameOwner = { ...group, id: 'b' };
                     groups.findById.mockResolvedValue(group);
-                    groups.findByNameKey.mockResolvedValue(group);
+                    groups.findByNameKey.mockResolvedValue(nameOwner);
                     nameKeys.checkIsFree.mockImplementation(() => {
                         throw new NameAlreadyExistsError('category_group');
                     });
@@ -212,6 +217,11 @@ describe('CategoryGroupUseCase', () => {
                     const act = useCase.update('a', { name: 'Meals' });
 
                     await expect(act).rejects.toThrow(new NameAlreadyExistsError('category_group'));
+                    expect(nameKeys.checkIsFree).toHaveBeenCalledExactlyOnceWith(
+                        'category_group',
+                        nameOwner,
+                        'a',
+                    );
                     expect(groups.update).not.toHaveBeenCalled();
                 });
             });
