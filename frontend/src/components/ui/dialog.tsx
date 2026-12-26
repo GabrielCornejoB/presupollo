@@ -23,7 +23,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
         <DialogPrimitive.Backdrop
             data-slot="dialog-overlay"
             className={cn(
-                'fixed inset-0 isolate z-50 bg-black/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+                'fixed inset-0 isolate z-50 bg-black/40 duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0',
                 className,
             )}
             {...props}
@@ -38,7 +38,7 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
             <DialogPrimitive.Popup
                 data-slot="dialog-content"
                 className={cn(
-                    'fixed inset-x-0 bottom-0 z-50 flex max-h-[95dvh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-popover px-5 pt-4 pb-6 text-popover-foreground duration-150 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 max-md:data-open:slide-in-from-bottom max-md:data-closed:slide-out-to-bottom md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-full md:max-w-110 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[1.25rem] md:p-6 md:shadow-2xl md:data-open:zoom-in-95 md:data-closed:zoom-out-95',
+                    'fixed inset-x-0 bottom-0 z-50 flex max-h-[95dvh] flex-col gap-5 overflow-y-auto rounded-t-3xl bg-popover px-5 pt-4 pb-6 text-popover-foreground duration-150 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 max-md:data-open:slide-in-from-bottom max-md:data-closed:slide-out-to-bottom md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-full md:max-w-110 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[1.25rem] md:p-6 md:shadow-2xl md:data-open:zoom-in-95 md:data-closed:zoom-out-95',
                     className,
                 )}
                 {...props}
