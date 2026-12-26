@@ -12,6 +12,8 @@ services:
   migrate:
     <<: *backend-image
     command: ['node', 'src/main/migrate.ts']
+    environment:
+      LOAD_SAMPLE_DATA: 'true'
 
   api:
     <<: *backend-image

@@ -33,6 +33,7 @@ import { CategoryGroupRepositoryAdapter } from '#out/drizzle/repositories/catego
 import { CategoryRepositoryAdapter } from '#out/drizzle/repositories/category.repository-adapter.ts';
 import { MigrationRepositoryAdapter } from '#out/drizzle/repositories/migration.repository-adapter.ts';
 import { DrizzleSeeder } from '#out/drizzle/seeds/drizzle-seeder.ts';
+import { SampleDataSeeder } from '#out/drizzle/seeds/sample-data-seeder.ts';
 
 export const env = new EnvParser().parse(process.env);
 
@@ -41,6 +42,7 @@ export const database = new SqliteDatabaseFactory().open(env.databasePath);
 const appInfoDao = new AppInfoDrizzleDao();
 const categoryGroupDao = new CategoryGroupDrizzleDao();
 const categoryDao = new CategoryDrizzleDao();
+const nameKeyService = new NameKeyService();
 
 export const migrator = new DrizzleMigrator(
     database,
@@ -49,6 +51,13 @@ export const migrator = new DrizzleMigrator(
 );
 
 export const seeder = new DrizzleSeeder(database, appInfoDao, categoryGroupDao, categoryDao);
+
+export const sampleDataSeeder = new SampleDataSeeder(
+    database,
+    categoryGroupDao,
+    categoryDao,
+    nameKeyService,
+);
 
 const healthUseCase = new HealthUseCase(
     new AppInfoRepositoryAdapter(database, appInfoDao),
@@ -61,7 +70,6 @@ const categoryGroupRepository = new CategoryGroupRepositoryAdapter(
     categoryGroupDao,
     new CategoryGroupDrizzleMapper(),
 );
-const nameKeyService = new NameKeyService();
 const categoryGroupUseCase = new CategoryGroupUseCase(categoryGroupRepository, nameKeyService);
 const categoryUseCase = new CategoryUseCase(
     new CategoryRepositoryAdapter(database, categoryDao, new CategoryDrizzleMapper()),

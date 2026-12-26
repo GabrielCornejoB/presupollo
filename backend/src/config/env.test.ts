@@ -21,6 +21,7 @@ describe('EnvParser', () => {
                         port: 3000,
                         databasePath: 'data/presupollo.db',
                         buildVersion: 'dev',
+                        loadSampleData: false,
                     });
                 });
             });
@@ -29,7 +30,12 @@ describe('EnvParser', () => {
         describe('GIVEN variables set to empty strings', () => {
             describe('WHEN parsing', () => {
                 it('THEN treats them as unset', () => {
-                    const source = { PORT: '', DATABASE_PATH: '', BUILD_VERSION: '' };
+                    const source = {
+                        PORT: '',
+                        DATABASE_PATH: '',
+                        BUILD_VERSION: '',
+                        LOAD_SAMPLE_DATA: '',
+                    };
 
                     const env = parser.parse(source);
 
@@ -37,6 +43,7 @@ describe('EnvParser', () => {
                         port: 3000,
                         databasePath: 'data/presupollo.db',
                         buildVersion: 'dev',
+                        loadSampleData: false,
                     });
                 });
             });
@@ -49,6 +56,7 @@ describe('EnvParser', () => {
                         PORT: '8080',
                         DATABASE_PATH: '/data/app.db',
                         BUILD_VERSION: 'abc1234',
+                        LOAD_SAMPLE_DATA: 'true',
                     };
 
                     const env = parser.parse(source);
@@ -57,7 +65,20 @@ describe('EnvParser', () => {
                         port: 8080,
                         databasePath: '/data/app.db',
                         buildVersion: 'abc1234',
+                        loadSampleData: true,
                     });
+                });
+            });
+        });
+
+        describe('GIVEN a LOAD_SAMPLE_DATA that is neither true nor false', () => {
+            describe('WHEN parsing', () => {
+                it('THEN throws', () => {
+                    const source = { LOAD_SAMPLE_DATA: 'yes' };
+
+                    const act = () => parser.parse(source);
+
+                    expect(act).toThrow('LOAD_SAMPLE_DATA must be true or false');
                 });
             });
         });
