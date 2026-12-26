@@ -1,6 +1,5 @@
+import { IdAlreadyExistsError, NameAlreadyExistsError } from '../errors/already-exists.error.ts';
 import { BuiltInRecordError } from '../errors/built-in-record.error.ts';
-import { IdAlreadyExistsError } from '../errors/id-already-exists.error.ts';
-import { NameAlreadyExistsError } from '../errors/name-already-exists.error.ts';
 import { NotFoundError } from '../errors/not-found.error.ts';
 import {
     SELECTABLE_COLORS,

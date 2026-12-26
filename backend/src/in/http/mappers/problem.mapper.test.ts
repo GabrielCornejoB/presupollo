@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
-import { NameAlreadyExistsError } from '#domain/errors/name-already-exists.error.ts';
+import { NameAlreadyExistsError } from '#domain/errors/already-exists.error.ts';
 import { ServiceUnavailableError } from '#domain/errors/service-unavailable.error.ts';
 
 import type { Translator } from '../i18n/translator.ts';

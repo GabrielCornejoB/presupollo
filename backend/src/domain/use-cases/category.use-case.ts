@@ -1,8 +1,6 @@
+import { IdAlreadyExistsError, NameAlreadyExistsError } from '../errors/already-exists.error.ts';
 import { BuiltInRecordError } from '../errors/built-in-record.error.ts';
-import { IdAlreadyExistsError } from '../errors/id-already-exists.error.ts';
-import { NameAlreadyExistsError } from '../errors/name-already-exists.error.ts';
-import { NotFoundError } from '../errors/not-found.error.ts';
-import { ReferenceNotFoundError } from '../errors/reference-not-found.error.ts';
+import { NotFoundError, ReferenceNotFoundError } from '../errors/not-found.error.ts';
 import { DEFAULT_ICON, type Category, type SelectableIcon } from '../models/category.model.ts';
 import type { CategoryGroupRepository } from '../ports/category-group.repository.ts';
 import type { CategoryRepository } from '../ports/category.repository.ts';

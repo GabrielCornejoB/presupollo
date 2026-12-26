@@ -8,3 +8,10 @@ export class NotFoundError extends AppError {
         super('NOT_FOUND', 404, { ...missing });
     }
 }
+
+export class ReferenceNotFoundError extends AppError {
+    constructor(resource: RecordKind, field: string) {
+        const params = { resource };
+        super('REFERENCE_NOT_FOUND', 422, params, { fields: [{ name: field, params }] });
+    }
+}
