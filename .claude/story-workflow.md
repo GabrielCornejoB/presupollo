@@ -57,3 +57,5 @@ When the user says the session will stop before the story is done, push the bran
 4. Open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
 5. Move the story to In review (see above).
 6. Never merge the PR.
+
+If `trunk` moves while the PR is open, merge `origin/trunk` into the branch and push: GitHub only merges branches that are up to date. If the PR was turned into a draft because of a contract change, read the comments on the PR and the issue, wait for the contract PR to merge, merge `origin/trunk`, adapt the story, and mark the PR ready (`gh pr ready <pr>`) once the checks pass.

@@ -68,10 +68,11 @@ The approved contract can change when building shows that something is wrong or 
 | The affected story is | Do |
 |---|---|
 | Open, started or not | Comment on its issue: what changed, the PR and what to adapt. Edit its acceptance criteria if they are no longer right |
+| Open, with its PR open too | The same, and turn its PR into a draft (`gh pr ready <pr> --undo`) with a comment that links the contract PR. GitHub doesn't merge drafts |
 | Closed, and the fix was small | Nothing: step 3 already fixed it |
 | Closed, and the fix is bigger | Open a new issue for the fix, blocking the integration story. If that one is closed too, the issue goes directly under the epic |
 
-5. **Catch up.** Once the PR merges, each affected story that has started merges `trunk` into its branch. Type errors show changes of shape; the comment is what tells about changes of behavior.
+5. **Catch up.** Once the PR merges, each affected story that has started merges `trunk` into its branch. Type errors show changes of shape; the comment is what tells about changes of behavior. A running session doesn't notice comments by itself, so I tell it to continue. If its PR was turned into a draft, the agent marks it ready again once the story is adapted and the checks pass. If the contract change is dropped, its agent comments that on the affected stories and marks their PRs ready again.
 
 A change that breaks merged code that can't be fixed in a small PR is made in steps: add the new shape, move both sides to it, then remove the old one.
 
@@ -116,6 +117,7 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 **Branching (trunk-based):** `trunk` is the only long-lived branch and must always be releasable.
 - Every story is built on its own short-lived branch off `trunk`, named `feature/<issue-number>-<short-slug>` (e.g. `feature/14-docker-compose`).
 - Changes reach `trunk` **only through a pull request**. No direct pushes.
+- A PR merges only when its branch is **up to date with `trunk`**, which GitHub enforces. After another PR merges, merge `trunk` into the branch (or press *Update branch*), so the checks run again on the combined result.
 - Keep branches small and merge them quickly; a story that is too big for one short-lived branch should be split.
 - Bugs use the same branch naming as stories. Feedback issues get no branch: they turn into requirement changes or new stories.
 
