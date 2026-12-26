@@ -51,7 +51,6 @@ export class CategoryGroupUseCase {
         return updated;
     }
 
-    /** CAT-3: names are unique, but a group can change the case or spacing of its own. */
     private async toFreeName(name: string, currentName?: string) {
         const nameKey = this.nameKeys.toKey(name);
         const isOwnName = currentName !== undefined && this.nameKeys.toKey(currentName) === nameKey;
@@ -61,7 +60,6 @@ export class CategoryGroupUseCase {
         return { name: name.trim(), nameKey };
     }
 
-    /** CAT-6: colors can repeat once every one is in use. */
     private async firstUnusedColor(): Promise<SelectableColor> {
         const groups = await this.groups.findAll();
         const used = new Set(groups.map((group) => group.color));

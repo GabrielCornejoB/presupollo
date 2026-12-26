@@ -58,7 +58,6 @@ export class CategoryUseCase {
         return updated;
     }
 
-    /** CAT-1: names are unique across groups, but a category can change the case or spacing of its own. */
     private async toFreeName(name: string, currentName?: string) {
         const nameKey = this.nameKeys.toKey(name);
         const isOwnName = currentName !== undefined && this.nameKeys.toKey(currentName) === nameKey;
@@ -68,7 +67,6 @@ export class CategoryUseCase {
         return { name: name.trim(), nameKey };
     }
 
-    /** CAT-2: every category belongs to one live group. */
     private async checkGroupExists(groupId: string): Promise<void> {
         const group = await this.groups.findById(groupId);
         if (!group) throw new ReferenceNotFoundError('category_group', 'groupId');

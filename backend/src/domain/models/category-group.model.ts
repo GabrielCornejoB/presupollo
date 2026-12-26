@@ -1,4 +1,4 @@
-/** CAT-6: colors a group can be given, in the order they are assigned by default. */
+/** In the order they are assigned by default. */
 export const SELECTABLE_COLORS = [
     'red',
     'orange',

@@ -5,7 +5,7 @@ import type { CategoryDrizzleDao } from '../daos/category.drizzle-dao.ts';
 import type { Database } from '../database/database.ts';
 import { sampleCategories, sampleCategoryGroups } from './sample-data.seed.ts';
 
-// Rows have fixed ids and are only inserted when missing, so loading them again keeps every edit.
+/** Rows have fixed ids and are only inserted when missing, so loading them again keeps every edit. */
 export class SampleDataSeeder {
     private readonly db: Database;
     private readonly groups: CategoryGroupDrizzleDao;

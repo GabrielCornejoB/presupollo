@@ -43,7 +43,6 @@ export abstract class SyncTableDrizzleDao<Table extends SyncTable> {
         return db.insert(this.table).values(row).returning().get();
     }
 
-    // NFR-4: the only way to update a row, so every update gets a new updated_at and version.
     update(
         db: Database,
         id: string,

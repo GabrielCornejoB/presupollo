@@ -1,4 +1,3 @@
-/** CAT-7: icons a category can be given. */
 export type SelectableIcon =
     | 'tag'
     | 'shopping_cart'
