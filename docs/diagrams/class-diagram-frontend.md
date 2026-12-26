@@ -93,7 +93,7 @@ flowchart LR
 ```
 
 - **Square boxes** are components or modules, and **rounded boxes** are hooks. Screens show their route; `/` redirects to `/expenses`.
-- **Inside a feature**, hooks are files next to the screen; their box only groups them.
+- **Inside a feature**, hooks and sections are files next to the screen, and only the other components go in `components/`. The boxes just group them.
 - **A section** is a component that calls its own hooks. The other components only get props and report events.
 - **`useCategories` and `useCategoryGroups` are shared** because expenses only carry IDs, so both features need them, and features never import each other.
 - **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, and the helpers in `lib/` that format amounts and dates and give each color name its style.

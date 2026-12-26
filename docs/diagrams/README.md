@@ -13,3 +13,5 @@ The diagrams of the whole system, in Mermaid. There is one per topic, not one pe
 | [example-flows.md](example-flows.md) | Two worked examples: a simple write and a delete that moves other records | One of those two flows changes |
 
 **Design comes before code.** An epic's design stories draw what will be built, and the feature stories follow the approved diagrams. So a diagram can show tables, classes or components whose story isn't merged yet. The code shows what exists today. If a story builds something different, it updates the diagram in the same PR.
+
+**The frontend class diagram starts from the mockups.** Before drawing it, compare the mockups of every screen in the epic, on phone and desktop, to see what they share and what is independent. What looks and works nearly the same is drawn once and shared; what is very different gets its own screen or component. When creating and editing share a screen is in [frontend-architecture.md](../frontend-architecture.md#when-to-add-a-file).
