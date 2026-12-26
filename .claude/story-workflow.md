@@ -17,6 +17,7 @@ You are working on exactly one story of Presupollo. The issue number is in your 
 - Build only what this story's acceptance criteria and its epic's scope cover.
 - Follow every convention in CLAUDE.md: requirement IDs in commits and code, money as integer minor units, sync-ready records, business rules in the backend domain layer with unit tests, living docs and decision records in the same branch.
 - Commit in small steps on your branch with conventional commit messages that reference the requirement IDs.
+- The API contract (`docs/api/openapi.yaml`) never changes in a feature story's PR. If it has to change, follow "Changing the contract" in `docs/process.md`: agree on it with the user, open its issue, and leave the change to that issue's own session.
 - If you find the story is blocked, too big, or the requirements must change, stop and tell the user instead of working around it.
 
 ## Acceptance criteria
@@ -50,8 +51,11 @@ When the user says the session will stop before the story is done, push the bran
 
 ## Finish
 
-1. Run the linters and tests that exist and make them pass.
-2. Push (asking first only if the branch was never pushed, see [Pushing](#pushing)), tick the criteria the branch now meets, and check that every criterion is ticked; if one is not, tell the user why before opening the PR.
-3. Open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
-4. Move the story to In review (see above).
-5. Never merge the PR.
+1. Read the issue's comments again and merge `origin/trunk` into the branch, in case the contract or a design changed while you worked. Adapt the story to what changed.
+2. Run the linters and tests that exist and make them pass.
+3. Push (asking first only if the branch was never pushed, see [Pushing](#pushing)), tick the criteria the branch now meets, and check that every criterion is ticked; if one is not, tell the user why before opening the PR.
+4. Open a PR to `trunk` whose body includes `Closes #<n>`, a short summary, and the requirement IDs covered.
+5. Move the story to In review (see above).
+6. Never merge the PR.
+
+If `trunk` moves while the PR is open, merge `origin/trunk` into the branch and push: GitHub only merges branches that are up to date. If the PR was turned into a draft because of a contract change, read the comments on the PR and the issue, wait for the contract PR to merge, merge `origin/trunk`, adapt the story, and mark the PR ready (`gh pr ready <pr>`) once the checks pass.

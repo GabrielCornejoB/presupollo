@@ -12,6 +12,7 @@ CI only integrates and never deploys or pushes images (NFR-13). One workflow, `.
 
 - Each job first lists the changed files with `git diff HEAD^1 HEAD`. On a PR that is the merge commit against `trunk`; on `trunk` it is the squash-merged commit, which relies on `trunk` only taking squash merges. If nothing under the project's folder or `docs/api/` changed, the project's action is skipped and the job passes, noting it in the run summary.
 - Both jobs always report, so `Backend` and `Frontend` are required checks on `trunk` and only a failing one blocks a merge.
+- A branch must also be up to date with `trunk` to merge, so the checks always ran on what `trunk` will become. This is set in the `Feature PRs` ruleset on GitHub.
 - The workflow can only read the repo, uses no secrets and only GitHub's own actions, doesn't keep the token in the checkout (so install scripts can't read it), and cancels superseded runs of the same ref.
 - **API types match the contract:** each job runs `npm run generate:api` and fails if that changes any file in the project, so types that are stale against `docs/api/openapi.yaml` can't reach `trunk` ([decisions/006](decisions/006-api-style.md)).
 

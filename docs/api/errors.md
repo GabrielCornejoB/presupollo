@@ -1,6 +1,6 @@
 # API error types
 
-Every error type the backend can return. The error format is described in [conventions.md](conventions.md#errors).
+Every error type the backend can return, including those of approved endpoints that aren't built yet. The error format is described in [conventions.md](conventions.md#errors).
 
 Each error has an **ID** in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`). Its `type` URI points at this file on `trunk`, with the ID as the fragment:
 

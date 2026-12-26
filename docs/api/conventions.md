@@ -1,6 +1,6 @@
 # API conventions
 
-The API has **one contract for the whole app**: [`openapi.yaml`](openapi.yaml) in this folder. It is written by hand, contract-first ([decisions/006](../decisions/006-api-style.md)): an endpoint is described in the spec before it is built. Backend and frontend each generate their types from it.
+The API has **one contract for the whole app**: [`openapi.yaml`](openapi.yaml) in this folder. It is written by hand, contract-first ([decisions/006](../decisions/006-api-style.md)): an endpoint is described in the spec before it is built, so the spec can have endpoints that don't work yet. Changes to it follow [process.md](../process.md#changing-the-contract). Backend and frontend each generate their types from it.
 
 Every endpoint follows the rules below. The error types the backend can return are listed in [errors.md](errors.md).
 
