@@ -123,7 +123,7 @@ classDiagram
             findAll()
             findById(id)
             isIdTaken(id)
-            existsByNameKey(nameKey)
+            findByNameKey(nameKey)
             create(data)
             update(id, changes)
             deleteMovingCategories(id, targetGroupId)
@@ -140,7 +140,7 @@ classDiagram
             findAll()
             findById(id)
             isIdTaken(id)
-            existsByNameKey(nameKey)
+            findByNameKey(nameKey)
             countByGroup(groupId)
             create(data)
             update(id, changes)
@@ -172,6 +172,7 @@ classDiagram
         }
         class NameKeyService {
             toKey(name)
+            checkIsFree(resource, nameOwner, ownId)
         }
     }
     namespace drizzle {
@@ -180,14 +181,14 @@ classDiagram
             toDomain(entity)
         }
         class CategoryGroupDrizzleDao {
-            existsByNameKey(db, nameKey)
+            findByNameKey(db, nameKey)
         }
         class CategoryRepositoryAdapter
         class CategoryDrizzleMapper {
             toDomain(entity)
         }
         class CategoryDrizzleDao {
-            existsByNameKey(db, nameKey)
+            findByNameKey(db, nameKey)
             countByGroup(db, groupId)
             moveToGroup(db, fromId, toId)
         }
@@ -247,7 +248,7 @@ classDiagram
 
 - **Deleting** a category or group and moving what it holds is **one** port method, because it must happen in one database transaction, and transactions belong to the repository adapters (CAT-1b, CAT-3a). That is why those two adapters use a second DAO.
 - **`isIdTaken`** also counts deleted records, which `findById` skips, so reusing a deleted record's id is an `ID_ALREADY_EXISTS`.
-- **`NameKeyService`** computes the form of a name that must be unique ([decisions/023](../decisions/023-unique-names.md)).
+- **`NameKeyService`** computes the form of a name that must be unique ([decisions/023](../decisions/023-unique-names.md)). The use case finds which record has that name, and `checkIsFree` throws `NameAlreadyExistsError` unless there is none or it is the record being edited.
 - **`TransactionHttpMapper`** also reads and writes the page token, so the domain never sees it.
 - **Not drawn:** the methods of the adapters, which are those of their port, and what every DAO inherits (below). Each entity also has its table in `schema/` and its type in `entities/`, which are not classes.
 

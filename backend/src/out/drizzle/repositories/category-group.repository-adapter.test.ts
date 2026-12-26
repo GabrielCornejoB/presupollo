@@ -22,7 +22,7 @@ describe('CategoryGroupRepositoryAdapter', () => {
             findAll: vi.fn(),
             findById: vi.fn(),
             existsByIdIncludingDeleted: vi.fn(),
-            existsByNameKey: vi.fn(),
+            findByNameKey: vi.fn(),
             insert: vi.fn(),
             update: vi.fn(),
         } as any;
@@ -89,16 +89,28 @@ describe('CategoryGroupRepositoryAdapter', () => {
         });
     });
 
-    describe('existsByNameKey', () => {
+    describe('findByNameKey', () => {
         describe('GIVEN a live row has that name key', () => {
-            describe('WHEN checking it', () => {
-                it('THEN returns true', async () => {
-                    dao.existsByNameKey.mockReturnValue(true);
+            describe('WHEN finding it', () => {
+                it('THEN returns it mapped', async () => {
+                    dao.findByNameKey.mockReturnValue(entity);
 
-                    const exists = await adapter.existsByNameKey('food');
+                    const model = await adapter.findByNameKey('food');
 
-                    expect(dao.existsByNameKey).toHaveBeenCalledExactlyOnceWith(db, 'food');
-                    expect(exists).toBe(true);
+                    expect(dao.findByNameKey).toHaveBeenCalledExactlyOnceWith(db, 'food');
+                    expect(model).toEqual({ id: 'model a' });
+                });
+            });
+        });
+
+        describe('GIVEN no live row has that name key', () => {
+            describe('WHEN finding it', () => {
+                it('THEN returns null', async () => {
+                    dao.findByNameKey.mockReturnValue(undefined);
+
+                    const model = await adapter.findByNameKey('food');
+
+                    expect(model).toBeNull();
                 });
             });
         });

@@ -14,7 +14,7 @@ export interface CategoryGroupRepository {
     findById(id: string): Promise<CategoryGroup | null>;
     /** Also true for the id of a deleted group. */
     isIdTaken(id: string): Promise<boolean>;
-    existsByNameKey(nameKey: string): Promise<boolean>;
+    findByNameKey(nameKey: string): Promise<CategoryGroup | null>;
     create(data: NewCategoryGroup): Promise<CategoryGroup>;
     update(id: string, changes: CategoryGroupChanges): Promise<CategoryGroup | null>;
 }

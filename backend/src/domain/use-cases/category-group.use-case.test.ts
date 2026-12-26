@@ -21,12 +21,12 @@ describe('CategoryGroupUseCase', () => {
             findAll: vi.fn(),
             findById: vi.fn(),
             isIdTaken: vi.fn(),
-            existsByNameKey: vi.fn(),
+            findByNameKey: vi.fn(),
             create: vi.fn(),
             update: vi.fn(),
         };
 
-        nameKeys = { toKey: vi.fn() };
+        nameKeys = { toKey: vi.fn(), checkIsFree: vi.fn() };
         nameKeys.toKey.mockImplementation((name) => `key of ${name.trim().toLowerCase()}`);
         group = {
             id: 'a',
@@ -59,12 +59,16 @@ describe('CategoryGroupUseCase', () => {
             describe('WHEN creating the group', () => {
                 it('THEN saves the trimmed name, its key AND the color', async () => {
                     groups.isIdTaken.mockResolvedValue(false);
-                    groups.existsByNameKey.mockResolvedValue(false);
+                    groups.findByNameKey.mockResolvedValue(null);
                     groups.create.mockResolvedValue(group);
 
                     const result = await useCase.create({ id: 'a', name: ' Food ', color: 'red' });
 
-                    expect(groups.existsByNameKey).toHaveBeenCalledExactlyOnceWith('key of food');
+                    expect(groups.findByNameKey).toHaveBeenCalledExactlyOnceWith('key of food');
+                    expect(nameKeys.checkIsFree).toHaveBeenCalledExactlyOnceWith(
+                        'category_group',
+                        null,
+                    );
                     expect(groups.create).toHaveBeenCalledExactlyOnceWith({
                         id: 'a',
                         name: 'Food',
@@ -79,7 +83,7 @@ describe('CategoryGroupUseCase', () => {
         describe('GIVEN no color AND groups that use some', () => {
             describe('WHEN creating the group', () => {
                 it('THEN gives it the first color no group uses', async () => {
-                    groups.existsByNameKey.mockResolvedValue(false);
+                    groups.findByNameKey.mockResolvedValue(null);
                     groups.findAll.mockResolvedValue([
                         { ...group, color: 'gray' },
                         { ...group, color: 'red' },
@@ -98,7 +102,7 @@ describe('CategoryGroupUseCase', () => {
         describe('GIVEN no color AND groups that use all of them', () => {
             describe('WHEN creating the group', () => {
                 it('THEN gives it the first color', async () => {
-                    groups.existsByNameKey.mockResolvedValue(false);
+                    groups.findByNameKey.mockResolvedValue(null);
                     groups.findAll.mockResolvedValue(
                         SELECTABLE_COLORS.map((color) => ({ color }) as CategoryGroup),
                     );
@@ -129,7 +133,10 @@ describe('CategoryGroupUseCase', () => {
         describe('GIVEN a name that is taken', () => {
             describe('WHEN creating with it', () => {
                 it('THEN throws a name already exists error AND creates nothing', async () => {
-                    groups.existsByNameKey.mockResolvedValue(true);
+                    groups.findByNameKey.mockResolvedValue(group);
+                    nameKeys.checkIsFree.mockImplementation(() => {
+                        throw new NameAlreadyExistsError('category_group');
+                    });
 
                     const act = useCase.create({ name: 'Food' });
 
@@ -173,12 +180,17 @@ describe('CategoryGroupUseCase', () => {
             describe('WHEN updating it', () => {
                 it('THEN saves the trimmed name AND its key, and nothing else', async () => {
                     groups.findById.mockResolvedValue(group);
-                    groups.existsByNameKey.mockResolvedValue(false);
+                    groups.findByNameKey.mockResolvedValue(null);
                     groups.update.mockResolvedValue({ ...group, name: 'Meals' });
 
                     const result = await useCase.update('a', { name: ' Meals ' });
 
-                    expect(groups.existsByNameKey).toHaveBeenCalledExactlyOnceWith('key of meals');
+                    expect(groups.findByNameKey).toHaveBeenCalledExactlyOnceWith('key of meals');
+                    expect(nameKeys.checkIsFree).toHaveBeenCalledExactlyOnceWith(
+                        'category_group',
+                        null,
+                        'a',
+                    );
                     expect(groups.update).toHaveBeenCalledExactlyOnceWith('a', {
                         name: 'Meals',
                         nameKey: 'key of meals',
@@ -188,28 +200,14 @@ describe('CategoryGroupUseCase', () => {
             });
         });
 
-        describe('GIVEN its own name in another case', () => {
-            describe('WHEN updating it', () => {
-                it('THEN saves it without looking for duplicates', async () => {
-                    groups.findById.mockResolvedValue(group);
-                    groups.update.mockResolvedValue({ ...group, name: 'FOOD' });
-
-                    await useCase.update('a', { name: 'FOOD' });
-
-                    expect(groups.existsByNameKey).not.toHaveBeenCalled();
-                    expect(groups.update).toHaveBeenCalledExactlyOnceWith('a', {
-                        name: 'FOOD',
-                        nameKey: 'key of food',
-                    });
-                });
-            });
-        });
-
         describe('GIVEN the name of another record', () => {
             describe('WHEN updating it', () => {
                 it('THEN throws a name already exists error AND updates nothing', async () => {
                     groups.findById.mockResolvedValue(group);
-                    groups.existsByNameKey.mockResolvedValue(true);
+                    groups.findByNameKey.mockResolvedValue(group);
+                    nameKeys.checkIsFree.mockImplementation(() => {
+                        throw new NameAlreadyExistsError('category_group');
+                    });
 
                     const act = useCase.update('a', { name: 'Meals' });
 

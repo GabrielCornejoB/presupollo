@@ -1,4 +1,4 @@
-import { IdAlreadyExistsError, NameAlreadyExistsError } from '../errors/already-exists.error.ts';
+import { IdAlreadyExistsError } from '../errors/already-exists.error.ts';
 import { BuiltInRecordError } from '../errors/built-in-record.error.ts';
 import { NotFoundError } from '../errors/not-found.error.ts';
 import {
@@ -32,10 +32,12 @@ export class CategoryGroupUseCase {
 
     async create({ id, name, color }: CreateCategoryGroupData): Promise<CategoryGroup> {
         if (id && (await this.groups.isIdTaken(id))) throw new IdAlreadyExistsError(id);
-        const names = await this.toFreeName(name);
+        const nameKey = this.nameKeys.toKey(name);
+        this.nameKeys.checkIsFree('category_group', await this.groups.findByNameKey(nameKey));
         return this.groups.create({
             id,
-            ...names,
+            name: name.trim(),
+            nameKey,
             color: color ?? (await this.firstUnusedColor()),
         });
     }
@@ -45,19 +47,17 @@ export class CategoryGroupUseCase {
         if (!group) throw new NotFoundError({ resource: 'category_group' });
         if (group.isSystem) throw new BuiltInRecordError('category_group');
 
-        const names = name === undefined ? {} : await this.toFreeName(name, group.name);
-        const updated = await this.groups.update(id, { ...names, color });
+        const nameKey = name && this.nameKeys.toKey(name);
+        if (nameKey) {
+            this.nameKeys.checkIsFree(
+                'category_group',
+                await this.groups.findByNameKey(nameKey),
+                id,
+            );
+        }
+        const updated = await this.groups.update(id, { name: name?.trim(), nameKey, color });
         if (!updated) throw new NotFoundError({ resource: 'category_group' });
         return updated;
-    }
-
-    private async toFreeName(name: string, currentName?: string) {
-        const nameKey = this.nameKeys.toKey(name);
-        const isOwnName = currentName !== undefined && this.nameKeys.toKey(currentName) === nameKey;
-        if (!isOwnName && (await this.groups.existsByNameKey(nameKey))) {
-            throw new NameAlreadyExistsError('category_group');
-        }
-        return { name: name.trim(), nameKey };
     }
 
     private async firstUnusedColor(): Promise<SelectableColor> {

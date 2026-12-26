@@ -37,8 +37,11 @@ export class CategoryRepositoryAdapter implements CategoryRepository {
         return Promise.try(() => this.dao.existsByIdIncludingDeleted(this.db, id));
     }
 
-    existsByNameKey(nameKey: string): Promise<boolean> {
-        return Promise.try(() => this.dao.existsByNameKey(this.db, nameKey));
+    findByNameKey(nameKey: string): Promise<Category | null> {
+        return Promise.try(() => {
+            const entity = this.dao.findByNameKey(this.db, nameKey);
+            return entity ? this.mapper.toDomain(entity) : null;
+        });
     }
 
     create(data: NewCategory): Promise<Category> {

@@ -1,4 +1,4 @@
-import { IdAlreadyExistsError, NameAlreadyExistsError } from '../errors/already-exists.error.ts';
+import { IdAlreadyExistsError } from '../errors/already-exists.error.ts';
 import { BuiltInRecordError } from '../errors/built-in-record.error.ts';
 import { NotFoundError, ReferenceNotFoundError } from '../errors/not-found.error.ts';
 import { DEFAULT_ICON, type Category, type SelectableIcon } from '../models/category.model.ts';
@@ -41,9 +41,10 @@ export class CategoryUseCase {
         icon = DEFAULT_ICON,
     }: CreateCategoryData): Promise<Category> {
         if (id && (await this.categories.isIdTaken(id))) throw new IdAlreadyExistsError(id);
-        const names = await this.toFreeName(name);
+        const nameKey = this.nameKeys.toKey(name);
+        this.nameKeys.checkIsFree('category', await this.categories.findByNameKey(nameKey));
         await this.checkGroupExists(groupId);
-        return this.categories.create({ id, groupId, ...names, icon });
+        return this.categories.create({ id, groupId, name: name.trim(), nameKey, icon });
     }
 
     async update(id: string, { groupId, name, icon }: UpdateCategoryData): Promise<Category> {
@@ -51,20 +52,19 @@ export class CategoryUseCase {
         if (!category) throw new NotFoundError({ resource: 'category' });
         if (category.isSystem) throw new BuiltInRecordError('category');
 
-        const names = name === undefined ? {} : await this.toFreeName(name, category.name);
+        const nameKey = name && this.nameKeys.toKey(name);
+        if (nameKey) {
+            this.nameKeys.checkIsFree('category', await this.categories.findByNameKey(nameKey), id);
+        }
         if (groupId !== undefined) await this.checkGroupExists(groupId);
-        const updated = await this.categories.update(id, { groupId, ...names, icon });
+        const updated = await this.categories.update(id, {
+            groupId,
+            name: name?.trim(),
+            nameKey,
+            icon,
+        });
         if (!updated) throw new NotFoundError({ resource: 'category' });
         return updated;
-    }
-
-    private async toFreeName(name: string, currentName?: string) {
-        const nameKey = this.nameKeys.toKey(name);
-        const isOwnName = currentName !== undefined && this.nameKeys.toKey(currentName) === nameKey;
-        if (!isOwnName && (await this.categories.existsByNameKey(nameKey))) {
-            throw new NameAlreadyExistsError('category');
-        }
-        return { name: name.trim(), nameKey };
     }
 
     private async checkGroupExists(groupId: string): Promise<void> {

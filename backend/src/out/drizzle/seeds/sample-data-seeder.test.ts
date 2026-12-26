@@ -30,7 +30,7 @@ describe('SampleDataSeeder', () => {
         db = { transaction: vi.fn((run: (tx: Database) => void) => run(tx)) } as any;
         groups = { insertIfMissing: vi.fn(), findById: vi.fn() } as any;
         categories = { insertIfMissing: vi.fn() } as any;
-        nameKeys = { toKey: vi.fn() };
+        nameKeys = { toKey: vi.fn() } as any;
         nameKeys.toKey.mockImplementation((name) => `key of ${name}`);
         seeder = new SampleDataSeeder(db, groups, categories, nameKeys);
     });
