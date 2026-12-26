@@ -112,7 +112,7 @@ export class AccountUseCase {
 
     async getById(id: string): Promise<Account> {
         const account = await this.accounts.findById(id);
-        if (!account) throw new NotFoundError(`account ${id}`);
+        if (!account) throw new NotFoundError({ resource: 'account' });
         return account;
     }
 }
