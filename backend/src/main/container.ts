@@ -1,15 +1,24 @@
 import { fileURLToPath } from 'node:url';
 
 import { EnvParser } from '#config/env.ts';
+import { NameKeyService } from '#domain/services/name-key.service.ts';
+import { CategoryGroupUseCase } from '#domain/use-cases/category-group.use-case.ts';
+import { CategoryUseCase } from '#domain/use-cases/category.use-case.ts';
 import { HealthUseCase } from '#domain/use-cases/health.use-case.ts';
+import { CategoryGroupHandler } from '#in/http/handlers/category-group.handler.ts';
+import { CategoryHandler } from '#in/http/handlers/category.handler.ts';
 import { HealthHandler } from '#in/http/handlers/health.handler.ts';
 import { Translator } from '#in/http/i18n/translator.ts';
+import { CategoryGroupHttpMapper } from '#in/http/mappers/category-group.mapper.ts';
+import { CategoryHttpMapper } from '#in/http/mappers/category.mapper.ts';
 import { ProblemHttpMapper } from '#in/http/mappers/problem.mapper.ts';
 import { ViolationHttpMapper } from '#in/http/mappers/violation.mapper.ts';
 import { ErrorHandlerMiddleware } from '#in/http/middlewares/error-handler.middleware.ts';
 import { NotFoundMiddleware } from '#in/http/middlewares/not-found.middleware.ts';
 import { ProblemResponder } from '#in/http/middlewares/problem-responder.ts';
 import { HttpApp } from '#in/http/routers/app.ts';
+import { CategoryGroupRouter } from '#in/http/routers/category-group.router.ts';
+import { CategoryRouter } from '#in/http/routers/category.router.ts';
 import { HealthRouter } from '#in/http/routers/health.router.ts';
 import { AppInfoDrizzleDao } from '#out/drizzle/daos/app-info.drizzle-dao.ts';
 import { CategoryGroupDrizzleDao } from '#out/drizzle/daos/category-group.drizzle-dao.ts';
@@ -17,7 +26,11 @@ import { CategoryDrizzleDao } from '#out/drizzle/daos/category.drizzle-dao.ts';
 import { MigrationDrizzleDao } from '#out/drizzle/daos/migration.drizzle-dao.ts';
 import { DrizzleMigrator } from '#out/drizzle/database/drizzle-migrator.ts';
 import { SqliteDatabaseFactory } from '#out/drizzle/database/sqlite-database-factory.ts';
+import { CategoryGroupDrizzleMapper } from '#out/drizzle/mappers/category-group.mapper.ts';
+import { CategoryDrizzleMapper } from '#out/drizzle/mappers/category.mapper.ts';
 import { AppInfoRepositoryAdapter } from '#out/drizzle/repositories/app-info.repository-adapter.ts';
+import { CategoryGroupRepositoryAdapter } from '#out/drizzle/repositories/category-group.repository-adapter.ts';
+import { CategoryRepositoryAdapter } from '#out/drizzle/repositories/category.repository-adapter.ts';
 import { MigrationRepositoryAdapter } from '#out/drizzle/repositories/migration.repository-adapter.ts';
 import { DrizzleSeeder } from '#out/drizzle/seeds/drizzle-seeder.ts';
 
@@ -43,12 +56,31 @@ const healthUseCase = new HealthUseCase(
     env.buildVersion,
 );
 
+const categoryGroupRepository = new CategoryGroupRepositoryAdapter(
+    database,
+    categoryGroupDao,
+    new CategoryGroupDrizzleMapper(),
+);
+const nameKeyService = new NameKeyService();
+const categoryGroupUseCase = new CategoryGroupUseCase(categoryGroupRepository, nameKeyService);
+const categoryUseCase = new CategoryUseCase(
+    new CategoryRepositoryAdapter(database, categoryDao, new CategoryDrizzleMapper()),
+    categoryGroupRepository,
+    nameKeyService,
+);
+
 const problemMapper = new ProblemHttpMapper(new Translator(), new ViolationHttpMapper());
 const problemResponder = new ProblemResponder();
 
 export const httpApp = new HttpApp({
     apiSpecPath: fileURLToPath(new URL('../../../docs/api/openapi.yaml', import.meta.url)),
-    routers: [new HealthRouter(new HealthHandler(healthUseCase))],
+    routers: [
+        new HealthRouter(new HealthHandler(healthUseCase)),
+        new CategoryGroupRouter(
+            new CategoryGroupHandler(categoryGroupUseCase, new CategoryGroupHttpMapper()),
+        ),
+        new CategoryRouter(new CategoryHandler(categoryUseCase, new CategoryHttpMapper())),
+    ],
     notFound: new NotFoundMiddleware(),
     errorHandler: new ErrorHandlerMiddleware(problemMapper, problemResponder, console),
 });
