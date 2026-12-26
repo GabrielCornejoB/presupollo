@@ -14,7 +14,7 @@ flowchart LR
 | Epic | Goal | Requirement IDs | GitHub epic |
 |---|---|---|---|
 | **E0 Foundations** | Everything needed to start building: stack decisions, repo layout, Docker Compose, CI on GitHub Actions, a sync-ready starting data model, API conventions, unit tests in CI, and a walking skeleton (backend + UI + DB running locally). No release: there is nothing to use yet. | NFR-4, NFR-6, NFR-7, NFR-8, NFR-9, NFR-11, NFR-12, NFR-13 | [#4](https://github.com/GabrielCornejoB/presupollo/issues/4) |
-| **E1 Log my spending** | Record expenses and see them. Categories with icons and groups with colors, one default account, expense CRUD, and a filterable list. The UI is in English and Spanish from its first screens. | TX-1, TX-2, TX-4, CAT-1, CAT-1a, CAT-1b, CAT-1c, CAT-2, CAT-3, CAT-3a, CAT-6, CAT-7, PM-4, I18N-1, I18N-2, I18N-3 | _TBD_ |
+| **E1 Log my spending** | Record expenses and see them. Categories with icons and groups with colors, one default account, expense CRUD, and a filterable list. The UI is in English and Spanish from its first screens. | TX-1, TX-2, TX-4, CAT-1, CAT-1a, CAT-1b, CAT-1c, CAT-2, CAT-3, CAT-3a, CAT-6, CAT-7, PM-4, I18N-1, I18N-2, I18N-3 | [#26](https://github.com/GabrielCornejoB/presupollo/issues/26) |
 | **E2 Accounts & money movement** | Several cash and savings accounts with balances and archiving; income and transfers, with the balance of each day in the list; the To review screen. | PM-1, PM-2, PM-3, PM-5, TX-3, TX-6, CAT-5 | _TBD_ |
 | **E3 Budgets basics** | Monthly and yearly budgets per category, with a default period type per category and budget vs. actual. | BUD-0, BUD-1, BUD-1a, BUD-1b, BUD-2, BUD-2a, BUD-2b, BUD-2c, BUD-3, BUD-5 | _TBD_ |
 | **E4 Budgets complete** | Reimbursements, income budgets, group caps, period closing with no rollover, and history. | BUD-1c, BUD-1d, BUD-1e, BUD-2d, BUD-2e, BUD-2f, BUD-2g, BUD-2h, BUD-7, BUD-8, BUD-9, BUD-10 | _TBD_ |
@@ -32,5 +32,8 @@ flowchart LR
 - **E5 and E6 can move up.** USD charges on credit cards are the biggest pain point with my current app, so they could come right after E2.
 - **E8 can move up.** Deploying earlier means I can use the app on my phone sooner. It only needs E0 and a useful slice (e.g. E1–E2) first.
 - **E1 assumes a single default account.** E2 turns that into real payment methods; PM-4 is introduced in E1 and extended to transfers in E2.
+- **Two E1 requirements are finished by later epics**, because they depend on things E1 doesn't have:
+  - **TX-4** (list filters): E1 has date range, category and group. E2 adds the payment method filter and E6 the currency filter.
+  - **CAT-1a** (warning before deleting a category): E1 counts transactions. E3 adds the budget lines and E10 the subcategories.
 - **E12 can move up, but not before E2.** It is not a priority, but it needs categories, payment methods, income and transfers to exist. The import CSV format (IMP-2) must be defined before it starts. Export doesn't depend on that, so it could be split out and shipped earlier if wanted.
 - **The To review screen (CAT-5)** is built in E2 for uncategorized transactions and gains the "unsure" section in E11.

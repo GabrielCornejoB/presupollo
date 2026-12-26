@@ -1,0 +1,116 @@
+# Frontend class diagram
+
+The frontend has functions instead of classes, so this shows its components, hooks and modules, grouped by their folder in `frontend/src/`. When each kind of file is added is in [frontend-architecture.md](../frontend-architecture.md#when-to-add-a-file).
+
+## Parts
+Arrows point at what each part uses.
+
+```mermaid
+flowchart LR
+  subgraph app [app]
+    MAIN[main] --> ROUTER[router]
+    ROUTER --> LAYOUT[AppLayout<br/>bottom bar or sidebar]
+  end
+
+  subgraph expenses [features/expenses]
+    LIST[ExpenseListScreen<br/>/expenses]
+    FORM[ExpenseFormScreen<br/>/expenses/new<br/>/expenses/$expenseId]
+    subgraph expensesC [components]
+      ROW[ExpenseRow]
+      FILTERS[ExpenseFilters]
+      PICKER[CategoryPicker]
+    end
+    subgraph expensesH [hooks]
+      UFILTERS([useExpenseFilters])
+      UEXPENSES([useExpenses])
+      UEXPENSE([useExpense])
+      UEXPMUT([useExpenseMutations])
+      UPAY([usePaymentMethods])
+    end
+  end
+
+  subgraph categories [features/categories]
+    CATS[CategoriesScreen<br/>/categories]
+    subgraph categoriesC [components]
+      CATFORM[CategoryFormSection]
+      GROUPFORM[GroupFormSection]
+      DELETE[DeleteSection]
+      ICONS[IconPicker]
+      COLORS[ColorPicker]
+    end
+    subgraph categoriesH [hooks]
+      UCATMUT([useCategoryMutations])
+      UGROUPMUT([useGroupMutations])
+      UIMPACT([useDeletionImpact])
+    end
+  end
+
+  subgraph other [features/settings and features/health]
+    SETTINGS[SettingsScreen<br/>/settings]
+    HEALTH[HealthScreen<br/>/health]
+    UHEALTH([useHealth])
+  end
+
+  subgraph shared [Shared folders]
+    subgraph hooks [hooks]
+      UCATS([useCategories])
+      UGROUPS([useCategoryGroups])
+    end
+    subgraph components [components]
+      ICON[CategoryIcon]
+      ERROR[ErrorState]
+      LANG[LanguageSwitch]
+    end
+    subgraph api [api]
+      UNWRAP[unwrap] --> CLIENT[apiClient]
+      CLIENT --> LANGMW[languageMiddleware]
+    end
+  end
+
+  LAYOUT --> LIST & FORM & CATS & SETTINGS
+  ROUTER --> HEALTH
+
+  LIST --> ROW & FILTERS & UFILTERS & UEXPENSES
+  FORM --> PICKER & UEXPENSE & UEXPMUT & UPAY
+  LIST & FORM --> UCATS & UGROUPS
+  LIST --> ERROR
+  ROW & FILTERS & PICKER --> ICON
+
+  CATS --> CATFORM & GROUPFORM & DELETE & ERROR
+  CATS --> UCATS & UGROUPS
+  CATS --> ICON
+  CATFORM --> ICONS & UCATMUT
+  GROUPFORM --> COLORS & UGROUPMUT
+  DELETE --> UIMPACT & UCATMUT & UGROUPMUT
+
+  SETTINGS --> LANG
+  HEALTH --> UHEALTH
+
+  expensesH --> UNWRAP
+  categoriesH --> UNWRAP
+  hooks --> UNWRAP
+  UHEALTH --> UNWRAP
+```
+
+- **Square boxes** are components or modules, and **rounded boxes** are hooks. Screens show their route; `/` redirects to `/expenses`.
+- **Inside a feature**, hooks and sections are files next to the screen, and only the other components go in `components/`. The boxes just group them.
+- **A section** is a component that calls its own hooks. The other components only get props and report events.
+- **`useCategories` and `useCategoryGroups` are shared** because expenses only carry IDs, so both features need them, and features never import each other.
+- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, and the helpers in `lib/` that format amounts and dates and give each color name its style.
+
+## Hooks
+There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
+
+| Hook | Does | Endpoints |
+|---|---|---|
+| `useExpenses(filters)` | Lists expenses, loading more pages | `GET /transactions` |
+| `useExpense(id)` | Reads one, for the edit form | `GET /transactions/{id}` |
+| `useExpenseMutations()` | Creates, edits and deletes | `POST /transactions`, `PATCH` and `DELETE /transactions/{id}` |
+| `useExpenseFilters()` | Holds the active filters, starting on the current month | None, it only holds state |
+| `usePaymentMethods()` | Gives the form the only account, to send it | `GET /payment-methods` |
+| `useCategories()` | Lists categories | `GET /categories` |
+| `useCategoryGroups()` | Lists groups | `GET /category-groups` |
+| `useCategoryMutations()` | Creates, edits and deletes | `POST /categories`, `PATCH` and `DELETE /categories/{id}` |
+| `useGroupMutations()` | Creates, edits and deletes | `POST /category-groups`, `PATCH` and `DELETE /category-groups/{id}` |
+| `useDeletionImpact(record)` | Counts what a deletion would move | `GET /categories/{id}/deletion-impact`, `GET /category-groups/{id}/deletion-impact` |
+| `useHealth()` | Checks the API | `GET /health` |

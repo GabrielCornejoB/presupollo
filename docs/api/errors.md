@@ -8,7 +8,7 @@ Each error has an **ID** in `UPPER_SNAKE_CASE` (e.g. `BUDGET_PERIOD_CLOSED`). It
 https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#VALIDATION_ERROR
 ```
 
-**Rule:** a PR that adds or changes an error in the backend adds or updates its entry here in the same PR. An error that isn't listed here must not be returned. IDs are never renamed or reused; a retired error is marked as removed.
+**Rule:** an error that isn't listed here must not be returned. IDs are never renamed or reused; a retired error is marked as removed.
 
 Each entry gives:
 - **Status:** the HTTP status code.

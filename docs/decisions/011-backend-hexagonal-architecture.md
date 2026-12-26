@@ -1,6 +1,6 @@
 # 011 — Backend architecture: hexagonal
 
-- **Status:** decided
+- **Status:** decided; a mapper for every entity is partly superseded by [019](019-inline-minimal-mapping.md)
 - **Date:** 2026-12-12
 - **Issue:** #8
 - **Related requirements:** NFR-7, NFR-13
