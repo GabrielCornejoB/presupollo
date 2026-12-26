@@ -34,7 +34,7 @@
                     {
                         "patterns": [
                             {
-                                "regex": "^#(app|features)/",
+                                "regex": "^#(app|features|mocks)/",
                                 "message": "A feature imports only its own files (relative) and shared folders."
                             },
                             {
@@ -54,7 +54,7 @@
                     {
                         "patterns": [
                             {
-                                "regex": "^#(app|features)/",
+                                "regex": "^#(app|features|mocks)/",
                                 "message": "A feature imports only its own files (relative) and shared folders."
                             },
                             {
@@ -67,15 +67,22 @@
             }
         },
         {
-            "files": ["src/api/**", "src/components/**", "src/i18n/**", "src/lib/**"],
+            "files": [
+                "src/api/**",
+                "src/components/**",
+                "src/hooks/**",
+                "src/i18n/**",
+                "src/lib/**",
+                "src/mocks/**"
+            ],
             "rules": {
                 "eslint/no-restricted-imports": [
                     "error",
                     {
                         "patterns": [
                             {
-                                "regex": "(^#|/)(app|features)/",
-                                "message": "Shared folders don't import app/ or features/."
+                                "regex": "(^#|/)(app|features|mocks)/",
+                                "message": "Shared folders don't import app/, features/ or mocks/."
                             }
                         ]
                     }

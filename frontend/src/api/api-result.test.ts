@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ApiProblem, unwrap } from './api-result.ts';
+import { ApiProblem, fieldErrors, unwrap } from './api-result.ts';
 
 const problem = {
     type: 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#SERVICE_UNAVAILABLE',
@@ -85,6 +85,43 @@ describe('unwrap', () => {
                 const act = unwrap(request);
 
                 await expect(act).rejects.toBe(failure);
+            });
+        });
+    });
+});
+
+describe('fieldErrors', () => {
+    describe('GIVEN a problem with errors in the body and in a parameter', () => {
+        describe('WHEN reading its field errors', () => {
+            it('THEN returns the first error of each body field', () => {
+                const error = new ApiProblem({
+                    ...problem,
+                    errors: [
+                        { pointer: '#/name', detail: 'is required' },
+                        { pointer: '#/name', detail: 'must be text' },
+                        { pointer: '#/amount/amountMinor', detail: 'must be an integer' },
+                        { parameter: 'page', detail: 'is not valid' },
+                    ],
+                });
+
+                const errors = fieldErrors(error);
+
+                expect(errors).toEqual({
+                    name: 'is required',
+                    'amount/amountMinor': 'must be an integer',
+                });
+            });
+        });
+    });
+
+    describe('GIVEN an error that is not a problem', () => {
+        describe('WHEN reading its field errors', () => {
+            it('THEN returns none', () => {
+                const error = new Error('Failed to fetch');
+
+                const errors = fieldErrors(error);
+
+                expect(errors).toEqual({});
             });
         });
     });

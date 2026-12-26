@@ -19,7 +19,8 @@ frontend/src/
 ├── components/          shared components; ui/ holds shadcn's
 ├── i18n/                translation setup, one translation file per language
 ├── hooks/               hooks that several features use
-└── lib/                 shared helpers, such as formatters
+├── lib/                 shared helpers, such as formatters
+└── mocks/               API mocks for development
 ```
 
 This is the structure, not a list of every folder. `accounts` only illustrates the naming; the real screens, components and hooks are drawn in [diagrams/class-diagram-frontend.md](diagrams/class-diagram-frontend.md). A shared folder for something new is added next to these when first needed.
@@ -32,6 +33,7 @@ This is the structure, not a list of every folder. `accounts` only illustrates t
 | `features/<name>/` | Its own files and shared folders |
 | Shared folders (`api/`, `components/`, `hooks/`, `i18n/`, `lib/`) | Shared folders |
 
+- `mocks/` may import shared folders, and only `app/main.tsx` imports it.
 - Features never import each other. What two features need moves to a shared folder.
 - Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`, `#i18n/*`) from `package.json`, with the file extension, as in the backend.
 - A lint rule enforces both. It expects a feature to be at most one folder deep.
@@ -57,6 +59,10 @@ Server data is fetched and cached with TanStack Query ([decisions/018](decisions
 - **`api/`** holds the one typed client (`openapi-fetch`, generated types in `schema.d.ts`, never edited by hand: `npm run generate:api`) and `unwrap`, which returns a response's data or throws: `ApiProblem` for a Problem Details answer, another error otherwise.
 - **Hooks** call `useQuery` or `useMutation` with the client through `unwrap`, and own the query keys.
 - **Errors on screen:** a problem's `title` and `detail` are shown as they come; the UI holds no texts for API errors ([decisions/010](decisions/010-error-message-language.md)), only for when the API can't be reached, which are [translations](#translations).
+
+## Mocks
+
+`npm run dev:mocks` runs the UI without the backend: MSW intercepts the requests, so hooks and the client run unchanged ([decisions/028](decisions/028-contract-first-parallel-tracks.md), [decisions/029](decisions/029-switching-the-mocks-on.md)). A screen's endpoints get their handlers in `src/mocks/`, typed with the generated types, in the story that builds the screen. How to use them is in the [frontend README](../frontend/README.md#mocks).
 
 ## Translations
 

@@ -10,6 +10,11 @@ import '../index.css';
 
 initI18n();
 
+if (import.meta.env.MODE === 'mocks') {
+    const { startMocks } = await import('#mocks/start-mocks.ts');
+    await startMocks();
+}
+
 const queryClient = new QueryClient();
 
 // Server texts, such as error titles, come in the language of the request
