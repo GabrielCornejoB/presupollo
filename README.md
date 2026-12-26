@@ -27,7 +27,19 @@ npm run dev
 
 The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and the dev server proxies `/api` to it.
 
-`docker compose up` rebuilds the image on every start; restart it to pick up backend changes. Before the API starts, a one-shot `migrate` container applies pending database migrations and loads seed data; `docker compose run --rm migrate` runs it on its own. `docker compose down` stops it and keeps the database, which lives in a Docker volume; `docker compose down -v` deletes the database too.
+`docker compose up` rebuilds the image on every start; restart it to pick up backend changes. Before the API starts, a one-shot `migrate` container applies pending database migrations and loads seed data; `docker compose run --rm migrate` runs it on its own. `docker compose down` stops it and keeps the database, which lives in a Docker volume.
+
+### Sample data
+`docker compose up` also loads sample categories and groups, so there is something to test with. Loading them again keeps your changes: what you edited stays edited, and what you deleted stays deleted.
+
+To reset them, delete the database and start again. **This deletes everything in the local database**, not only the sample data:
+
+```sh
+docker compose down -v
+docker compose up
+```
+
+No other environment loads them ([decisions/029](docs/decisions/029-sample-data-stays-local.md)).
 
 ## Docs map
 

@@ -122,6 +122,7 @@ classDiagram
             <<interface>>
             findAll()
             findById(id)
+            isIdTaken(id)
             existsByNameKey(nameKey)
             create(data)
             update(id, changes)
@@ -138,6 +139,7 @@ classDiagram
             <<interface>>
             findAll()
             findById(id)
+            isIdTaken(id)
             existsByNameKey(nameKey)
             countByGroup(groupId)
             create(data)
@@ -244,6 +246,7 @@ classDiagram
 ```
 
 - **Deleting** a category or group and moving what it holds is **one** port method, because it must happen in one database transaction, and transactions belong to the repository adapters (CAT-1b, CAT-3a). That is why those two adapters use a second DAO.
+- **`isIdTaken`** also counts deleted records, which `findById` skips, so reusing a deleted record's id is an `ID_ALREADY_EXISTS`.
 - **`NameKeyService`** computes the form of a name that must be unique ([decisions/023](../decisions/023-unique-names.md)).
 - **`TransactionHttpMapper`** also reads and writes the page token, so the domain never sees it.
 - **Not drawn:** the methods of the adapters, which are those of their port, and what every DAO inherits (below). Each entity also has its table in `schema/` and its type in `entities/`, which are not classes.
@@ -308,6 +311,7 @@ classDiagram
             id
             status
             params
+            fields
         }
         class NotFoundError
         class IdAlreadyExistsError
@@ -327,6 +331,9 @@ classDiagram
         class DrizzleSeeder {
             seed()
         }
+        class SampleDataSeeder {
+            seed()
+        }
         class SqliteDatabaseFactory {
             open(path)
         }
@@ -338,6 +345,7 @@ classDiagram
             <<abstract>>
             findAll(db)
             findById(db, id)
+            existsByIdIncludingDeleted(db, id)
             insert(db, row)
             insertIfMissing(db, row)
             update(db, id, changes)
@@ -375,5 +383,6 @@ classDiagram
 ```
 
 - **Every entity's router** implements `HttpRouter`, and **every entity's DAO** extends `SyncTableDrizzleDao`, so reads skip deleted rows and updates set `updated_at` and `version` in one place (NFR-4).
-- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows.
+- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows, and **`SampleDataSeeder`** the DAO of every entity that has sample data, plus `NameKeyService`. It only runs when `LOAD_SAMPLE_DATA` is on ([decisions/029](../decisions/029-sample-data-stays-local.md)).
+- **`fields`** in `AppError` lists the request fields that caused the error ([decisions/030](../decisions/030-domain-errors-name-their-fields.md)).
 - **Not drawn:** `main/`, whose `container.ts` creates all of these, and `EnvParser` in `config/`.

@@ -27,8 +27,9 @@ This runs the API on your machine, without Docker. To run it in its container, u
 
 Environment variables, all optional. Copy `.env.example` to `.env` to set them locally.
 
-| Variable        | Default              | Meaning                                                                                      |
-| --------------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| `PORT`          | `3000`               | Port the API listens on                                                                      |
-| `DATABASE_PATH` | `data/presupollo.db` | SQLite file, relative to `backend/` or absolute (`/data/presupollo.db` in Docker)            |
-| `BUILD_VERSION` | `dev`                | Version of the build, reported by `GET /api/v1/health`; a Docker build argument in the image |
+| Variable           | Default              | Meaning                                                                                                                                                        |
+| ------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`             | `3000`               | Port the API listens on                                                                                                                                        |
+| `DATABASE_PATH`    | `data/presupollo.db` | SQLite file, relative to `backend/` or absolute (`/data/presupollo.db` in Docker)                                                                              |
+| `BUILD_VERSION`    | `dev`                | Version of the build, reported by `GET /api/v1/health`; a Docker build argument in the image                                                                   |
+| `LOAD_SAMPLE_DATA` | `false`              | `true` makes the migrate step also load sample data; only `docker-compose.yml` turns it on ([decisions/029](../docs/decisions/029-sample-data-stays-local.md)) |
