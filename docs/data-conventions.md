@@ -5,7 +5,7 @@ The rules every table follows, and how the schema changes. Which tables exist, a
 ## Conventions
 | Convention | Rule | Requirement |
 |---|---|---|
-| IDs | Client-generatable UUIDs (v7 preferred for ordering) | NFR-4 |
+| IDs | Always UUID v7, which the client can generate. Transactions of the same day are ordered by it (TX-4) | NFR-4 |
 | Timestamps | `created_at`, `updated_at` in UTC | NFR-4 |
 | Soft delete | `deleted_at` nullable; queries exclude deleted rows by default | NFR-4 |
 | Versioning | `version` integer, incremented on every update | NFR-4 |

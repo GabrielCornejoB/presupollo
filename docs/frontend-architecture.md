@@ -18,10 +18,11 @@ frontend/src/
 ├── api/                 typed API client, schema.d.ts generated from the contract, unwrap
 ├── components/          shared components; ui/ holds shadcn's
 ├── i18n/                translation setup, one translation file per language
+├── hooks/               hooks that several features use
 └── lib/                 shared helpers, such as formatters
 ```
 
-`accounts` only illustrates the naming; the real screens, components and hooks are drawn in [diagrams/class-diagram-frontend.md](diagrams/class-diagram-frontend.md). A shared folder for something new is added next to these when first needed.
+This is the structure, not a list of every folder. `accounts` only illustrates the naming; the real screens, components and hooks are drawn in [diagrams/class-diagram-frontend.md](diagrams/class-diagram-frontend.md). A shared folder for something new is added next to these when first needed.
 
 ## Imports
 
@@ -29,7 +30,7 @@ frontend/src/
 |---|---|
 | `app/` | `features/` and shared folders |
 | `features/<name>/` | Its own files and shared folders |
-| Shared folders (`api/`, `components/`, `i18n/`, `lib/`) | Shared folders |
+| Shared folders (`api/`, `components/`, `hooks/`, `i18n/`, `lib/`) | Shared folders |
 
 - Features never import each other. What two features need moves to a shared folder.
 - Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`, `#i18n/*`) from `package.json`, with the file extension, as in the backend.
@@ -39,11 +40,12 @@ frontend/src/
 
 | File | Add it when |
 |---|---|
-| `…-screen.tsx` | Always, one per route. It calls hooks and renders |
+| `…-screen.tsx` | Always, one per route, except for creating and editing (below). It calls hooks and renders |
 | `use-….ts` | The feature reads or changes server data, or holds state worth separating |
 | `components/….tsx` | A part of the screen is used more than once, or the screen is hard to read with it inline. It only renders its props and reports events |
 | `…-section.tsx` | A large part of a screen calls its own hooks |
 
+- **Creating and editing** a record share one screen when they show nearly the same form, and the screen adds what each one needs. For example, editing an expense only changes the title, fills in the values and adds *Delete*. If the two look very different, each gets its own screen.
 - Types come from the generated `schema.d.ts`; declare one next to its use, not in a file of its own.
 - Hooks stay thin, since tests don't render ([008](decisions/008-testing-tools.md)).
 - Business rules belong to the backend (NFR-7). Forms only repeat simple checks, such as a required field, to explain a mistake before sending ([decisions/027](decisions/027-form-validation-in-two-layers.md)).

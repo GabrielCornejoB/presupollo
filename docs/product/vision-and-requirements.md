@@ -55,7 +55,7 @@ Presupollo should mirror how my money actually lives in the bank, so that the nu
 
 ## 4. Functional requirements
 
-IDs are stable. Use them in GitHub issues, commits, and epic docs.
+IDs are stable. Use them in GitHub issues, commits, and PRs.
 
 ### 4.1 Transactions
 - **TX-1** Create, edit, and delete transactions.

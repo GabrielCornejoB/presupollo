@@ -4,7 +4,7 @@ How Presupollo is built, on one page. The *why* behind each choice is in [decisi
 
 | For | Read |
 |---|---|
-| Diagrams: components, data model, classes, flows, screens | [diagrams/](diagrams/README.md) |
+| Diagrams: components, data model, classes, flows | [diagrams/](diagrams/README.md) |
 | Backend layers and class roles | [backend-architecture.md](backend-architecture.md) |
 | Frontend folders and rules | [frontend-architecture.md](frontend-architecture.md) |
 | Rules for tables, money, migrations and seed data | [data-conventions.md](data-conventions.md) |
