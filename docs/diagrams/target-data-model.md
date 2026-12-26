@@ -1,6 +1,6 @@
 # Target data model
 
-The shape later epics are heading toward. **Not binding:** each epic designs its own tables with this in mind, then moves what it approves into the [data model](data-model.md). What is still open is in the [notes](../product/domain-model.md#target-model).
+The shape later epics are heading toward. **Not binding:** each epic designs its own tables with this in mind, then moves what it approves into the [data model](data-model.md). What is still open is in the [notes](#notes).
 
 Tables that are already approved appear here only with their `id` and the fields later epics are expected to add.
 
@@ -101,3 +101,13 @@ erDiagram
         string source
     }
 ```
+
+## Notes
+- **Existing rows.** When `transaction.type` arrives, existing rows become `expense`. When `payment_method` gets its other fields, the seeded *Main account* becomes a COP savings account.
+- **Loosening `not null`.** Making `category.group_id` or `transaction.category_id` nullable means rebuilding the table in SQLite. Rebuilding `category` fails while `transaction` references it, unless foreign keys are turned off before the migration's transaction starts, so the migrate step needs that first.
+- **Income categories.** They have no group, so they have no color yet (CAT-6); the epic that adds them decides.
+- **Exchange rates.** Rates have decimals, which the data conventions forbid in columns, so E6 decides how to store them exactly (e.g. a scaled integer).
+- **Period types (BUD-0).** `period_type` rows are data. Monthly and yearly are seeded; new ones need no schema change.
+- **Owner scoping (NFR-9).** Not modelled yet. Every table should be easy to scope by an owner later.
+- **Automatic capture epic.** Adds an `ingestion_event` entity (source, raw text, received time, processing status, linked transaction) and, on `transaction`, the fields `source` (manual/auto), `status` (confirmed/auto_confirmed/needs_review), `suggested_categories`, `confidence`, and `decision_model` (model name/version used) so each decision can be traced. It also stores merchant → category examples from corrections (AUTO-12).
+- **Deployment epic.** May add a minimal credentials/session table for single-user access (DEP-5) and API keys for ingestion sources (AUTO-6).

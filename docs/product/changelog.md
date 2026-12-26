@@ -9,7 +9,8 @@ Every change to the requirements catalog, the roadmap mapping, or the target dom
 - Roadmap: E1 links its epic (#26). **TX-4** and **CAT-1a** stay mapped to E1, with notes on the parts E2, E3, E6 and E10 add.
 - **NFR-13:** backend unit tests also cover the HTTP and persistence logic (handlers, middlewares, routers, mappers and repository adapters), with mocks and no server or database. The code already did this; the requirement still said domain and services only.
 - **NFR-6** reworded to match [decision 022](../decisions/022-currency-decimals.md): COP is stored with two decimals. **DEP-6** now points to NFR-14 for the smoke and E2E tests. Neither changes what is required.
-- Domain model: its diagrams moved to [docs/diagrams/](../diagrams/README.md), next to new class and flow diagrams. No table changed.
+- `domain-model.md` is gone: the decided model, with its rules, is now [data-model.md](../diagrams/data-model.md), and the target model with its notes is [target-data-model.md](../diagrams/target-data-model.md). They sit in [docs/diagrams/](../diagrams/README.md), next to new class and flow diagrams. No table or rule changed.
+- `process.md`: classes are designed, in the class diagrams, before the stories that code them start.
 - Done in #30.
 
 ## 2026-12-22 — E1 data model

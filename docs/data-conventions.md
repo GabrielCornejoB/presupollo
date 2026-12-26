@@ -1,6 +1,6 @@
 # Data conventions
 
-The rules every table follows, and how the schema changes. Which tables exist, and their rules, is in [product/domain-model.md](product/domain-model.md); the [data model diagram](diagrams/data-model.md) draws them. The concrete schema is in the code ([decisions/004](decisions/004-orm-and-migrations.md)).
+The rules every table follows, and how the schema changes. Which tables exist, and their rules, is in the [data model](diagrams/data-model.md). The concrete schema is in the code ([decisions/004](decisions/004-orm-and-migrations.md)).
 
 ## Conventions
 | Convention | Rule | Requirement |

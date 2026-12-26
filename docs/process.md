@@ -7,8 +7,8 @@ Presupollo is built one **epic** at a time. Each epic is a usable release: it sh
 | What | Where |
 |---|---|
 | What the product should do (requirements, IDs) | [docs/product/vision-and-requirements.md](product/vision-and-requirements.md) |
-| The rules of the data model: decided (binding), and notes on where it is heading (target model) | [docs/product/domain-model.md](product/domain-model.md) |
-| Diagrams: components, data model, classes, flows, screens | [docs/diagrams/](diagrams/README.md) |
+| The data model: approved tables and their rules (binding), and where it is heading (not binding) | [data-model.md](diagrams/data-model.md) and [target-data-model.md](diagrams/target-data-model.md) |
+| Diagrams: components, data model, classes, flows | [docs/diagrams/](diagrams/README.md) |
 | How requirements changed over time | [docs/product/changelog.md](product/changelog.md) |
 | How the system is built | [docs/architecture.md](architecture.md), one page that links the rest: backend, frontend, data conventions, CI and testing |
 | The API: conventions, error types and the single contract for the whole app | [docs/api/](api/) |
@@ -31,7 +31,7 @@ flowchart LR
 ```
 
 1. **Define.** Fill in the epic issue: goal, requirement IDs, scope in/out, exit criteria.
-2. **Design.** Break the work into stories. An epic starts with the design stories it needs, and a feature story waits for the design it depends on. Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on those issues. Approved tables move into the decided model, and approved diagrams into `docs/diagrams/`. Record each meaningful choice as a decision record.
+2. **Design.** Break the work into stories. An epic starts with the design stories it needs, and a feature story waits for the design it depends on. Sketch the endpoints, tables (with the target model in mind) and screens as comments or attachments on those issues. Approved tables and diagrams move into `docs/diagrams/`. **Classes are designed before they are coded:** the [backend](diagrams/class-diagram-backend.md) and [frontend](diagrams/class-diagram-frontend.md) class diagrams show what the epic will create, and no feature story starts until its part is approved. Record each meaningful choice as a decision record.
 3. **Build.** Implement the stories. Each PR updates the living docs it affects.
 4. **Release.** Ship it, publish a GitHub Release with the release notes (what shipped, what was left out), and start using it: with sample data until E8, and with my real data after it. Releasing is not a story: its steps are a checklist in the epic issue body. E0 skips this step.
 5. **Feedback.** Open a Feedback issue for each change I want after using it. Turn changes into requirement edits (with a changelog entry) and, if needed, re-plan later epics in GitHub.

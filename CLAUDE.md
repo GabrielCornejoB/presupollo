@@ -9,7 +9,7 @@ Guide for Claude Code working on Presupollo.
 
 ## Find the current epic
 - The plan lives only in **GitHub Issues + Projects**. Read it with `gh`: the issue you are working on is a Story whose parent Epic holds the goal, requirement IDs, scope and exit criteria. Design drafts (endpoint sketches, mockups) are in the comments of those issues.
-- Only build what the current epic's scope covers. Later epics are not designed yet; don't implement them early, but don't block them either (check `docs/product/domain-model.md` and `docs/diagrams/target-data-model.md`).
+- Only build what the current epic's scope covers. Later epics are not designed yet; don't implement them early, but don't block them either (check `docs/diagrams/target-data-model.md`).
 
 ## Git workflow
 - Trunk-based development on `trunk`. Never commit or push directly to it.
