@@ -19,6 +19,11 @@
                 showDeveloperTools: 'never',
                 hideClientButton: true,
                 telemetry: false,
+                onRequestBuilt: ({ request }) => {
+                    if (!request.headers.has('Accept-Language')) {
+                        request.headers.set('Accept-Language', 'en');
+                    }
+                },
             });
         </script>
     </body>
