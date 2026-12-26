@@ -5,6 +5,7 @@ import { NameKeyService } from '#domain/services/name-key.service.ts';
 import { CategoryGroupUseCase } from '#domain/use-cases/category-group.use-case.ts';
 import { CategoryUseCase } from '#domain/use-cases/category.use-case.ts';
 import { HealthUseCase } from '#domain/use-cases/health.use-case.ts';
+import { ApiDocsHandler } from '#in/http/handlers/api-docs.handler.ts';
 import { CategoryGroupHandler } from '#in/http/handlers/category-group.handler.ts';
 import { CategoryHandler } from '#in/http/handlers/category.handler.ts';
 import { HealthHandler } from '#in/http/handlers/health.handler.ts';
@@ -16,6 +17,7 @@ import { ViolationHttpMapper } from '#in/http/mappers/violation.mapper.ts';
 import { ErrorHandlerMiddleware } from '#in/http/middlewares/error-handler.middleware.ts';
 import { NotFoundMiddleware } from '#in/http/middlewares/not-found.middleware.ts';
 import { ProblemResponder } from '#in/http/middlewares/problem-responder.ts';
+import { ApiDocsRouter } from '#in/http/routers/api-docs.router.ts';
 import { HttpApp } from '#in/http/routers/app.ts';
 import { CategoryGroupRouter } from '#in/http/routers/category-group.router.ts';
 import { CategoryRouter } from '#in/http/routers/category.router.ts';
@@ -80,8 +82,14 @@ const categoryUseCase = new CategoryUseCase(
 const problemMapper = new ProblemHttpMapper(new Translator(), new ViolationHttpMapper());
 const problemResponder = new ProblemResponder();
 
+const apiSpecPath = fileURLToPath(new URL('../../../docs/api/openapi.yaml', import.meta.url));
+const apiDocsPagePath = fileURLToPath(new URL('../in/http/docs/api-docs.html', import.meta.url));
+
 export const httpApp = new HttpApp({
-    apiSpecPath: fileURLToPath(new URL('../../../docs/api/openapi.yaml', import.meta.url)),
+    apiSpecPath,
+    apiDocs: env.apiDocs
+        ? new ApiDocsRouter(new ApiDocsHandler(apiDocsPagePath, apiSpecPath))
+        : undefined,
     routers: [
         new HealthRouter(new HealthHandler(healthUseCase)),
         new CategoryGroupRouter(

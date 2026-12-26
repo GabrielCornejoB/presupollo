@@ -13,6 +13,8 @@ export interface HttpRouter {
 
 export interface HttpAppOptions {
     apiSpecPath: string;
+    /** Mounted before the request validator, because it isn't part of the API. */
+    apiDocs?: HttpRouter;
     routers: HttpRouter[];
     notFound: { handle: RequestHandler };
     errorHandler: { handle: ErrorRequestHandler };
@@ -21,8 +23,9 @@ export interface HttpAppOptions {
 export class HttpApp {
     readonly express: Express = express();
 
-    constructor({ apiSpecPath, routers, notFound, errorHandler }: HttpAppOptions) {
+    constructor({ apiSpecPath, apiDocs, routers, notFound, errorHandler }: HttpAppOptions) {
         this.express.disable('x-powered-by');
+        if (apiDocs) this.express.use(apiDocs.basePath, apiDocs.router);
         this.express.use(express.json());
         this.express.use(
             OpenApiValidator.middleware({ apiSpec: apiSpecPath, validateRequests: true }),

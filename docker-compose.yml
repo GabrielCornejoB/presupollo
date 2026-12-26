@@ -17,6 +17,8 @@ services:
 
   api:
     <<: *backend-image
+    environment:
+      API_DOCS: 'true'
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:

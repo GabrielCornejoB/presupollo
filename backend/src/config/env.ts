@@ -3,6 +3,7 @@ export interface Env {
     databasePath: string;
     buildVersion: string;
     loadSampleData: boolean;
+    apiDocs: boolean;
 }
 
 export class EnvParser {
@@ -11,7 +12,8 @@ export class EnvParser {
             port: this.parsePort(source.PORT),
             databasePath: this.parseDatabasePath(source.DATABASE_PATH),
             buildVersion: this.parseBuildVersion(source.BUILD_VERSION),
-            loadSampleData: this.parseLoadSampleData(source.LOAD_SAMPLE_DATA),
+            loadSampleData: this.parseBoolean('LOAD_SAMPLE_DATA', source.LOAD_SAMPLE_DATA),
+            apiDocs: this.parseBoolean('API_DOCS', source.API_DOCS),
         };
     }
 
@@ -25,10 +27,10 @@ export class EnvParser {
         return value;
     }
 
-    private parseLoadSampleData(value: string | undefined): boolean {
+    private parseBoolean(name: string, value: string | undefined): boolean {
         if (value === undefined || value === '' || value === 'false') return false;
         if (value === 'true') return true;
-        throw new Error(`LOAD_SAMPLE_DATA must be true or false, got "${value}"`);
+        throw new Error(`${name} must be true or false, got "${value}"`);
     }
 
     private parsePort(value: string | undefined): number {

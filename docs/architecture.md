@@ -24,7 +24,7 @@ The web UI calls a REST API, which keeps everything in one SQLite file. The [com
 `docker compose up` runs the backend and its database; the frontend runs with its dev server, never in a container (NFR-11, [decisions/007](decisions/007-frontend-hosting.md)). The steps are in the [README](../README.md#run-it-locally).
 
 - The backend image is rebuilt on every start, so it never runs old code. It runs twice: first as the one-shot `migrate` service, then as `api` once `migrate` has exited successfully.
-- The API's port is published on localhost only.
+- The API's port is published on localhost only. Only here, it also serves a page to try the endpoints at `/docs` ([decisions/031](decisions/031-api-docs-page.md)).
 - The build context is the repo root, so the image also holds `docs/api/` next to `backend/`, as in the repo ([decisions/015](decisions/015-backend-docker-image.md)).
 - Configuration is environment variables, with a `.env.example` committed in each project. The frontend's are read at build time and are public.
 

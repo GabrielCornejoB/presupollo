@@ -22,6 +22,7 @@ describe('EnvParser', () => {
                         databasePath: 'data/presupollo.db',
                         buildVersion: 'dev',
                         loadSampleData: false,
+                        apiDocs: false,
                     });
                 });
             });
@@ -44,6 +45,7 @@ describe('EnvParser', () => {
                         databasePath: 'data/presupollo.db',
                         buildVersion: 'dev',
                         loadSampleData: false,
+                        apiDocs: false,
                     });
                 });
             });
@@ -57,6 +59,7 @@ describe('EnvParser', () => {
                         DATABASE_PATH: '/data/app.db',
                         BUILD_VERSION: 'abc1234',
                         LOAD_SAMPLE_DATA: 'true',
+                        API_DOCS: 'true',
                     };
 
                     const env = parser.parse(source);
@@ -66,12 +69,13 @@ describe('EnvParser', () => {
                         databasePath: '/data/app.db',
                         buildVersion: 'abc1234',
                         loadSampleData: true,
+                        apiDocs: true,
                     });
                 });
             });
         });
 
-        describe('GIVEN a LOAD_SAMPLE_DATA that is neither true nor false', () => {
+        describe('GIVEN a true or false variable that is neither true nor false', () => {
             describe('WHEN parsing', () => {
                 it('THEN throws', () => {
                     const source = { LOAD_SAMPLE_DATA: 'yes' };

@@ -32,6 +32,7 @@ backend/src/
 │   ├── handlers/      account.handler.ts
 │   ├── mappers/       account.mapper.ts, problem.mapper.ts (errors to Problem Details), violation.mapper.ts (validator errors to violations)
 │   ├── errors/        validation.error.ts
+│   ├── docs/          api-docs.html (local page to try the API)
 │   ├── i18n/          en.json, es.json (error texts), translator.ts
 │   ├── middlewares/   error-handler.middleware.ts, not-found.middleware.ts, problem-responder.ts
 ├── out/drizzle/

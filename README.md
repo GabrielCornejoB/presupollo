@@ -29,6 +29,9 @@ The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and
 
 `docker compose up` rebuilds the image on every start; restart it to pick up backend changes. Before the API starts, a one-shot `migrate` container applies pending database migrations and loads seed data; `docker compose run --rm migrate` runs it on its own. `docker compose down` stops it and keeps the database, which lives in a Docker volume.
 
+### Try the API
+With `docker compose up` running, open <http://localhost:3000/docs>. It lists every endpoint in the [contract](docs/api/openapi.yaml), and *Test* sends real requests to your local backend and its database. Endpoints that aren't built yet answer `NOT_FOUND`. The page needs internet, and only exists locally ([decisions/031](docs/decisions/031-api-docs-page.md)).
+
 ### Sample data
 `docker compose up` also loads sample categories and groups, so there is something to test with. Loading them again keeps your changes: what you edited stays edited, and what you deleted stays deleted.
 
