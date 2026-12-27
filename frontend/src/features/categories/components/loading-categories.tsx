@@ -1,9 +1,12 @@
 import { Skeleton } from '#components/ui/skeleton.tsx';
+import { useTranslation } from 'react-i18next';
 
-export function LoadingCategories({ label }: { label: string }) {
+export function LoadingCategories() {
+    const { t } = useTranslation();
+
     return (
         <>
-            <output className="sr-only">{label}</output>
+            <output className="sr-only">{t('categories.loading')}</output>
             <div
                 aria-hidden
                 className="grid items-start md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] md:gap-5"

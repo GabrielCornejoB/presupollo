@@ -35,7 +35,7 @@ This is the structure, not a list of every folder. `accounts` only illustrates t
 
 - `mocks/` may import shared folders, and only `app/main.tsx` imports it.
 - Features never import each other. What two features need moves to a shared folder.
-- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`, `#i18n/*`) from `package.json`, with the file extension, as in the backend.
+- Inside a feature, imports are relative. Everything else uses Node subpath imports (`#app/*`, `#api/*`, `#features/*`, `#components/*`, `#lib/*`, `#hooks/*`, `#i18n/*`, `#mocks/*`) from `package.json`, with the file extension, as in the backend.
 - A lint rule enforces both. It expects a feature to be at most one folder deep.
 
 ## When to add a file

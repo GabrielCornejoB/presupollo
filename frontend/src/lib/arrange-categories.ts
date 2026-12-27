@@ -13,7 +13,7 @@ export interface GroupWithCategories {
     categories: Category[];
 }
 
-// Built-in records come back with their translated name, so `name` is always the one to show (CAT-1c, CAT-3a)
+/** Built-in records come back with their translated name, so `name` is always the one to show. */
 export function arrangeCategories(
     groups: CategoryGroup[],
     categories: Category[],

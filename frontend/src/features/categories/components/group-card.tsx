@@ -23,7 +23,6 @@ interface GroupCardProps {
 const rowClass =
     'flex h-13 w-full items-center gap-3 border-b border-neutral-100 px-5 font-medium md:px-4';
 
-// Full-width rows on the phone, a card on desktop
 export function GroupCard({ group, categories, onEditGroup, onEditCategory }: GroupCardProps) {
     const { t } = useTranslation();
     const builtInBadge = <Badge variant="secondary">{t('categories.builtIn')}</Badge>;

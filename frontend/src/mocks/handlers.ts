@@ -1,5 +1,5 @@
 import type { components } from '#api/schema.d.ts';
-import { selectableColors } from '#lib/group-colors.ts';
+import { suggestedColor } from '#lib/suggested-color.ts';
 import { delay, http, HttpResponse } from 'msw';
 
 import { problemResponse } from './problems.ts';
@@ -34,7 +34,7 @@ const nameTaken = {
     },
 };
 
-// Same comparison as the backend (docs/decisions/023-unique-names.md)
+/** Same comparison as the backend (docs/decisions/023-unique-names.md). */
 function nameKey(name: string): string {
     return name.trim().replaceAll(/\s+/g, ' ').normalize('NFC').toLowerCase();
 }
@@ -143,13 +143,10 @@ export function createHandlers(scenario: string | null) {
                 const problem = nameProblem(request, 'group', body.name, groups);
                 if (problem) return problem;
 
-                const unusedColor = selectableColors.find((color) =>
-                    groups.every((group) => group.color !== color),
-                );
                 const created: Schemas['CategoryGroup'] = {
                     ...newRecord(body.id ?? crypto.randomUUID(), new Date().toISOString()),
                     name: body.name.trim(),
-                    color: body.color ?? unusedColor ?? selectableColors[0],
+                    color: body.color ?? suggestedColor(groups),
                 };
                 groups.push(created);
                 return HttpResponse.json(created, { status: 201 });

@@ -3,7 +3,7 @@ import type { components } from '#api/schema.d.ts';
 export type SelectableColor = components['schemas']['SelectableColor'];
 export type GroupColor = components['schemas']['GroupColor'];
 
-// CAT-6: in the order the contract lists them, which is the order they are suggested in
+/** In the order the contract lists them, which is the order they are suggested in. */
 export const selectableColors = [
     'red',
     'orange',

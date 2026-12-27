@@ -23,7 +23,7 @@ interface FormDialogProps {
     onClosed: () => void;
 }
 
-// A sheet on the phone and a dialog on desktop
+/** A sheet on the phone and a dialog on desktop. */
 export function FormDialog(props: FormDialogProps) {
     const { title, open, error, isSaving, children, onSubmit, onClose, onClosed } = props;
     const { t } = useTranslation();

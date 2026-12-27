@@ -1,4 +1,3 @@
-import { fieldErrors } from '#api/api-result.ts';
 import type { components } from '#api/schema.d.ts';
 import { FormDialog } from '#components/form-dialog.tsx';
 import { FormField } from '#components/form-field.tsx';
@@ -13,13 +12,13 @@ import {
     SelectValue,
 } from '#components/ui/select.tsx';
 import type { SelectableIcon } from '#lib/category-icons.ts';
-import { changedFields } from '#lib/changed-fields.ts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IconPicker } from './components/icon-picker.tsx';
 import type { EditableCategory } from './editable.ts';
 import { useCategoryMutations } from './use-category-mutations.ts';
+import { useRecordForm } from './use-record-form.ts';
 
 type CategoryGroup = components['schemas']['CategoryGroup'];
 
@@ -32,60 +31,39 @@ interface CategoryFormSectionProps {
 export function CategoryFormSection({ category, groups, onClosed }: CategoryFormSectionProps) {
     const { t } = useTranslation();
     const { create, update } = useCategoryMutations();
-    const { error, isPending, reset } = category ? update : create;
-
-    const [isOpen, setIsOpen] = useState(true);
-    const [name, setName] = useState(category?.name ?? '');
+    const form = useRecordForm<{ icon: SelectableIcon; groupId: string }>({
+        record: category,
+        create,
+        update,
+    });
     const [icon, setIcon] = useState<SelectableIcon>(category?.icon ?? 'tag');
     const [groupId, setGroupId] = useState(
         category?.groupId ?? groups.find(({ isSystem }) => isSystem)?.id ?? '',
     );
-    const [isNameMissing, setIsNameMissing] = useState(false);
 
     const group = groups.find(({ id }) => id === groupId);
-    const apiErrors = fieldErrors(error);
-    const close = () => setIsOpen(false);
-
-    function submit() {
-        const values = { name: name.trim(), icon, groupId };
-        setIsNameMissing(values.name === '');
-        if (values.name === '') {
-            reset();
-            return;
-        }
-        if (!category) {
-            create.mutate(values, { onSuccess: close });
-            return;
-        }
-        const changes = changedFields(category, values);
-        if (changes) update.mutate({ id: category.id, changes }, { onSuccess: close });
-        else close();
-    }
 
     return (
         <FormDialog
             title={t(category ? 'categories.editCategory' : 'categories.newCategory')}
-            open={isOpen}
-            error={error}
-            isSaving={isPending}
-            onSubmit={submit}
-            onClose={close}
+            open={form.isOpen}
+            error={form.error}
+            isSaving={form.isSaving}
+            onSubmit={() => form.submit({ icon, groupId })}
+            onClose={form.close}
             onClosed={onClosed}
         >
             <div className="flex gap-4">
                 <IconPicker value={icon} color={group?.color ?? 'gray'} onChange={setIcon} />
-                <FormField
-                    label={t('categories.name')}
-                    error={isNameMissing ? t('categories.nameRequired') : apiErrors['name']}
-                >
+                <FormField label={t('categories.name')} error={form.errors['name']}>
                     <Input
-                        value={name}
+                        value={form.name}
                         autoComplete="off"
-                        onChange={(event) => setName(event.target.value)}
+                        onChange={(event) => form.setName(event.target.value)}
                     />
                 </FormField>
             </div>
-            <FormField label={t('categories.group')} error={apiErrors['groupId']}>
+            <FormField label={t('categories.group')} error={form.errors['groupId']}>
                 <Select value={groupId} onValueChange={(id) => id && setGroupId(id)}>
                     <SelectTrigger>
                         <SelectValue>

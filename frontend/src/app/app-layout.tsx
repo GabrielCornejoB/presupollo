@@ -8,7 +8,6 @@ const sections = [
     { to: '/settings', label: 'nav.settings', icon: SlidersVertical },
 ] as const;
 
-// NFR-1: a floating bottom bar on the phone, a sidebar from tablet up
 export function AppLayout() {
     const { t } = useTranslation();
 

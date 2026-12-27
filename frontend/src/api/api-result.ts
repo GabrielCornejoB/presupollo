@@ -27,7 +27,7 @@ export async function unwrap<T>(request: Promise<ClientResult<T>>): Promise<T> {
     throw new Error(`The API answered ${response.status}`);
 }
 
-// Maps each field of the request body, such as `name` or `amount/amountMinor`, to its error
+/** Maps each field of the request body, such as `name` or `amount/amountMinor`, to its error. */
 export function fieldErrors(error: unknown): Partial<Record<string, string>> {
     if (!(error instanceof ApiProblem)) return {};
     const byField: Partial<Record<string, string>> = {};

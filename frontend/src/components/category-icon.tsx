@@ -10,7 +10,6 @@ interface CategoryIconProps {
     size?: 'default' | 'lg';
 }
 
-// CAT-7: a category's icon always shows on its group's color
 export function CategoryIcon({ icon, color, size = 'default' }: CategoryIconProps) {
     const Icon = iconComponents[icon];
 

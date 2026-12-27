@@ -52,7 +52,7 @@ import type { LucideIcon } from 'lucide-react';
 export type SelectableIcon = components['schemas']['SelectableIcon'];
 export type CategoryIconName = components['schemas']['CategoryIcon'];
 
-// CAT-7: in the order the contract lists them
+/** In the order the contract lists them. */
 export const selectableIcons = [
     'tag',
     'shopping_cart',

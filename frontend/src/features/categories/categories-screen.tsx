@@ -44,7 +44,7 @@ export function CategoriesScreen() {
                         }}
                     />
                 ) : (
-                    <LoadingCategories label={t('categories.loading')} />
+                    <LoadingCategories />
                 )}
             </Screen>
         );

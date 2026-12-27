@@ -38,11 +38,13 @@ flowchart LR
       GROUPCARD[GroupCard]
       ICONS[IconPicker]
       COLORS[ColorPicker]
+      LOADING[LoadingCategories]
     end
     subgraph categoriesH [hooks]
       UCATMUT([useCategoryMutations])
       UGROUPMUT([useGroupMutations])
       UIMPACT([useDeletionImpact])
+      URECORD([useRecordForm])
     end
   end
 
@@ -84,11 +86,11 @@ flowchart LR
 
   CATS --> CATFORM & GROUPFORM & DELETE & ERROR
   CATS --> UCATS & UGROUPS
-  CATS --> GROUPCARD
+  CATS --> GROUPCARD & LOADING
   GROUPCARD --> ICON & DOT
   CATFORM --> ICONS & UCATMUT & DOT
   GROUPFORM --> COLORS & UGROUPMUT
-  CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD
+  CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD & URECORD
   ICONS --> ICON
   ERROR & FORMDIALOG --> UERROR
   DELETE --> UIMPACT & UCATMUT & UGROUPMUT
@@ -107,7 +109,7 @@ flowchart LR
 - **Inside a feature**, hooks and sections are files next to the screen, and only the other components go in `components/`. The boxes just group them.
 - **A section** is a component that calls its own hooks. The other components only get props and report events.
 - **`useCategories` and `useCategoryGroups` are shared** because expenses only carry IDs, so both features need them, and features never import each other.
-- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style and arrange categories by group, and the API mocks in `mocks/`.
+- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style, suggest a color and arrange categories by group, and the API mocks in `mocks/`.
 
 ## Hooks
 There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
@@ -123,6 +125,7 @@ There is no services layer: hooks call the typed `apiClient` through `unwrap`, w
 | `useCategoryGroups()` | Lists groups | `GET /category-groups` |
 | `useCategoryMutations()` | Creates, edits and deletes | `POST /categories`, `PATCH` and `DELETE /categories/{id}` |
 | `useGroupMutations()` | Creates, edits and deletes | `POST /category-groups`, `PATCH` and `DELETE /category-groups/{id}` |
+| `useRecordForm(…)` | Holds what the category and group forms share: the name, its errors and saving | None, it gets the mutations |
 | `useDeletionImpact(record)` | Counts what a deletion would move | `GET /categories/{id}/deletion-impact`, `GET /category-groups/{id}/deletion-impact` |
 | `useErrorText()` | Gives an error's title and detail: the API's, or the UI's own if it can't be reached | None |
 | `useHealth()` | Checks the API | `GET /health` |
