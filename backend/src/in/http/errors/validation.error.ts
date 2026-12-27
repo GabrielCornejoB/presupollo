@@ -12,6 +12,7 @@ export type ValidationRule =
     | 'maximum'
     | 'exclusiveMinimum'
     | 'exclusiveMaximum'
+    | 'multipleOf'
     | 'minLength'
     | 'maxLength'
     | 'minItems'
