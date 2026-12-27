@@ -62,7 +62,7 @@ Server data is fetched and cached with TanStack Query ([decisions/018](decisions
 
 ## Mocks
 
-`npm run dev:mocks` runs the UI without the backend: MSW intercepts the requests, so hooks and the client run unchanged ([decisions/028](decisions/028-contract-first-parallel-tracks.md), [decisions/029](decisions/029-switching-the-mocks-on.md)). A screen's endpoints get their handlers in `src/mocks/`, typed with the generated types, in the story that builds the screen. How to use them is in the [frontend README](../frontend/README.md#mocks).
+`npm run dev:mocks` runs the UI without the backend: MSW intercepts the requests, so hooks and the client run unchanged ([decisions/028](decisions/028-contract-first-parallel-tracks.md), [decisions/033](decisions/033-switching-the-mocks-on.md)). A screen's endpoints get their handlers in `src/mocks/`, typed with the generated types, in the story that builds the screen. How to use them is in the [frontend README](../frontend/README.md#mocks).
 
 ## Translations
 
