@@ -37,7 +37,6 @@ export function CategoriesScreen() {
                 {error ? (
                     <ErrorState
                         error={error}
-                        isRetrying={groupsQuery.isFetching || categoriesQuery.isFetching}
                         onRetry={() => {
                             void groupsQuery.refetch();
                             void categoriesQuery.refetch();

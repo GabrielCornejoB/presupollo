@@ -26,13 +26,8 @@ export function HealthScreen() {
                         <AlertTitle>{title}</AlertTitle>
                         <AlertDescription>{detail}</AlertDescription>
                     </Alert>
-                    <Button
-                        size="lg"
-                        className="w-full"
-                        disabled={isFetching}
-                        onClick={() => void refetch()}
-                    >
-                        {isFetching ? t('errors.trying') : t('errors.tryAgain')}
+                    <Button size="lg" className="w-full" onClick={() => void refetch()}>
+                        {t('errors.tryAgain')}
                     </Button>
                 </div>
             );

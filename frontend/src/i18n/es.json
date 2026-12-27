@@ -9,8 +9,7 @@
     "errors": {
         "unreachableTitle": "No se puede conectar con la API",
         "unreachableDetail": "Revisa que el backend esté en ejecución y vuelve a intentarlo.",
-        "tryAgain": "Reintentar",
-        "trying": "Comprobando…"
+        "tryAgain": "Reintentar"
     },
     "form": {
         "close": "Cerrar",

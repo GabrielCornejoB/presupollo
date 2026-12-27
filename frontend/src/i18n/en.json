@@ -9,8 +9,7 @@
     "errors": {
         "unreachableTitle": "The API is not reachable",
         "unreachableDetail": "Check that the backend is running, then try again.",
-        "tryAgain": "Try again",
-        "trying": "Checking…"
+        "tryAgain": "Try again"
     },
     "form": {
         "close": "Close",
