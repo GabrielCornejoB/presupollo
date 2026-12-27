@@ -1,7 +1,7 @@
 import { integer, text } from 'drizzle-orm/sqlite-core';
 import { v7 as uuidv7 } from 'uuid';
 
-const nowUtc = () => new Date().toISOString();
+export const nowUtc = () => new Date().toISOString();
 
 // NFR-4: every table spreads these in. NFR-9: an owner_id can be added here later.
 export const syncColumns = {

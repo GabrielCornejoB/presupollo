@@ -26,6 +26,7 @@ flowchart TD
 
 Solid arrows are the normal path and dotted ones are errors.
 
+- **`/docs` is not in this flow.** Locally, the page to try the API is mounted before everything else, because it isn't part of the API ([decisions/031](../decisions/031-api-docs-page.md)).
 - **Nothing catches errors on the way.** Handlers have no `try`/`catch`; Express 5 sends whatever is thrown to the error handler.
 - **Which error comes out:**
 

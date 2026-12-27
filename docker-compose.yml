@@ -12,9 +12,13 @@ services:
   migrate:
     <<: *backend-image
     command: ['node', 'src/main/migrate.ts']
+    environment:
+      LOAD_SAMPLE_DATA: 'true'
 
   api:
     <<: *backend-image
+    environment:
+      API_DOCS: 'true'
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:

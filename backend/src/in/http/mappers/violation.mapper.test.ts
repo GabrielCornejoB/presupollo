@@ -54,6 +54,33 @@ describe('ViolationHttpMapper', () => {
             });
         });
 
+        describe('GIVEN a blank text AND a text with another wrong pattern', () => {
+            describe('WHEN mapping them', () => {
+                it('THEN calls blank only the first one', () => {
+                    const errorCode = 'pattern.openapi.validation';
+                    const errors = [
+                        {
+                            path: '/body/name',
+                            message: String.raw`must match pattern "\S"`,
+                            errorCode,
+                        },
+                        {
+                            path: '/body/id',
+                            message: 'must match pattern "^[0-9a-f]+$"',
+                            errorCode,
+                        },
+                    ];
+
+                    const violations = mapper.toViolations(errors);
+
+                    expect(violations).toEqual([
+                        { pointer: '#/name', rule: 'blank' },
+                        { pointer: '#/id', rule: 'invalid' },
+                    ]);
+                });
+            });
+        });
+
         describe('GIVEN an unknown query parameter, which has no error code', () => {
             describe('WHEN mapping it', () => {
                 it('THEN recognizes it by its message', () => {

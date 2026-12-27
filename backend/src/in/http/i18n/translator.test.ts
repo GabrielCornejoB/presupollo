@@ -13,7 +13,7 @@ describe('Translator', () => {
         describe('GIVEN a text with a param', () => {
             describe('WHEN translating it to English', () => {
                 it('THEN returns the English text with the value as it is', () => {
-                    const params = { resource: '/api/v1/a&b' };
+                    const params = { resource: 'path', path: '/api/v1/a&b' };
 
                     const text = translator.translate('en', 'NOT_FOUND.detail', params);
 
@@ -23,7 +23,7 @@ describe('Translator', () => {
 
             describe('WHEN translating it to Spanish', () => {
                 it('THEN returns the Spanish text with the value as it is', () => {
-                    const params = { resource: '/api/v1/a&b' };
+                    const params = { resource: 'path', path: '/api/v1/a&b' };
 
                     const text = translator.translate('es', 'NOT_FOUND.detail', params);
 
@@ -35,11 +35,11 @@ describe('Translator', () => {
         describe('GIVEN a value written by the client that looks like a template', () => {
             describe('WHEN translating a text with it', () => {
                 it('THEN leaves the value unresolved', () => {
-                    const params = { resource: '/$t(NOT_FOUND.title)/{{resource}}' };
+                    const params = { resource: 'path', path: '/$t(NOT_FOUND.title)/{{path}}' };
 
                     const text = translator.translate('en', 'NOT_FOUND.detail', params);
 
-                    expect(text).toBe('Nothing exists at /$t(NOT_FOUND.title)/{{resource}}');
+                    expect(text).toBe('Nothing exists at /$t(NOT_FOUND.title)/{{path}}');
                 });
             });
         });
