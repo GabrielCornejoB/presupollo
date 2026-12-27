@@ -41,10 +41,11 @@ export class CategoryUseCase {
         icon = DEFAULT_ICON,
     }: CreateCategoryData): Promise<Category> {
         if (id && (await this.categories.isIdTaken(id))) throw new IdAlreadyExistsError(id);
-        const nameKey = this.nameKeys.toKey(name);
-        this.nameKeys.checkIsFree('category', await this.categories.findByNameKey(nameKey));
+        const names = await this.nameKeys.toFreeName('category', name, (nameKey) =>
+            this.categories.findByNameKey(nameKey),
+        );
         await this.checkGroupExists(groupId);
-        return this.categories.create({ id, groupId, name: name.trim(), nameKey, icon });
+        return this.categories.create({ id, groupId, ...names, icon });
     }
 
     async update(id: string, { groupId, name, icon }: UpdateCategoryData): Promise<Category> {
@@ -52,15 +53,19 @@ export class CategoryUseCase {
         if (!category) throw new NotFoundError({ resource: 'category' });
         if (category.isSystem) throw new BuiltInRecordError('category');
 
-        const nameKey = name && this.nameKeys.toKey(name);
-        if (nameKey) {
-            this.nameKeys.checkIsFree('category', await this.categories.findByNameKey(nameKey), id);
-        }
+        const names =
+            name === undefined
+                ? {}
+                : await this.nameKeys.toFreeName(
+                      'category',
+                      name,
+                      (nameKey) => this.categories.findByNameKey(nameKey),
+                      id,
+                  );
         if (groupId !== undefined) await this.checkGroupExists(groupId);
         const updated = await this.categories.update(id, {
             groupId,
-            name: name?.trim(),
-            nameKey,
+            ...names,
             icon,
         });
         if (!updated) throw new NotFoundError({ resource: 'category' });

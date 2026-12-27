@@ -62,7 +62,7 @@ Drawn in [diagrams/request-flow.md](diagrams/request-flow.md), with the path err
 | Handler (`AccountHandler`) | Translate HTTP to domain and back: map the request, call the use case, set the status | Business rules |
 | Middleware | Cross-cutting work: logging, 404 fallback, errors to problem+json | Business rules |
 | Use case (`AccountUseCase`) | Business logic of one entity, using ports, models and domain services | Know about HTTP or the database |
-| Domain service | Pure logic used by use cases | I/O |
+| Domain service | Logic shared by use cases | Depend on a port or do I/O itself; when it needs a record, the use case passes it the function that finds it |
 | Port (`AccountRepository`, `XGateway` for external systems) | Interface the domain needs, in domain types | Mention any technology |
 | Repository adapter (`AccountRepositoryAdapter`) | Implement the port: orchestrate DAOs, own transactions, map entities to domain | Write queries |
 | DAO (`AccountDrizzleDao`) | Drizzle queries, returning DB entities | Make decisions |

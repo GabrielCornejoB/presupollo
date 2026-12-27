@@ -32,12 +32,12 @@ export class CategoryGroupUseCase {
 
     async create({ id, name, color }: CreateCategoryGroupData): Promise<CategoryGroup> {
         if (id && (await this.groups.isIdTaken(id))) throw new IdAlreadyExistsError(id);
-        const nameKey = this.nameKeys.toKey(name);
-        this.nameKeys.checkIsFree('category_group', await this.groups.findByNameKey(nameKey));
+        const names = await this.nameKeys.toFreeName('category_group', name, (nameKey) =>
+            this.groups.findByNameKey(nameKey),
+        );
         return this.groups.create({
             id,
-            name: name.trim(),
-            nameKey,
+            ...names,
             color: color ?? (await this.firstUnusedColor()),
         });
     }
@@ -47,15 +47,16 @@ export class CategoryGroupUseCase {
         if (!group) throw new NotFoundError({ resource: 'category_group' });
         if (group.isSystem) throw new BuiltInRecordError('category_group');
 
-        const nameKey = name && this.nameKeys.toKey(name);
-        if (nameKey) {
-            this.nameKeys.checkIsFree(
-                'category_group',
-                await this.groups.findByNameKey(nameKey),
-                id,
-            );
-        }
-        const updated = await this.groups.update(id, { name: name?.trim(), nameKey, color });
+        const names =
+            name === undefined
+                ? {}
+                : await this.nameKeys.toFreeName(
+                      'category_group',
+                      name,
+                      (nameKey) => this.groups.findByNameKey(nameKey),
+                      id,
+                  );
+        const updated = await this.groups.update(id, { ...names, color });
         if (!updated) throw new NotFoundError({ resource: 'category_group' });
         return updated;
     }
