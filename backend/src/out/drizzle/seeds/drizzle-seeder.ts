@@ -8,7 +8,10 @@ import { ungroupedSeed } from './category-group.seed.ts';
 import { uncategorizedSeed } from './category.seed.ts';
 import { mainAccountSeed } from './payment-method.seed.ts';
 
-// Built-in rows and the default account have fixed ids and are only inserted when missing, so seeding can run again safely.
+/**
+ * Built-in rows and the default account have fixed ids and are only inserted when missing, so seeding
+ * can run again safely.
+ */
 export class DrizzleSeeder {
     private readonly db: Database;
     private readonly appInfo: AppInfoDrizzleDao;
