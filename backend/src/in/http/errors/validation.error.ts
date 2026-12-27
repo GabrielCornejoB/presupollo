@@ -4,6 +4,7 @@ export type ValidationRule =
     | 'required'
     | 'unknown'
     | 'empty'
+    | 'blank'
     | 'type'
     | 'format'
     | 'enum'
@@ -15,6 +16,7 @@ export type ValidationRule =
     | 'maxLength'
     | 'minItems'
     | 'maxItems'
+    | 'minProperties'
     | 'uniqueItems'
     | 'invalid';
 

@@ -1,4 +1,4 @@
-import { AppError } from '#domain/errors/app-error.ts';
+import { AppError, type ErrorField, type ErrorId } from '#domain/errors/app-error.ts';
 import { InternalError } from '#domain/errors/internal.error.ts';
 import { NotFoundError } from '#domain/errors/not-found.error.ts';
 
@@ -37,15 +37,23 @@ export class ProblemHttpMapper {
             detail: this.translator.translate(language, `${id}.detail`, params),
             instance,
         };
-        if (knownError instanceof ValidationError && knownError.violations.length > 0) {
-            problem.errors = knownError.violations.map((violation) =>
-                this.toFieldError(violation, language),
-            );
-        }
+        const errors = this.toFieldErrors(knownError, language);
+        if (errors.length > 0) problem.errors = errors;
         return problem;
     }
 
-    private toFieldError({ rule, params, ...place }: Violation, language: Language): FieldError {
+    private toFieldErrors(error: AppError | ValidationError, language: Language): FieldError[] {
+        if (error instanceof ValidationError)
+            return error.violations.map((violation) => this.fromViolation(violation, language));
+        return error.fields.map((field) => this.fromField(error.id, field, language));
+    }
+
+    private fromField(id: ErrorId, { name, params }: ErrorField, language: Language): FieldError {
+        const detail = this.translator.translate(language, `${id}.detail`, params);
+        return { pointer: `#/${name}`, detail };
+    }
+
+    private fromViolation({ rule, params, ...place }: Violation, language: Language): FieldError {
         const key = `VALIDATION_ERROR.rules.${rule}` as const;
         return { ...place, detail: this.translator.translate(language, key, params) };
     }
@@ -53,7 +61,9 @@ export class ProblemHttpMapper {
     private toKnownError(error: unknown, instance: string): AppError | ValidationError {
         if (error instanceof AppError || error instanceof ValidationError) return error;
         if (!this.isClientError(error)) return new InternalError({ cause: error });
-        if (error.status === 404 || error.status === 405) return new NotFoundError(instance);
+        if (error.status === 404 || error.status === 405) {
+            return new NotFoundError({ resource: 'path', path: instance });
+        }
         return new ValidationError(this.violationMapper.toViolations(error.errors));
     }
 

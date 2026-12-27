@@ -1,6 +1,6 @@
 # 024 — Error texts live in one file per language
 
-- **Status:** decided
+- **Status:** decided; how other errors add `errors` is extended by [030](030-domain-errors-name-their-fields.md)
 - **Date:** 2026-12-22
 - **Issue:** #31
 - **Related requirements:** I18N-1, I18N-2, NFR-7

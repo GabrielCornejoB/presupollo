@@ -1,11 +1,40 @@
 {
+    "BUILT_IN_RECORD": {
+        "title": "Built-in records can't be changed",
+        "detail": "$t(BUILT_IN_RECORD.resources.{{resource}})",
+        "resources": {
+            "category": "This category is built in, so it can't be edited or deleted",
+            "category_group": "This group is built in, so it can't be edited or deleted"
+        }
+    },
+    "ID_ALREADY_EXISTS": {
+        "title": "A resource with this ID already exists",
+        "detail": "The ID {{id}} is already in use"
+    },
     "INTERNAL_ERROR": {
         "title": "Something went wrong on the server",
         "detail": "The server could not handle the request. Try again later."
     },
+    "NAME_ALREADY_EXISTS": {
+        "title": "The name is already in use",
+        "detail": "$t(NAME_ALREADY_EXISTS.resources.{{resource}})",
+        "resources": {
+            "category": "A category with this name already exists",
+            "category_group": "A group with this name already exists"
+        }
+    },
     "NOT_FOUND": {
         "title": "The resource was not found",
-        "detail": "Nothing exists at {{resource}}"
+        "detail": "$t(NOT_FOUND.resources.{{resource}})",
+        "resources": {
+            "path": "Nothing exists at {{path}}",
+            "category": "The category doesn't exist or was deleted",
+            "category_group": "The group doesn't exist or was deleted"
+        }
+    },
+    "REFERENCE_NOT_FOUND": {
+        "title": "A selected item no longer exists",
+        "detail": "$t(NOT_FOUND.resources.{{resource}})"
     },
     "SERVICE_UNAVAILABLE": {
         "title": "The service is not available",
@@ -25,6 +54,7 @@
             "required": "is required",
             "unknown": "is not a known field",
             "empty": "must not be empty",
+            "blank": "must not be blank",
             "type": "$t(VALIDATION_ERROR.types.{{type}})",
             "format": "$t(VALIDATION_ERROR.formats.{{format}})",
             "enum": "must be one of: {{values}}",
@@ -40,6 +70,8 @@
             "minItems_other": "must have at least {{count}} items",
             "maxItems_one": "must have at most {{count}} item",
             "maxItems_other": "must have at most {{count}} items",
+            "minProperties_one": "must have at least {{count}} field",
+            "minProperties_other": "must have at least {{count}} fields",
             "uniqueItems": "must not have repeated items",
             "invalid": "is not valid"
         },

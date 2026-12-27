@@ -1,11 +1,40 @@
 {
+    "BUILT_IN_RECORD": {
+        "title": "Los registros predefinidos no se pueden modificar",
+        "detail": "$t(BUILT_IN_RECORD.resources.{{resource}})",
+        "resources": {
+            "category": "Esta categoría es predefinida, así que no se puede editar ni eliminar",
+            "category_group": "Este grupo es predefinido, así que no se puede editar ni eliminar"
+        }
+    },
+    "ID_ALREADY_EXISTS": {
+        "title": "Ya existe un recurso con este ID",
+        "detail": "El ID {{id}} ya está en uso"
+    },
     "INTERNAL_ERROR": {
         "title": "Algo salió mal en el servidor",
         "detail": "El servidor no pudo procesar la solicitud. Inténtalo más tarde."
     },
+    "NAME_ALREADY_EXISTS": {
+        "title": "El nombre ya está en uso",
+        "detail": "$t(NAME_ALREADY_EXISTS.resources.{{resource}})",
+        "resources": {
+            "category": "Ya existe una categoría con este nombre",
+            "category_group": "Ya existe un grupo con este nombre"
+        }
+    },
     "NOT_FOUND": {
         "title": "No se encontró el recurso",
-        "detail": "No existe nada en {{resource}}"
+        "detail": "$t(NOT_FOUND.resources.{{resource}})",
+        "resources": {
+            "path": "No existe nada en {{path}}",
+            "category": "La categoría no existe o se eliminó",
+            "category_group": "El grupo no existe o se eliminó"
+        }
+    },
+    "REFERENCE_NOT_FOUND": {
+        "title": "Un elemento seleccionado ya no existe",
+        "detail": "$t(NOT_FOUND.resources.{{resource}})"
     },
     "SERVICE_UNAVAILABLE": {
         "title": "El servicio no está disponible",
@@ -25,6 +54,7 @@
             "required": "es obligatorio",
             "unknown": "no es un campo conocido",
             "empty": "no puede estar vacío",
+            "blank": "no puede estar en blanco",
             "type": "$t(VALIDATION_ERROR.types.{{type}})",
             "format": "$t(VALIDATION_ERROR.formats.{{format}})",
             "enum": "debe ser uno de: {{values}}",
@@ -40,6 +70,8 @@
             "minItems_other": "debe tener al menos {{count}} elementos",
             "maxItems_one": "debe tener como máximo {{count}} elemento",
             "maxItems_other": "debe tener como máximo {{count}} elementos",
+            "minProperties_one": "debe tener al menos {{count}} campo",
+            "minProperties_other": "debe tener al menos {{count}} campos",
             "uniqueItems": "no puede tener elementos repetidos",
             "invalid": "no es válido"
         },

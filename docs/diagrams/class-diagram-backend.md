@@ -122,7 +122,8 @@ classDiagram
             <<interface>>
             findAll()
             findById(id)
-            existsByNameKey(nameKey)
+            isIdTaken(id)
+            findByNameKey(nameKey)
             create(data)
             update(id, changes)
             deleteMovingCategories(id, targetGroupId)
@@ -138,7 +139,8 @@ classDiagram
             <<interface>>
             findAll()
             findById(id)
-            existsByNameKey(nameKey)
+            isIdTaken(id)
+            findByNameKey(nameKey)
             countByGroup(groupId)
             create(data)
             update(id, changes)
@@ -170,6 +172,7 @@ classDiagram
         }
         class NameKeyService {
             toKey(name)
+            toFreeName(resource, name, findByNameKey, ownId)
         }
     }
     namespace drizzle {
@@ -178,14 +181,14 @@ classDiagram
             toDomain(entity)
         }
         class CategoryGroupDrizzleDao {
-            existsByNameKey(db, nameKey)
+            findByNameKey(db, nameKey)
         }
         class CategoryRepositoryAdapter
         class CategoryDrizzleMapper {
             toDomain(entity)
         }
         class CategoryDrizzleDao {
-            existsByNameKey(db, nameKey)
+            findByNameKey(db, nameKey)
             countByGroup(db, groupId)
             moveToGroup(db, fromId, toId)
         }
@@ -244,7 +247,8 @@ classDiagram
 ```
 
 - **Deleting** a category or group and moving what it holds is **one** port method, because it must happen in one database transaction, and transactions belong to the repository adapters (CAT-1b, CAT-3a). That is why those two adapters use a second DAO.
-- **`NameKeyService`** computes the form of a name that must be unique ([decisions/023](../decisions/023-unique-names.md)).
+- **`isIdTaken`** also counts deleted records, which `findById` skips, so reusing a deleted record's id is an `ID_ALREADY_EXISTS`.
+- **`NameKeyService`** computes the form of a name that must be unique ([decisions/023](../decisions/023-unique-names.md)). `toFreeName` looks for the record that has the name with a function the use case passes from its repository, so the service depends on no port. It throws `NameAlreadyExistsError` unless there is none or it is the record being edited.
 - **`TransactionHttpMapper`** also reads and writes the page token, so the domain never sees it.
 - **Not drawn:** the methods of the adapters, which are those of their port, and what every DAO inherits (below). Each entity also has its table in `schema/` and its type in `entities/`, which are not classes.
 
@@ -268,6 +272,13 @@ classDiagram
         }
         class HealthHandler {
             get(req, res)
+        }
+        class ApiDocsRouter {
+            basePath = /docs
+        }
+        class ApiDocsHandler {
+            getPage(req, res)
+            getContract(req, res)
         }
         class NotFoundMiddleware {
             handle(req, res, next)
@@ -308,6 +319,7 @@ classDiagram
             id
             status
             params
+            fields
         }
         class NotFoundError
         class IdAlreadyExistsError
@@ -327,6 +339,9 @@ classDiagram
         class DrizzleSeeder {
             seed()
         }
+        class SampleDataSeeder {
+            seed()
+        }
         class SqliteDatabaseFactory {
             open(path)
         }
@@ -338,6 +353,7 @@ classDiagram
             <<abstract>>
             findAll(db)
             findById(db, id)
+            existsByIdIncludingDeleted(db, id)
             insert(db, row)
             insertIfMissing(db, row)
             update(db, id, changes)
@@ -349,6 +365,8 @@ classDiagram
     HttpApp --> ErrorHandlerMiddleware
     HttpRouter <|.. HealthRouter
     HealthRouter --> HealthHandler
+    HttpRouter <|.. ApiDocsRouter
+    ApiDocsRouter --> ApiDocsHandler
     HealthHandler --> HealthUseCase
     HealthUseCase --> AppInfoRepository
     HealthUseCase --> MigrationRepository
@@ -375,5 +393,7 @@ classDiagram
 ```
 
 - **Every entity's router** implements `HttpRouter`, and **every entity's DAO** extends `SyncTableDrizzleDao`, so reads skip deleted rows and updates set `updated_at` and `version` in one place (NFR-4).
-- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows.
+- **`ApiDocsRouter`** serves the page to try the API, only when `API_DOCS` is on ([decisions/031](../decisions/031-api-docs-page.md)).
+- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows, and **`SampleDataSeeder`** the DAO of every entity that has sample data, plus `NameKeyService`. It only runs when `LOAD_SAMPLE_DATA` is on ([decisions/029](../decisions/029-sample-data-stays-local.md)).
+- **`fields`** in `AppError` lists the request fields that caused the error ([decisions/030](../decisions/030-domain-errors-name-their-fields.md)).
 - **Not drawn:** `main/`, whose `container.ts` creates all of these, and `EnvParser` in `config/`.
