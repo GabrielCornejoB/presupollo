@@ -74,6 +74,7 @@ export class CategoryUseCase {
 
     private async checkGroupExists(groupId: string): Promise<void> {
         const group = await this.groups.findById(groupId);
-        if (!group) throw new ReferenceNotFoundError('category_group', 'groupId');
+        if (!group)
+            throw new ReferenceNotFoundError({ resource: 'category_group', field: 'groupId' });
     }
 }

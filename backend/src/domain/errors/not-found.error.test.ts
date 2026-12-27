@@ -23,16 +23,21 @@ describe('NotFoundError', () => {
 
 describe('ReferenceNotFoundError', () => {
     describe('constructor', () => {
-        describe('GIVEN a missing record AND the field that names it', () => {
+        describe('GIVEN two missing records AND the fields that name them', () => {
             describe('WHEN building the error', () => {
-                it('THEN keeps the record in its params AND lists the field with them', () => {
-                    const resource = 'category_group';
+                it('THEN takes its params from the first AND lists both fields', () => {
+                    const category = { resource: 'category', field: 'categoryId' } as const;
+                    const account = {
+                        resource: 'payment_method',
+                        field: 'paymentMethodId',
+                    } as const;
 
-                    const error = new ReferenceNotFoundError(resource, 'groupId');
+                    const error = new ReferenceNotFoundError(category, account);
 
-                    expect(error.params).toEqual({ resource: 'category_group' });
+                    expect(error.params).toEqual({ resource: 'category' });
                     expect(error.fields).toEqual([
-                        { name: 'groupId', params: { resource: 'category_group' } },
+                        { name: 'categoryId', params: { resource: 'category' } },
+                        { name: 'paymentMethodId', params: { resource: 'payment_method' } },
                     ]);
                 });
             });

@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
 import type { NameKeyService } from '#domain/services/name-key.service.ts';
 
 import type { CategoryGroupDrizzleDao } from '../daos/category-group.drizzle-dao.ts';
 import type { CategoryDrizzleDao } from '../daos/category.drizzle-dao.ts';
+import type { TransactionDrizzleDao } from '../daos/transaction.drizzle-dao.ts';
 import type { Database } from '../database/database.ts';
 import type { CategoryGroupEntity } from '../entities/category-group.entity.ts';
+import { MAIN_ACCOUNT_ID } from './payment-method.seed.ts';
 import { SampleDataSeeder } from './sample-data-seeder.ts';
 
 vi.mock('./sample-data.seed.ts', () => ({
@@ -15,6 +17,10 @@ vi.mock('./sample-data.seed.ts', () => ({
         { id: 'c1', groupId: 'g1', name: 'Groceries', icon: 'tag' },
         { id: 'c2', groupId: 'g2', name: 'Fuel', icon: 'fuel' },
     ],
+    sampleExpenses: [
+        { id: 't1', daysAgo: 2, categoryId: 'c1', amountMinor: 500, description: 'Lunch' },
+        { id: 't2', daysAgo: 0, categoryId: 'c2', amountMinor: 700, description: null },
+    ],
 }));
 
 describe('SampleDataSeeder', () => {
@@ -22,6 +28,7 @@ describe('SampleDataSeeder', () => {
     let db: Mocked<Database>;
     let groups: Mocked<CategoryGroupDrizzleDao>;
     let categories: Mocked<CategoryDrizzleDao>;
+    let transactions: Mocked<TransactionDrizzleDao>;
     let nameKeys: Mocked<NameKeyService>;
     let seeder: SampleDataSeeder;
 
@@ -29,10 +36,15 @@ describe('SampleDataSeeder', () => {
         tx = {} as any;
         db = { transaction: vi.fn((run: (tx: Database) => void) => run(tx)) } as any;
         groups = { insertIfMissing: vi.fn(), findById: vi.fn() } as any;
-        categories = { insertIfMissing: vi.fn() } as any;
+        categories = { insertIfMissing: vi.fn(), findById: vi.fn() } as any;
+        transactions = { insertIfMissing: vi.fn() } as any;
         nameKeys = { toKey: vi.fn() } as any;
         nameKeys.toKey.mockImplementation((name) => `key of ${name}`);
-        seeder = new SampleDataSeeder(db, groups, categories, nameKeys);
+        seeder = new SampleDataSeeder(db, groups, categories, transactions, nameKeys);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
     });
 
     describe('seed', () => {
@@ -59,6 +71,29 @@ describe('SampleDataSeeder', () => {
                         name: 'Groceries',
                         nameKey: 'key of Groceries',
                         icon: 'tag',
+                    });
+                });
+            });
+        });
+
+        describe('GIVEN an expense whose category is live AND one whose category is not', () => {
+            describe('WHEN seeding', () => {
+                it('THEN inserts only the first, dated that many days before today', () => {
+                    vi.useFakeTimers({ now: new Date('2026-03-01T12:00:00.000Z') });
+                    categories.findById.mockImplementation((_db, id) =>
+                        id === 'c1' ? ({ id } as any) : undefined,
+                    );
+
+                    seeder.seed();
+
+                    expect(transactions.insertIfMissing).toHaveBeenCalledExactlyOnceWith(tx, {
+                        id: 't1',
+                        date: '2026-02-27',
+                        amountMinor: 500,
+                        currency: 'COP',
+                        categoryId: 'c1',
+                        paymentMethodId: MAIN_ACCOUNT_ID,
+                        description: 'Lunch',
                     });
                 });
             });

@@ -1,0 +1,7 @@
+export interface PaymentMethod {
+    id: string;
+    name: string;
+    createdAt: string;
+    updatedAt: string;
+    version: number;
+}

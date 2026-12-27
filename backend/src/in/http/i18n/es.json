@@ -29,7 +29,9 @@
         "resources": {
             "path": "No existe nada en {{path}}",
             "category": "La categoría no existe o se eliminó",
-            "category_group": "El grupo no existe o se eliminó"
+            "category_group": "El grupo no existe o se eliminó",
+            "payment_method": "La cuenta no existe o se eliminó",
+            "transaction": "La transacción no existe o se eliminó"
         }
     },
     "REFERENCE_NOT_FOUND": {
@@ -62,6 +64,7 @@
             "maximum": "debe ser como máximo {{limit}}",
             "exclusiveMinimum": "debe ser mayor que {{limit}}",
             "exclusiveMaximum": "debe ser menor que {{limit}}",
+            "multipleOf": "debe ser un múltiplo de {{limit}}",
             "minLength_one": "debe tener al menos {{count}} carácter",
             "minLength_other": "debe tener al menos {{count}} caracteres",
             "maxLength_one": "debe tener como máximo {{count}} carácter",

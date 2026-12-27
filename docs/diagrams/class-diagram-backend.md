@@ -106,6 +106,7 @@ classDiagram
         }
         class TransactionHttpMapper {
             toFilters(query)
+            toPageRequest(query)
             toPageResponse(page)
             toResponse(transaction)
         }
@@ -165,6 +166,7 @@ classDiagram
             <<interface>>
             findPage(filters, page)
             findById(id)
+            isIdTaken(id)
             countByCategory(categoryId)
             create(data)
             update(id, changes)
@@ -200,6 +202,8 @@ classDiagram
         class TransactionRepositoryAdapter
         class TransactionDrizzleMapper {
             toDomain(entity)
+            toRow(data)
+            toRowChanges(changes)
         }
         class TransactionDrizzleDao {
             findPage(db, filters, page)
@@ -394,6 +398,6 @@ classDiagram
 
 - **Every entity's router** implements `HttpRouter`, and **every entity's DAO** extends `SyncTableDrizzleDao`, so reads skip deleted rows and updates set `updated_at` and `version` in one place (NFR-4).
 - **`ApiDocsRouter`** serves the page to try the API, only when `API_DOCS` is on ([decisions/031](../decisions/031-api-docs-page.md)).
-- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows, and **`SampleDataSeeder`** the DAO of every entity that has sample data, plus `NameKeyService`. It only runs when `LOAD_SAMPLE_DATA` is on ([decisions/029](../decisions/029-sample-data-stays-local.md)).
+- **`DrizzleSeeder`** also uses the DAO of every entity that has built-in rows or a default one, and **`SampleDataSeeder`** the DAO of every entity that has sample data, plus `NameKeyService`. It only runs when `LOAD_SAMPLE_DATA` is on ([decisions/029](../decisions/029-sample-data-stays-local.md)).
 - **`fields`** in `AppError` lists the request fields that caused the error ([decisions/030](../decisions/030-domain-errors-name-their-fields.md)).
 - **Not drawn:** `main/`, whose `container.ts` creates all of these, and `EnvParser` in `config/`.

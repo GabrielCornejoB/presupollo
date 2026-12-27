@@ -56,6 +56,11 @@ export abstract class SyncTableDrizzleDao<Table extends SyncTable> {
             .get();
     }
 
+    softDelete(db: Database, id: string): boolean {
+        const changes = { deletedAt: nowUtc() };
+        return this.update(db, id, changes) !== undefined;
+    }
+
     protected notDeleted(condition?: SQL): SQL | undefined {
         return and(isNull(this.table.deletedAt), condition);
     }
