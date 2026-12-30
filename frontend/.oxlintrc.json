@@ -90,7 +90,7 @@
             }
         },
         {
-            "files": ["src/**/*.test.ts"],
+            "files": ["test/**/*.test.ts"],
             "rules": {
                 "typescript/no-explicit-any": "off",
                 "typescript/no-unsafe-argument": "off",

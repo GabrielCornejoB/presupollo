@@ -9,14 +9,14 @@ export default defineConfig({
         proxy: { '/api': 'http://localhost:3000' },
     },
     test: {
-        include: ['src/**/*.test.ts'],
+        include: ['test/**/*.test.ts'],
         restoreMocks: true,
         unstubEnvs: true,
         unstubGlobals: true,
         expect: { requireAssertions: true },
         coverage: {
             include: ['src/**/*.ts'],
-            exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/mocks/**'],
+            exclude: ['src/**/*.d.ts', 'src/mocks/**'],
         },
     },
 });

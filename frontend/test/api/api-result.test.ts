@@ -1,6 +1,5 @@
+import { ApiProblem, fieldErrors, unwrap } from '#api/api-result.ts';
 import { describe, expect, it } from 'vitest';
-
-import { ApiProblem, fieldErrors, unwrap } from './api-result.ts';
 
 const problem = {
     type: 'https://github.com/GabrielCornejoB/presupollo/blob/trunk/docs/api/errors.md#SERVICE_UNAVAILABLE',

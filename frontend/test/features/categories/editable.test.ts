@@ -1,7 +1,6 @@
 import type { components } from '#api/schema.d.ts';
+import { isEditableCategory, isEditableGroup } from '#features/categories/editable.ts';
 import { describe, expect, it } from 'vitest';
-
-import { isEditableCategory, isEditableGroup } from './editable.ts';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];

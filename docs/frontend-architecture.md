@@ -25,6 +25,8 @@ frontend/src/
 
 This is the structure, not a list of every folder. `accounts` only illustrates the naming; the real screens, components and hooks are drawn in [diagrams/class-diagram-frontend.md](diagrams/class-diagram-frontend.md). A shared folder for something new is added next to these when first needed.
 
+Unit tests live in `frontend/test/`, which mirrors `src/`: the tests of `src/lib/changed-fields.ts` are in `test/lib/changed-fields.test.ts`. A folder exists there only once it has a test. Tests import the code through the subpath imports below.
+
 ## Imports
 
 | Folder | May import |

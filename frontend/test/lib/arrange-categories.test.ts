@@ -1,8 +1,7 @@
 import type { components } from '#api/schema.d.ts';
+import { arrangeCategories } from '#lib/arrange-categories.ts';
+import type { BuiltInNames } from '#lib/arrange-categories.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
-
-import { arrangeCategories } from './arrange-categories.ts';
-import type { BuiltInNames } from './arrange-categories.ts';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];

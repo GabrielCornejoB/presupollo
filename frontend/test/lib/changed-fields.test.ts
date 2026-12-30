@@ -1,6 +1,5 @@
+import { changedFields } from '#lib/changed-fields.ts';
 import { describe, expect, it } from 'vitest';
-
-import { changedFields } from './changed-fields.ts';
 
 describe('changedFields', () => {
     describe('GIVEN one edited field', () => {

@@ -1,8 +1,7 @@
+import { selectableColors } from '#lib/group-colors.ts';
+import type { GroupColor } from '#lib/group-colors.ts';
+import { suggestedColor } from '#lib/suggested-color.ts';
 import { describe, expect, it } from 'vitest';
-
-import { selectableColors } from './group-colors.ts';
-import type { GroupColor } from './group-colors.ts';
-import { suggestedColor } from './suggested-color.ts';
 
 describe('suggestedColor', () => {
     describe('GIVEN groups that use some colors', () => {
