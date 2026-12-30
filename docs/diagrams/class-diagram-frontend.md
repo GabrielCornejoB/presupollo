@@ -50,6 +50,7 @@ flowchart LR
 
   subgraph other [features/settings and features/health]
     SETTINGS[SettingsScreen<br/>/settings]
+    LANG[LanguageSwitch]
     HEALTH[HealthScreen<br/>/health]
     UHEALTH([useHealth])
   end
@@ -67,7 +68,6 @@ flowchart LR
       FORMDIALOG[FormDialog<br/>sheet or dialog]
       FORMFIELD[FormField]
       DOT[GroupDot]
-      LANG[LanguageSwitch]
     end
     subgraph api [api]
       UNWRAP[unwrap] --> CLIENT[apiClient]

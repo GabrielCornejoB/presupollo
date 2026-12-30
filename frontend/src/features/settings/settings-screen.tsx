@@ -1,6 +1,7 @@
-import { LanguageSwitch } from '#components/language-switch.tsx';
 import { Screen } from '#components/screen.tsx';
 import { useTranslation } from 'react-i18next';
+
+import { LanguageSwitch } from './components/language-switch.tsx';
 
 export function SettingsScreen() {
     const { t } = useTranslation();
