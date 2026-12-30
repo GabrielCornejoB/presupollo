@@ -8,11 +8,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ColorPicker } from './components/color-picker.tsx';
-import type { EditableGroup } from './editable.ts';
 import { useGroupMutations } from './use-group-mutations.ts';
 import { useRecordForm } from './use-record-form.ts';
 
 type CategoryGroup = components['schemas']['CategoryGroup'];
+
+export type EditableGroup = CategoryGroup & { color: SelectableColor };
+
+/** Only the built-in group is gray, so the check narrows the type to the selectable colors. */
+export function isEditableGroup(group: CategoryGroup): group is EditableGroup {
+    return !group.isSystem && group.color !== 'gray';
+}
 
 interface GroupFormSectionProps {
     group?: EditableGroup | undefined;

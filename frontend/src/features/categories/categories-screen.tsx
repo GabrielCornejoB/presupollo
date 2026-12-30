@@ -16,10 +16,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CategoryFormSection } from './category-form-section.tsx';
+import type { EditableCategory } from './category-form-section.tsx';
 import { GroupCard } from './components/group-card.tsx';
 import { LoadingCategories } from './components/loading-categories.tsx';
-import type { EditableCategory, EditableGroup } from './editable.ts';
 import { GroupFormSection } from './group-form-section.tsx';
+import type { EditableGroup } from './group-form-section.tsx';
 
 type OpenForm =
     { kind: 'category'; category?: EditableCategory } | { kind: 'group'; group?: EditableGroup };

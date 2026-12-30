@@ -16,11 +16,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IconPicker } from './components/icon-picker.tsx';
-import type { EditableCategory } from './editable.ts';
 import { useCategoryMutations } from './use-category-mutations.ts';
 import { useRecordForm } from './use-record-form.ts';
 
+type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
+
+export type EditableCategory = Category & { icon: SelectableIcon };
+
+/** Only the built-in category has this icon, so the check narrows the type to the selectable ones. */
+export function isEditableCategory(category: Category): category is EditableCategory {
+    return !category.isSystem && category.icon !== 'circle_question_mark';
+}
 
 interface CategoryFormSectionProps {
     category?: EditableCategory | undefined;

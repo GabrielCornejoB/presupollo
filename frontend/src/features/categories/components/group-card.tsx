@@ -7,8 +7,10 @@ import { cn } from '#lib/utils.ts';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { isEditableCategory, isEditableGroup } from '../editable.ts';
-import type { EditableCategory, EditableGroup } from '../editable.ts';
+import { isEditableCategory } from '../category-form-section.tsx';
+import type { EditableCategory } from '../category-form-section.tsx';
+import { isEditableGroup } from '../group-form-section.tsx';
+import type { EditableGroup } from '../group-form-section.tsx';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
