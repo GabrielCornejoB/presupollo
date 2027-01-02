@@ -101,6 +101,11 @@ function serverError(request: Request) {
     });
 }
 
+/** The order the API lists records in: as they were created, with the built-in ones last. */
+function builtInLast<T extends NamedRecord>(records: T[]): T[] {
+    return records.toSorted((a, b) => Number(a.isSystem) - Number(b.isSystem));
+}
+
 function applyChanges<T extends NamedRecord>(record: T, changes: Partial<T>): T {
     const updated = Object.assign(record, changes);
     updated.name = updated.name.trim();
@@ -133,7 +138,7 @@ export function createHandlers(scenario: string | null) {
         ),
 
         http.get(`${api}/category-groups`, () =>
-            HttpResponse.json<Schemas['CategoryGroupList']>({ items: groups }),
+            HttpResponse.json<Schemas['CategoryGroupList']>({ items: builtInLast(groups) }),
         ),
 
         http.post<never, Schemas['CreateCategoryGroup']>(
@@ -171,7 +176,7 @@ export function createHandlers(scenario: string | null) {
         ),
 
         http.get(`${api}/categories`, () =>
-            HttpResponse.json<Schemas['CategoryList']>({ items: categories }),
+            HttpResponse.json<Schemas['CategoryList']>({ items: builtInLast(categories) }),
         ),
 
         http.post<never, Schemas['CreateCategory']>(`${api}/categories`, async ({ request }) => {

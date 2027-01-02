@@ -28,7 +28,7 @@ type OpenForm =
     { kind: 'category'; category?: Category } | { kind: 'group'; group?: CategoryGroup };
 
 export function CategoriesScreen() {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const groupsQuery = useCategoryGroups();
     const categoriesQuery = useCategories();
     const [openForm, setOpenForm] = useState<OpenForm | null>(null);
@@ -52,12 +52,10 @@ export function CategoriesScreen() {
         );
     }
 
-    const arranged = arrangeCategories(
-        groupsQuery.data.items,
-        categoriesQuery.data.items,
-        { ungrouped: t('categories.ungrouped'), uncategorized: t('categories.uncategorized') },
-        i18n.language,
-    );
+    const arranged = arrangeCategories(groupsQuery.data.items, categoriesQuery.data.items, {
+        ungrouped: t('categories.ungrouped'),
+        uncategorized: t('categories.uncategorized'),
+    });
     const groups = arranged.map(({ group }) => group);
     const hasOnlyBuiltIn = arranged.every(
         ({ group, categories }) => group.isSystem && categories.every(({ isSystem }) => isSystem),
