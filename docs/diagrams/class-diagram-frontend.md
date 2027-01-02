@@ -76,7 +76,7 @@ flowchart LR
       DOT[GroupDot]
     end
     subgraph api [api]
-      UNWRAP[unwrap] --> CLIENT[apiClient]
+      UNWRAP[unwrap<br/>expectNoContent] --> CLIENT[apiClient]
       CLIENT --> LANGMW[languageMiddleware]
     end
   end
@@ -119,7 +119,7 @@ flowchart LR
 - **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style and suggest a color, and the API mocks in `mocks/`.
 
 ## Hooks
-There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
+There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws, or `expectNoContent` when the answer has no body.
 
 | Hook | Does | Endpoints |
 |---|---|---|
