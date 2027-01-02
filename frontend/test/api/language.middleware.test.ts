@@ -1,6 +1,5 @@
+import { languageMiddleware } from '#api/language.middleware.ts';
 import { describe, expect, it, vi } from 'vitest';
-
-import { languageMiddleware } from './language.middleware.ts';
 
 vi.mock('#i18n/i18n.ts', () => ({ i18n: { language: 'es' } }));
 

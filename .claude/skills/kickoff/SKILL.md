@@ -61,3 +61,5 @@ After a story's PR merges, run from outside its worktree and its Rex session:
 ```
 
 It ends the story's Rex session with everything running in its tabs, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. If it refuses, report why; do not force it.
+
+Then it updates the main checkout with `git pull --ff-only`, if it is on `trunk`. If it can't (another branch, local changes in the way, diverged history), it says why and changes nothing there; the cleanup still counts as done. Pass the reason on to the user.

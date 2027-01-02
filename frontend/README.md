@@ -6,7 +6,8 @@ Needs the Node version in `.nvmrc` (`nvm use`). Run everything from this folder.
 
 ```sh
 npm install
-npm run dev     # start the dev server
+npm run dev         # start the dev server
+npm run dev:mocks   # the same, on mocks: no backend needed
 ```
 
 The dev server proxies `/api` to the API on `localhost:3000`; see the [README](../README.md#run-it-locally) for how to start it.
@@ -18,6 +19,19 @@ The dev server proxies `/api` to the API on `localhost:3000`; see the [README](.
 | `npm test`             | Run the unit tests with coverage (`npm run test:watch` while working)            |
 | `npm run build`        | Build the static bundle into `dist/` (`npm run preview` serves it)               |
 | `npm run generate:api` | Regenerate `src/api/schema.d.ts` from `docs/api/openapi.yaml`; commit the result |
+
+## Mocks
+
+`npm run dev:mocks` answers the API's requests in the browser with [MSW](https://mswjs.io) and sample data. Changes are kept in memory until the page is reloaded. The mocks are in `src/mocks/`, typed with the generated types, and never reach the production build.
+
+Add `?mock=` to a screen's address, such as `/categories?mock=error`, to see one of its states:
+
+| Value        | Shows                        |
+| ------------ | ---------------------------- |
+| `loading`    | Requests that never finish   |
+| `error`      | Every request fails          |
+| `save-error` | Data loads, but saving fails |
+| `empty`      | Only the built-in records    |
 
 ## UI components
 
