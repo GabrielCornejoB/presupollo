@@ -109,7 +109,7 @@ flowchart LR
 - **Inside a feature**, hooks and sections are files next to the screen, and only the other components go in `components/`. The boxes just group them.
 - **A section** is a component that calls its own hooks. The other components only get props and report events.
 - **`useCategories` and `useCategoryGroups` are shared** because expenses only carry IDs, so both features need them, and features never import each other.
-- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style, suggest a color and arrange categories by group, and the API mocks in `mocks/`.
+- **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style and suggest a color, and the API mocks in `mocks/`.
 
 ## Hooks
 There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
@@ -121,8 +121,8 @@ There is no services layer: hooks call the typed `apiClient` through `unwrap`, w
 | `useExpenseMutations()` | Creates, edits and deletes | `POST /transactions`, `PATCH` and `DELETE /transactions/{id}` |
 | `useExpenseFilters()` | Holds the active filters, starting on the current month | None, it only holds state |
 | `usePaymentMethods()` | Gives the form the only account, to send it | `GET /payment-methods` |
-| `useCategories()` | Lists categories | `GET /categories` |
-| `useCategoryGroups()` | Lists groups | `GET /category-groups` |
+| `useCategories()` | Lists categories, with the built-in name translated | `GET /categories` |
+| `useCategoryGroups()` | Lists groups, with the built-in name translated | `GET /category-groups` |
 | `useCategoryMutations()` | Creates, edits and deletes | `POST /categories`, `PATCH` and `DELETE /categories/{id}` |
 | `useGroupMutations()` | Creates, edits and deletes | `POST /category-groups`, `PATCH` and `DELETE /category-groups/{id}` |
 | `useRecordForm(…)` | Holds what the category and group forms share: the name, its errors and saving | None, it gets the mutations |

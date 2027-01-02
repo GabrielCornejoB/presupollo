@@ -11,7 +11,6 @@ import {
 } from '#components/ui/dropdown-menu.tsx';
 import { useCategories } from '#hooks/use-categories.ts';
 import { useCategoryGroups } from '#hooks/use-category-groups.ts';
-import { arrangeCategories } from '#lib/arrange-categories.ts';
 import { Folder, Plus, Tag } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,14 +51,9 @@ export function CategoriesScreen() {
         );
     }
 
-    const arranged = arrangeCategories(groupsQuery.data.items, categoriesQuery.data.items, {
-        ungrouped: t('categories.ungrouped'),
-        uncategorized: t('categories.uncategorized'),
-    });
-    const groups = arranged.map(({ group }) => group);
-    const hasOnlyBuiltIn = arranged.every(
-        ({ group, categories }) => group.isSystem && categories.every(({ isSystem }) => isSystem),
-    );
+    const groups = groupsQuery.data;
+    const categories = categoriesQuery.data;
+    const hasOnlyBuiltIn = [...groups, ...categories].every(({ isSystem }) => isSystem);
     const newCategory = () => setOpenForm({ kind: 'category' });
     const newGroup = () => setOpenForm({ kind: 'group' });
 
@@ -87,11 +81,11 @@ export function CategoriesScreen() {
             )}
 
             <div className="grid items-start md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] md:gap-5">
-                {arranged.map(({ group, categories }) => (
+                {groups.map((group) => (
                     <GroupCard
                         key={group.id}
                         group={group}
-                        categories={categories}
+                        categories={categories.filter(({ groupId }) => groupId === group.id)}
                         onEditGroup={(edited) => setOpenForm({ kind: 'group', group: edited })}
                         onEditCategory={(edited) =>
                             setOpenForm({ kind: 'category', category: edited })
