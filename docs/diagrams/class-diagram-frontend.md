@@ -71,7 +71,7 @@ flowchart LR
       DOT[GroupDot]
     end
     subgraph api [api]
-      UNWRAP[unwrap] --> CLIENT[apiClient]
+      UNWRAP[unwrap<br/>expectNoContent] --> CLIENT[apiClient]
       CLIENT --> LANGMW[languageMiddleware]
     end
   end
@@ -94,7 +94,7 @@ flowchart LR
   CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD
   ICONS --> ICON
   ERROR & FORMDIALOG --> UERROR
-  DELETE --> UIMPACT & UDELCAT & UDELGROUP
+  DELETE --> UIMPACT & UDELCAT & UDELGROUP & UERROR
 
   SETTINGS --> LANG
   HEALTH --> UHEALTH & UERROR
