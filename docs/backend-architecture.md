@@ -91,7 +91,7 @@ Drawn in [diagrams/request-flow.md](diagrams/request-flow.md), with the path err
 ## TypeScript
 
 - Node runs the TypeScript sources directly, so `erasableSyntaxOnly` is on: no `enum` (use unions or `as const`) and no constructor parameter properties.
-- Imports that cross zones use Node subpath imports (`#domain/*`, `#in/*`, `#out/*`, `#config/*`) that point at the files; imports within a zone are relative. There are no barrel `index.ts` files. Tests, which are outside `src/`, always use the subpath imports. Both include the `.ts` extension.
+- Imports that cross zones use Node subpath imports (`#domain/*`, `#in/*`, `#out/*`, `#config/*`) that point at the files; imports within a zone are relative. There are no barrel `index.ts` files. Both include the `.ts` extension. Tests, which are outside `src/`, always use the subpath imports.
 - A method handed to Express as a callback (handler endpoint, middleware `handle`) is an arrow function property, so `this` stays bound.
 
 ## Example
