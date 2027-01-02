@@ -34,8 +34,8 @@ export interface paths {
         };
         /**
          * List every category group
-         * @description Not paginated, built-in records included. The order is not significant: the client sorts,
-         *     because it shows the names of built-in records in the user's language.
+         * @description Not paginated, built-in records included. In the order the records were created, with the
+         *     built-in ones last. Records created at the same instant always come in the same order.
          */
         get: operations['listCategoryGroups'];
         put?: never;
@@ -105,8 +105,8 @@ export interface paths {
         };
         /**
          * List every category
-         * @description Not paginated, built-in records included. The order is not significant: the client sorts,
-         *     because it shows the names of built-in records in the user's language.
+         * @description Not paginated, built-in records included. In the order the records were created, with the
+         *     built-in ones last. Records created at the same instant always come in the same order.
          */
         get: operations['listCategories'];
         put?: never;
