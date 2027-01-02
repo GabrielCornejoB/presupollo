@@ -36,7 +36,7 @@ export function FormDialog(props: FormDialogProps) {
             onOpenChange={(isOpen) => !isOpen && onClose()}
             onOpenChangeComplete={(isOpen) => !isOpen && onClosed()}
         >
-            <DialogContent aria-describedby={undefined}>
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogClose render={<Button variant="secondary" size="icon-xl" />}>

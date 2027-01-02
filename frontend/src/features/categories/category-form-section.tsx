@@ -65,7 +65,12 @@ export function CategoryFormSection({ category, groups, onClosed }: CategoryForm
             onClosed={onClosed}
         >
             <div className="flex gap-4">
-                <IconPicker value={icon} color={group?.color ?? 'gray'} onChange={setIcon} />
+                <IconPicker
+                    value={icon}
+                    color={group?.color ?? 'gray'}
+                    error={errors['icon']}
+                    onChange={setIcon}
+                />
                 <FormField label={t('categories.name')} error={nameError}>
                     <Input
                         value={name}

@@ -22,15 +22,16 @@ import { useTranslation } from 'react-i18next';
 interface IconPickerProps {
     value: SelectableIcon;
     color: GroupColor;
+    error?: string | undefined;
     onChange: (icon: SelectableIcon) => void;
 }
 
-export function IconPicker({ value, color, onChange }: IconPickerProps) {
+export function IconPicker({ value, color, error, onChange }: IconPickerProps) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col items-start gap-1.5">
             <span className="text-sm font-medium" aria-hidden>
                 {t('categories.icon')}
             </span>
@@ -78,6 +79,7 @@ export function IconPicker({ value, color, onChange }: IconPickerProps) {
                     </RadioGroup>
                 </DialogContent>
             </Dialog>
+            {error && <p className="max-w-28 text-sm text-destructive">{error}</p>}
         </div>
     );
 }
