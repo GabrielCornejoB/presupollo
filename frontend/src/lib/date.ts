@@ -29,7 +29,6 @@ function relativeDay(date: string, currentDay: string, language: string): string
     );
 }
 
-/** The heading of a day in a list. */
 export function dayHeading(date: string, currentDay: string, language: string): string {
     const year = date.slice(0, 4) === currentDay.slice(0, 4) ? undefined : 'numeric';
     return (
