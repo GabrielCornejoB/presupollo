@@ -50,7 +50,23 @@
         "name": "Name",
         "nameRequired": "Enter a name",
         "group": "Group",
-        "color": "Color"
+        "color": "Color",
+        "deleteCategory": "Delete category",
+        "deleteGroup": "Delete group"
+    },
+    "delete": {
+        "title": "Delete {{name}}?",
+        "checking": "Checking what this affects…",
+        "category_zero": "No expenses use this category.",
+        "category_one": "<strong>{{count}} expense</strong> will become Uncategorized. Nothing else about it changes.",
+        "category_other": "<strong>{{count}} expenses</strong> will become Uncategorized. Nothing else about them changes.",
+        "group_zero": "This group has no categories.",
+        "group_one": "<strong>{{count}} category</strong> will move to Ungrouped. It keeps its expenses, and you can move it to another group later.",
+        "group_other": "<strong>{{count}} categories</strong> will move to Ungrouped. They keep their expenses, and you can move them to another group later.",
+        "cannotUndo": "You can’t undo this.",
+        "nothingDeleted": "Nothing was deleted.",
+        "confirm": "Delete",
+        "deleting": "Deleting…"
     },
     "colors": {
         "red": "Red",

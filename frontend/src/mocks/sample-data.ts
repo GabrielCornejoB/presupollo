@@ -62,3 +62,14 @@ export const sampleCategories = [
     category(109, 4, 'Going out', 'beer'),
     category(110, 4, 'Restaurants', 'utensils'),
 ];
+
+/** How many expenses use each category, made up until expenses are mocked. The rest have none. */
+export const expenseCounts = new Map([
+    [sampleId(102), 42],
+    [sampleId(103), 1],
+    [sampleId(104), 6],
+    [sampleId(105), 3],
+    [sampleId(108), 17],
+    [sampleId(109), 8],
+    [sampleId(110), 12],
+]);

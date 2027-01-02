@@ -16,7 +16,7 @@ frontend/src/
 │       │   └── use-accounts.ts       hook
 │       └── components/
 │           └── account-card.tsx      component, when needed
-├── api/                 typed API client, schema.d.ts generated from the contract, unwrap, fieldErrors
+├── api/                 typed API client, schema.d.ts generated from the contract, unwrap, expectNoContent, fieldErrors
 ├── components/          shared components; ui/ holds shadcn's
 ├── i18n/                translation setup, one translation file per language
 ├── hooks/               hooks that several features use
@@ -59,7 +59,7 @@ Unit tests live in `frontend/test/`, which mirrors `src/`: the tests of `src/lib
 
 Server data is fetched and cached with TanStack Query ([decisions/018](decisions/018-frontend-server-data.md)).
 
-- **`api/`** holds the one typed client (`openapi-fetch`, generated types in `schema.d.ts`, never edited by hand: `npm run generate:api`) and `unwrap`, which returns a response's data or throws: `ApiProblem` for a Problem Details answer, another error otherwise.
+- **`api/`** holds the one typed client (`openapi-fetch`, generated types in `schema.d.ts`, never edited by hand: `npm run generate:api`) and `unwrap`, which returns a response's data or throws: `ApiProblem` for a Problem Details answer, another error otherwise. `expectNoContent` does the same for the answers with no content, such as the deletes.
 - **Hooks** call `useQuery` or `useMutation` with the client through `unwrap`, and own the query keys.
 - **Errors on screen:** a problem's `title` and `detail` are shown as they come; the UI holds no texts for API errors ([decisions/010](decisions/010-error-message-language.md)), only for when the API can't be reached, which are [translations](#translations). In a form, `fieldErrors` gives the error of each field, shown under it.
 
