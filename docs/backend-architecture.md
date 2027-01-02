@@ -16,7 +16,7 @@ The style is **hexagonal** (ports and adapters). The core, `domain/`, holds the 
 
 - `in/` and `out/` never import each other. Values from `config/` reach them through `main/`.
 - Inside `domain/`, `models`, `ports`, `errors` and `services` never import from `use-cases`.
-- A lint rule run in CI enforces these boundaries, for both `#` imports and relative paths.
+- A lint rule run in CI enforces these boundaries, for both `#` imports and relative paths. The tests of a zone follow them too, except that tests of `domain/` may import packages, such as Vitest.
 
 ```
 backend/src/
@@ -91,7 +91,7 @@ Drawn in [diagrams/request-flow.md](diagrams/request-flow.md), with the path err
 ## TypeScript
 
 - Node runs the TypeScript sources directly, so `erasableSyntaxOnly` is on: no `enum` (use unions or `as const`) and no constructor parameter properties.
-- Imports that cross zones use Node subpath imports (`#domain/*`, `#in/*`, `#out/*`, `#config/*`) that point at the files; imports within a zone are relative. There are no barrel `index.ts` files. Both include the `.ts` extension.
+- Imports that cross zones use Node subpath imports (`#domain/*`, `#in/*`, `#out/*`, `#config/*`) that point at the files; imports within a zone are relative. There are no barrel `index.ts` files. Both include the `.ts` extension. Tests, which are outside `src/`, always use the subpath imports.
 - A method handed to Express as a callback (handler endpoint, middleware `handle`) is an arrow function property, so `this` stays bound.
 
 ## Example
@@ -153,5 +153,7 @@ export class AccountHandler {
 ```
 
 ## Testing
+
+Unit tests live in `backend/test/`, which mirrors `src/`: the tests of `src/domain/use-cases/account.use-case.ts` are in `test/domain/use-cases/account.use-case.test.ts`. A folder exists there only once it has a test.
 
 Which layers get unit tests is in [ci-and-testing.md](ci-and-testing.md#testing); how to write them, in the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). DAOs and request validation have none: the integration tests against a deployment cover them (NFR-14).
