@@ -7,6 +7,7 @@
     },
     "scripts": {
         "dev": "vite",
+        "dev:mocks": "vite --mode mocks",
         "build": "tsc && vite build",
         "preview": "vite preview",
         "check": "prettier --check . && oxlint && tsc",
@@ -39,6 +40,7 @@
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.1",
         "@vitest/coverage-v8": "5.1.2",
+        "msw": "3.0.13",
         "openapi-typescript": "7.13.0",
         "oxlint": "1.97.0",
         "oxlint-tsgolint": "7.0.2009",
@@ -55,6 +57,7 @@
         "#lib/*": "./src/lib/*",
         "#hooks/*": "./src/hooks/*",
         "#i18n/*": "./src/i18n/*",
-        "#api/*": "./src/api/*"
+        "#api/*": "./src/api/*",
+        "#mocks/*": "./src/mocks/*"
     }
 }

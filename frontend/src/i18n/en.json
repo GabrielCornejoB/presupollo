@@ -1,7 +1,21 @@
 {
     "appName": "Presupollo",
-    "home": {
-        "checkApi": "Check the API"
+    "nav": {
+        "label": "Main",
+        "expenses": "Expenses",
+        "categories": "Categories",
+        "settings": "Settings"
+    },
+    "errors": {
+        "unreachableTitle": "The API is not reachable",
+        "unreachableDetail": "Check that the backend is running, then try again.",
+        "tryAgain": "Try again"
+    },
+    "form": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…"
     },
     "health": {
         "title": "Health",
@@ -9,11 +23,97 @@
         "up": "API and database are up",
         "appName": "App",
         "appVersion": "App version",
-        "buildVersion": "Build",
-        "unreachableTitle": "The API is not reachable",
-        "unreachableDetail": "Check that the backend is running, then try again.",
-        "checking": "Checking…",
-        "tryAgain": "Try again"
+        "buildVersion": "Build"
+    },
+    "expenses": {
+        "title": "Expenses",
+        "comingSoon": "Coming soon",
+        "comingSoonDetail": "You will log and find your expenses here."
+    },
+    "categories": {
+        "title": "Categories",
+        "loading": "Loading",
+        "add": "Add category or group",
+        "newCategory": "New category",
+        "newGroup": "New group",
+        "editCategory": "Edit category",
+        "editGroup": "Edit group",
+        "editGroupNamed": "Edit group {{name}}",
+        "builtIn": "Built-in",
+        "ungrouped": "Ungrouped",
+        "uncategorized": "Uncategorized",
+        "emptyGroup": "No categories in this group yet",
+        "emptyTitle": "Create your first categories",
+        "emptyDetail": "Use the + button. Groups like Home or Travel help you keep them in order.",
+        "icon": "Icon",
+        "changeIcon": "Change icon",
+        "name": "Name",
+        "nameRequired": "Enter a name",
+        "group": "Group",
+        "color": "Color"
+    },
+    "colors": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "lime": "Lime",
+        "emerald": "Emerald",
+        "cyan": "Cyan",
+        "blue": "Blue",
+        "violet": "Violet",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink"
+    },
+    "icons": {
+        "tag": "Tag",
+        "shopping_cart": "Shopping cart",
+        "shopping_basket": "Shopping basket",
+        "shopping_bag": "Shopping bag",
+        "utensils": "Cutlery",
+        "coffee": "Coffee",
+        "pizza": "Pizza",
+        "beer": "Beer",
+        "wine": "Wine",
+        "cake": "Cake",
+        "house": "House",
+        "bed": "Bed",
+        "sofa": "Sofa",
+        "lamp": "Lamp",
+        "wrench": "Wrench",
+        "zap": "Lightning bolt",
+        "droplet": "Droplet",
+        "wifi": "Wi-Fi",
+        "smartphone": "Smartphone",
+        "tv": "TV",
+        "car": "Car",
+        "bus": "Bus",
+        "bike": "Bike",
+        "fuel": "Fuel",
+        "plane": "Plane",
+        "train_front": "Train",
+        "luggage": "Luggage",
+        "shirt": "Shirt",
+        "footprints": "Footprints",
+        "scissors": "Scissors",
+        "pill": "Pill",
+        "stethoscope": "Stethoscope",
+        "dumbbell": "Dumbbell",
+        "film": "Film",
+        "gamepad_2": "Game controller",
+        "music": "Music",
+        "ticket": "Ticket",
+        "book_open": "Book",
+        "graduation_cap": "Graduation cap",
+        "gift": "Gift",
+        "paw_print": "Paw print",
+        "baby": "Baby",
+        "briefcase": "Briefcase",
+        "landmark": "Bank",
+        "receipt": "Receipt"
+    },
+    "settings": {
+        "title": "Settings",
+        "languageHint": "Used in the whole app and remembered on this device."
     },
     "language": {
         "label": "Language",

@@ -30,9 +30,13 @@ isIdTaken(id: string): Promise<boolean>;
 - [ ] No file, class, wrapper or component that only passes something along or is used once for a few lines. The architecture docs listing a kind of file is not a reason to create it (decisions 019 and 021). In the backend, a repository adapter and a DAO per entity are always there, even if they pass through.
 - [ ] No long hand-written guard or parser where the generated types, a library already installed or a short check does the job.
 - [ ] No field, option or parameter that can only ever have one value.
+- [ ] No function, type or test that only repeats what a field already says, such as an "is it editable" check next to `isSystem`.
+- [ ] An abstraction is worth it: it removes more than it adds, and someone new to it understands it by reading it once. Generics are fine in something small, such as `changedFields`. A hook or class that needs generics, hand-written types for a library and a create or edit switch to save a few lines is not: repeat the lines.
 
 ### Logic in its place
-- [ ] The same logic isn't written in two use cases, handlers or components. Shared domain logic goes in a domain service, and the callers only call it.
+- [ ] The same business rule, or logic that must stay equal everywhere, isn't written in two use cases, handlers or components. Shared domain logic goes in a domain service, and the callers only call it. A few similar lines of form state or layout may repeat (see *Simplicity*).
+- [ ] Frontend code starts in the feature that uses it, helpers included. It is in `lib/`, `hooks/` or `components/` only when another feature, the mocks or a story of the current epic needs it too.
+- [ ] The API decides the order of a list, and the frontend shows it as it comes. If the order is wrong, the contract changes.
 - [ ] Only valid requests reach `domain/`: checking the shape of a request, and its errors, stay in `in/`.
 - [ ] A domain error class holds its own ID, status and data; callers pass only what it can't know. Its texts are in the language files.
 - [ ] No `.logic.ts` files: the logic goes in the module that uses it or one named for what it holds.

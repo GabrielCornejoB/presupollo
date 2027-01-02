@@ -1,29 +1,24 @@
 import { Link } from '@tanstack/react-router';
-import { ApiProblem } from '#api/api-result.ts';
 import { Alert, AlertDescription, AlertTitle } from '#components/ui/alert.tsx';
 import { Button } from '#components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '#components/ui/card.tsx';
 import { Skeleton } from '#components/ui/skeleton.tsx';
+import { useErrorText } from '#hooks/use-error-text.ts';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { useHealth } from './use-health.ts';
+import { useHealth } from './hooks/use-health.ts';
 
 export function HealthScreen() {
     const { t } = useTranslation();
+    const errorText = useErrorText();
     const { data, error, isPending, isFetching, refetch } = useHealth();
 
     function content() {
         if (isPending) return <Skeleton className="h-40 w-full rounded-xl" />;
 
         if (error) {
-            const { title, detail } =
-                error instanceof ApiProblem
-                    ? error.problem
-                    : {
-                          title: t('health.unreachableTitle'),
-                          detail: t('health.unreachableDetail'),
-                      };
+            const { title, detail } = errorText(error);
             return (
                 <div className="flex flex-col gap-4">
                     <Alert variant="destructive">
@@ -31,13 +26,8 @@ export function HealthScreen() {
                         <AlertTitle>{title}</AlertTitle>
                         <AlertDescription>{detail}</AlertDescription>
                     </Alert>
-                    <Button
-                        size="lg"
-                        className="w-full"
-                        disabled={isFetching}
-                        onClick={() => void refetch()}
-                    >
-                        {isFetching ? t('health.checking') : t('health.tryAgain')}
+                    <Button size="lg" className="w-full" onClick={() => void refetch()}>
+                        {t('errors.tryAgain')}
                     </Button>
                 </div>
             );

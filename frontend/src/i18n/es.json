@@ -1,7 +1,21 @@
 {
     "appName": "Presupollo",
-    "home": {
-        "checkApi": "Probar la API"
+    "nav": {
+        "label": "Principal",
+        "expenses": "Gastos",
+        "categories": "Categorías",
+        "settings": "Ajustes"
+    },
+    "errors": {
+        "unreachableTitle": "No se puede conectar con la API",
+        "unreachableDetail": "Revisa que el backend esté en ejecución y vuelve a intentarlo.",
+        "tryAgain": "Reintentar"
+    },
+    "form": {
+        "close": "Cerrar",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "saving": "Guardando…"
     },
     "health": {
         "title": "Estado",
@@ -9,11 +23,97 @@
         "up": "La API y la base de datos funcionan",
         "appName": "Aplicación",
         "appVersion": "Versión de la aplicación",
-        "buildVersion": "Compilación",
-        "unreachableTitle": "No se puede conectar con la API",
-        "unreachableDetail": "Revisa que el backend esté en ejecución y vuelve a intentarlo.",
-        "checking": "Comprobando…",
-        "tryAgain": "Reintentar"
+        "buildVersion": "Compilación"
+    },
+    "expenses": {
+        "title": "Gastos",
+        "comingSoon": "Muy pronto",
+        "comingSoonDetail": "Aquí podrás registrar y encontrar tus gastos."
+    },
+    "categories": {
+        "title": "Categorías",
+        "loading": "Cargando",
+        "add": "Agregar categoría o grupo",
+        "newCategory": "Nueva categoría",
+        "newGroup": "Nuevo grupo",
+        "editCategory": "Editar categoría",
+        "editGroup": "Editar grupo",
+        "editGroupNamed": "Editar grupo {{name}}",
+        "builtIn": "Predefinido",
+        "ungrouped": "Sin grupo",
+        "uncategorized": "Sin categoría",
+        "emptyGroup": "Este grupo aún no tiene categorías",
+        "emptyTitle": "Crea tus primeras categorías",
+        "emptyDetail": "Usa el botón +. Grupos como Hogar o Viajes te ayudan a mantenerlas en orden.",
+        "icon": "Ícono",
+        "changeIcon": "Cambiar ícono",
+        "name": "Nombre",
+        "nameRequired": "Escribe un nombre",
+        "group": "Grupo",
+        "color": "Color"
+    },
+    "colors": {
+        "red": "Rojo",
+        "orange": "Naranja",
+        "amber": "Ámbar",
+        "lime": "Lima",
+        "emerald": "Esmeralda",
+        "cyan": "Cian",
+        "blue": "Azul",
+        "violet": "Violeta",
+        "fuchsia": "Fucsia",
+        "pink": "Rosa"
+    },
+    "icons": {
+        "tag": "Etiqueta",
+        "shopping_cart": "Carrito de compras",
+        "shopping_basket": "Canasta",
+        "shopping_bag": "Bolsa de compras",
+        "utensils": "Cubiertos",
+        "coffee": "Café",
+        "pizza": "Pizza",
+        "beer": "Cerveza",
+        "wine": "Vino",
+        "cake": "Pastel",
+        "house": "Casa",
+        "bed": "Cama",
+        "sofa": "Sofá",
+        "lamp": "Lámpara",
+        "wrench": "Llave inglesa",
+        "zap": "Rayo",
+        "droplet": "Gota",
+        "wifi": "Wifi",
+        "smartphone": "Celular",
+        "tv": "Televisor",
+        "car": "Carro",
+        "bus": "Bus",
+        "bike": "Bicicleta",
+        "fuel": "Gasolina",
+        "plane": "Avión",
+        "train_front": "Tren",
+        "luggage": "Equipaje",
+        "shirt": "Camiseta",
+        "footprints": "Huellas",
+        "scissors": "Tijeras",
+        "pill": "Pastilla",
+        "stethoscope": "Estetoscopio",
+        "dumbbell": "Pesa",
+        "film": "Película",
+        "gamepad_2": "Videojuegos",
+        "music": "Música",
+        "ticket": "Boleta",
+        "book_open": "Libro",
+        "graduation_cap": "Birrete",
+        "gift": "Regalo",
+        "paw_print": "Mascota",
+        "baby": "Bebé",
+        "briefcase": "Maletín",
+        "landmark": "Banco",
+        "receipt": "Recibo"
+    },
+    "settings": {
+        "title": "Ajustes",
+        "languageHint": "Se usa en toda la app y se recuerda en este dispositivo."
     },
     "language": {
         "label": "Idioma",

@@ -3,10 +3,11 @@
 #
 #   kickoff.sh list <epic>                        open, unblocked stories of an epic as JSON
 #   kickoff.sh launch <issue> <model> [mode]      worktree + branch + Rex session with a claude and a cli tab
-#   kickoff.sh cleanup <issue>                    end the Rex session, remove the worktree and local branch
+#   kickoff.sh cleanup <issue>                    end the Rex session, remove the worktree and local branch, update trunk
 #
 # <epic> is a roadmap ID (E8) or an issue number (4). [mode] is a claude permission mode, e.g. plan.
 # launch resumes a story whose branch or worktree already exists, and merges trunk into it first.
+# cleanup then pulls the main checkout (fast-forward only) if it is on trunk; if it can't, it says why.
 # Issues labelled mode:pair get the pair-story-worker agent, the rest story-worker.
 set -euo pipefail
 
@@ -131,6 +132,20 @@ cmd_launch() {
     --arg model "$model" --arg agent "$agent" '$ARGS.named'
 }
 
+update_main_checkout() {
+  local main_checkout current output
+  main_checkout="$(git -C "$repo_root" worktree list --porcelain | sed -n '1s/^worktree //p')"
+  current="$(git -C "$main_checkout" symbolic-ref --quiet --short HEAD || echo 'a detached HEAD')"
+  if [[ "$current" != "$base_branch" ]]; then
+    echo "${base_branch} not updated: ${main_checkout} is on ${current}"
+  elif output="$(git -C "$main_checkout" pull --ff-only --quiet 2>&1)"; then
+    echo "updated ${base_branch} to $(git -C "$main_checkout" log -1 --format='%h %s')"
+  else
+    echo "${base_branch} not updated: git pull --ff-only failed in ${main_checkout}:"
+    echo "$output"
+  fi
+}
+
 cmd_cleanup() {
   local number="$1" branch head worktree session
   branch="$(git -C "$repo_root" for-each-ref --format='%(refname:short)' "refs/heads/feature/${number}-*")"
@@ -158,6 +173,7 @@ cmd_cleanup() {
   [[ -z "$worktree" ]] || git -C "$repo_root" worktree remove "$worktree"
   git -C "$repo_root" branch --quiet -D "$branch"
   echo "cleaned up #${number} (${branch})"
+  update_main_checkout
 }
 
 case "${1:-}" in
