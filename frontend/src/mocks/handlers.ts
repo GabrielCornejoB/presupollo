@@ -2,7 +2,8 @@ import type { components } from '#api/schema.d.ts';
 import { suggestedColor } from '#lib/suggested-color.ts';
 import { delay, http, HttpResponse } from 'msw';
 
-import { problemResponse } from './problems.ts';
+import { createExpenseHandlers } from './expense-handlers.ts';
+import { problemResponse, serverError } from './problems.ts';
 import {
     builtInCategories,
     builtInGroups,
@@ -94,13 +95,6 @@ function recordProblem(request: Request, record: NamedRecord | undefined) {
     return null;
 }
 
-function serverError(request: Request) {
-    return problemResponse(request, 'INTERNAL_ERROR', {
-        en: 'The server could not handle the request. Try again later.',
-        es: 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.',
-    });
-}
-
 /** The order the API lists records in: as they were created, with the built-in ones last. */
 function builtInLast<T extends NamedRecord>(records: T[]): T[] {
     return records.toSorted((a, b) => Number(a.isSystem) - Number(b.isSystem));
@@ -117,6 +111,8 @@ function applyChanges<T extends NamedRecord>(record: T, changes: Partial<T>): T 
 export function createHandlers(scenario: string | null) {
     const groups = structuredClone(scenario === 'empty' ? builtInGroups : sampleGroups);
     const categories = structuredClone(scenario === 'empty' ? builtInCategories : sampleCategories);
+
+    const expenseHandlers = createExpenseHandlers(scenario, categories);
 
     return [
         http.all(`${api}/*`, async ({ request }) => {
@@ -215,5 +211,7 @@ export function createHandlers(scenario: string | null) {
                 return HttpResponse.json(applyChanges(category!, changes));
             },
         ),
+
+        ...expenseHandlers,
     ];
 }

@@ -18,13 +18,23 @@ interface ClientResult<T> {
     response: Response;
 }
 
-export async function unwrap<T>(request: Promise<ClientResult<T>>): Promise<T> {
-    const { data, error, response } = await request;
-    if (response.ok && data !== undefined) return data;
+function toError({ error, response }: ClientResult<unknown>): Error {
     if (error && response.headers.get('content-type')?.startsWith('application/problem+json')) {
-        throw new ApiProblem(error);
+        return new ApiProblem(error);
     }
-    throw new Error(`The API answered ${response.status}`);
+    return new Error(`The API answered ${response.status}`);
+}
+
+export async function unwrap<T>(request: Promise<ClientResult<T>>): Promise<T> {
+    const result = await request;
+    if (result.response.ok && result.data !== undefined) return result.data;
+    throw toError(result);
+}
+
+/** For a request answered without a body, such as a `DELETE`. */
+export async function expectNoContent(request: Promise<ClientResult<unknown>>): Promise<void> {
+    const result = await request;
+    if (!result.response.ok) throw toError(result);
 }
 
 /** Maps each field of the request body, such as `name` or `amount/amountMinor`, to its error. */

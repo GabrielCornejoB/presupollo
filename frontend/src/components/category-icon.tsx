@@ -7,8 +7,14 @@ import { cn } from '#lib/utils.ts';
 interface CategoryIconProps {
     icon: CategoryIconName;
     color: GroupColor;
-    size?: 'default' | 'lg';
+    size?: keyof typeof sizes;
 }
+
+const sizes = {
+    sm: { box: 'size-7 rounded-lg', icon: 'size-4' },
+    default: { box: 'size-9 rounded-[11px]', icon: 'size-4.5' },
+    lg: { box: 'size-12 rounded-[14px]', icon: 'size-6' },
+};
 
 export function CategoryIcon({ icon, color, size = 'default' }: CategoryIconProps) {
     const Icon = iconComponents[icon];
@@ -17,11 +23,11 @@ export function CategoryIcon({ icon, color, size = 'default' }: CategoryIconProp
         <span
             className={cn(
                 'flex shrink-0 items-center justify-center text-neutral-800',
-                size === 'lg' ? 'size-12 rounded-[14px]' : 'size-9 rounded-[11px]',
+                sizes[size].box,
                 colorClasses[color],
             )}
         >
-            <Icon className={size === 'lg' ? 'size-6' : 'size-4.5'} aria-hidden />
+            <Icon className={sizes[size].icon} aria-hidden />
         </span>
     );
 }

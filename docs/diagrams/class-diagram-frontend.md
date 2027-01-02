@@ -18,7 +18,11 @@ flowchart LR
     subgraph expensesC [components]
       ROW[ExpenseRow]
       FILTERS[ExpenseFilters]
+      AMOUNT[AmountField]
+      DATE[DateField]
       PICKER[CategoryPicker]
+      MORE[LoadMore]
+      LOADINGEXP[LoadingExpenses]
     end
     subgraph expensesH [hooks]
       UFILTERS([useExpenseFilters])
@@ -68,10 +72,11 @@ flowchart LR
       ERROR[ErrorState]
       FORMDIALOG[FormDialog<br/>sheet or dialog]
       FORMFIELD[FormField]
+      CONFIRM[ConfirmDeleteDialog]
       DOT[GroupDot]
     end
     subgraph api [api]
-      UNWRAP[unwrap] --> CLIENT[apiClient]
+      UNWRAP[unwrap<br/>expectNoContent] --> CLIENT[apiClient]
       CLIENT --> LANGMW[languageMiddleware]
     end
   end
@@ -79,8 +84,9 @@ flowchart LR
   LAYOUT --> LIST & FORM & CATS & SETTINGS
   ROUTER --> HEALTH
 
-  LIST --> ROW & FILTERS & UFILTERS & UEXPENSES
-  FORM --> PICKER & UEXPENSE & UEXPMUT & UPAY
+  LIST --> ROW & FILTERS & MORE & LOADINGEXP & UFILTERS & UEXPENSES
+  FORM --> AMOUNT & PICKER & DATE & UEXPENSE & UEXPMUT & UPAY
+  FORM --> FORMDIALOG & FORMFIELD & CONFIRM & ERROR
   LIST & FORM --> UCATS & UGROUPS
   LIST --> ERROR
   ROW & FILTERS & PICKER --> ICON
@@ -93,7 +99,7 @@ flowchart LR
   GROUPFORM --> COLORS & USAVEGROUP
   CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD
   ICONS --> ICON
-  ERROR & FORMDIALOG --> UERROR
+  ERROR & FORMDIALOG & CONFIRM --> UERROR
   DELETE --> UIMPACT & UDELCAT & UDELGROUP
 
   SETTINGS --> LANG
@@ -113,7 +119,7 @@ flowchart LR
 - **Not drawn:** the shadcn components in `components/ui/`, the texts in `i18n/`, the helpers in `lib/` that format amounts and dates, give each color name its style and suggest a color, and the API mocks in `mocks/`.
 
 ## Hooks
-There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws.
+There is no services layer: hooks call the typed `apiClient` through `unwrap`, which returns the data or throws, or `expectNoContent` when the answer has no body.
 
 | Hook | Does | Endpoints |
 |---|---|---|

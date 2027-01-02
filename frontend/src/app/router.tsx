@@ -6,6 +6,7 @@ import {
     redirect,
 } from '@tanstack/react-router';
 import { CategoriesScreen } from '#features/categories/categories-screen.tsx';
+import { ExpenseFormScreen } from '#features/expenses/expense-form-screen.tsx';
 import { ExpenseListScreen } from '#features/expenses/expense-list-screen.tsx';
 import { HealthScreen } from '#features/health/health-screen.tsx';
 import { SettingsScreen } from '#features/settings/settings-screen.tsx';
@@ -17,7 +18,7 @@ const rootRoute = createRootRoute({ component: Outlet });
 const homeRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/',
-    beforeLoad: () => redirect({ to: '/categories', replace: true, throw: true }),
+    beforeLoad: () => redirect({ to: '/expenses', replace: true, throw: true }),
 });
 
 const layoutRoute = createRoute({
@@ -30,6 +31,18 @@ const expensesRoute = createRoute({
     getParentRoute: () => layoutRoute,
     path: '/expenses',
     component: ExpenseListScreen,
+});
+
+const newExpenseRoute = createRoute({
+    getParentRoute: () => expensesRoute,
+    path: '/new',
+    component: ExpenseFormScreen,
+});
+
+const editExpenseRoute = createRoute({
+    getParentRoute: () => expensesRoute,
+    path: '/$expenseId',
+    component: ExpenseFormScreen,
 });
 
 const categoriesRoute = createRoute({
@@ -53,7 +66,11 @@ const healthRoute = createRoute({
 export const router = createRouter({
     routeTree: rootRoute.addChildren([
         homeRoute,
-        layoutRoute.addChildren([expensesRoute, categoriesRoute, settingsRoute]),
+        layoutRoute.addChildren([
+            expensesRoute.addChildren([newExpenseRoute, editExpenseRoute]),
+            categoriesRoute,
+            settingsRoute,
+        ]),
         healthRoute,
     ]),
 });

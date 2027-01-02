@@ -15,7 +15,9 @@
         "close": "Cerrar",
         "cancel": "Cancelar",
         "save": "Guardar",
-        "saving": "Guardando…"
+        "saving": "Guardando…",
+        "delete": "Eliminar",
+        "deleting": "Eliminando…"
     },
     "health": {
         "title": "Estado",
@@ -27,8 +29,27 @@
     },
     "expenses": {
         "title": "Gastos",
-        "comingSoon": "Muy pronto",
-        "comingSoonDetail": "Aquí podrás registrar y encontrar tus gastos."
+        "add": "Agregar gasto",
+        "new": "Nuevo gasto",
+        "edit": "Editar gasto",
+        "amount": "Valor",
+        "category": "Categoría",
+        "date": "Fecha",
+        "description": "Descripción (opcional)",
+        "descriptionPlaceholder": "¿Para qué fue?",
+        "amountRequired": "Escribe un valor mayor que cero",
+        "chooseCategory": "Elige una categoría",
+        "chooseDate": "Elige una fecha",
+        "searchCategories": "Buscar categorías",
+        "noCategories": "Ninguna categoría coincide",
+        "emptyTitle": "Aún no hay gastos",
+        "emptyPhone": "Agrega el primero con el botón +.",
+        "emptyDesktop": "Agrega el primero para verlo aquí.",
+        "loading": "Cargando",
+        "loadingMore": "Cargando más…",
+        "loadMoreFailed": "No se pudieron cargar más gastos",
+        "deleteTitle": "¿Eliminar este gasto?",
+        "deleteDetail": "{{name}}, {{amount}}. No se puede deshacer."
     },
     "categories": {
         "title": "Categorías",

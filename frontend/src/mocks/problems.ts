@@ -33,6 +33,13 @@ const problems = {
             es: 'Los registros predefinidos no se pueden cambiar',
         },
     },
+    ID_ALREADY_EXISTS: {
+        status: 409,
+        title: {
+            en: 'A resource with this ID already exists',
+            es: 'Ya existe un recurso con este ID',
+        },
+    },
     REFERENCE_NOT_FOUND: {
         status: 422,
         title: {
@@ -66,5 +73,12 @@ export function problemResponse(
     return HttpResponse.json(body, {
         status,
         headers: { 'Content-Type': 'application/problem+json', 'Content-Language': language },
+    });
+}
+
+export function serverError(request: Request) {
+    return problemResponse(request, 'INTERNAL_ERROR', {
+        en: 'The server could not handle the request. Try again later.',
+        es: 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.',
     });
 }
