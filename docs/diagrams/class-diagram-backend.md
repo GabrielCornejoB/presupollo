@@ -181,6 +181,7 @@ classDiagram
             toDomain(entity)
         }
         class CategoryGroupDrizzleDao {
+            findAll(db)
             findByNameKey(db, nameKey)
         }
         class CategoryRepositoryAdapter
@@ -188,6 +189,7 @@ classDiagram
             toDomain(entity)
         }
         class CategoryDrizzleDao {
+            findAll(db)
             findByNameKey(db, nameKey)
             countByGroup(db, groupId)
             moveToGroup(db, fromId, toId)
