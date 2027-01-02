@@ -9,7 +9,7 @@ Judge what the app does against what was asked, not against how it was written.
 
 ## 1. Plan
 
-1. Read the story and its comments (`gh issue view <n> --comments`), then its epic (`gh api repos/{owner}/{repo}/issues/<n>/parent`).
+1. Read the story and its comments (`gh issue view <n> --json title,body,comments`), then its epic (`gh api repos/{owner}/{repo}/issues/<n>/parent`).
 2. Read what says how the group must behave: the acceptance criteria of its feature stories, the requirement IDs, `docs/api/openapi.yaml`, `docs/api/errors.md`, the mockups on the design issues and the decision records they point to.
 3. Write the scenarios, each with its steps and expected result:
    - happy paths, one per thing a user can do;

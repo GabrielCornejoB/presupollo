@@ -78,7 +78,9 @@ function nameKey(name: string): string {
     return name.trim().replaceAll(/\s+/g, ' ').normalize('NFC').toLowerCase();
 }
 
-function nameProblem(request: Request, kind: Kind, name: string, others: NamedRecord[]) {
+/** The backend checks this against the contract, before it looks at any record. */
+function invalidNameProblem(request: Request, name: string | undefined) {
+    if (name === undefined) return null;
     const invalid = invalidNameText(name);
     if (invalid) {
         const detail = { en: '1 field is not valid', es: '1 campo no es válido' };
@@ -86,6 +88,16 @@ function nameProblem(request: Request, kind: Kind, name: string, others: NamedRe
             { pointer: '#/name', detail: invalid },
         ]);
     }
+    return null;
+}
+
+function takenNameProblem(
+    request: Request,
+    kind: Kind,
+    name: string | undefined,
+    others: NamedRecord[],
+) {
+    if (name === undefined) return null;
     if (others.some((other) => nameKey(other.name) === nameKey(name))) {
         const detail = nameTaken[kind];
         return problemResponse(request, 'NAME_ALREADY_EXISTS', detail, [
@@ -93,6 +105,14 @@ function nameProblem(request: Request, kind: Kind, name: string, others: NamedRe
         ]);
     }
     return null;
+}
+
+function idProblem(request: Request, id: string | undefined, records: NamedRecord[]) {
+    if (!records.some((record) => record.id === id)) return null;
+    return problemResponse(request, 'ID_ALREADY_EXISTS', {
+        en: `The ID ${id} is already in use`,
+        es: `El ID ${id} ya está en uso`,
+    });
 }
 
 function groupProblem(request: Request, groupId: string, groups: NamedRecord[]) {
@@ -160,7 +180,10 @@ export function createHandlers(scenario: string | null) {
             `${api}/category-groups`,
             async ({ request }) => {
                 const body = await request.clone().json();
-                const problem = nameProblem(request, 'group', body.name, groups);
+                const problem =
+                    invalidNameProblem(request, body.name) ??
+                    idProblem(request, body.id, groups) ??
+                    takenNameProblem(request, 'group', body.name, groups);
                 if (problem) return problem;
 
                 const created: Schemas['CategoryGroup'] = {
@@ -180,10 +203,9 @@ export function createHandlers(scenario: string | null) {
                 const group = groups.find(({ id }) => id === params.id);
                 const others = groups.filter(({ id }) => id !== params.id);
                 const problem =
+                    invalidNameProblem(request, changes.name) ??
                     recordProblem(request, 'group', group) ??
-                    (changes.name === undefined
-                        ? null
-                        : nameProblem(request, 'group', changes.name, others));
+                    takenNameProblem(request, 'group', changes.name, others);
                 if (problem) return problem;
 
                 return HttpResponse.json(applyChanges(group!, changes));
@@ -197,7 +219,9 @@ export function createHandlers(scenario: string | null) {
         http.post<never, Schemas['CreateCategory']>(`${api}/categories`, async ({ request }) => {
             const body = await request.clone().json();
             const problem =
-                nameProblem(request, 'category', body.name, categories) ??
+                invalidNameProblem(request, body.name) ??
+                idProblem(request, body.id, categories) ??
+                takenNameProblem(request, 'category', body.name, categories) ??
                 groupProblem(request, body.groupId, groups);
             if (problem) return problem;
 
@@ -218,10 +242,9 @@ export function createHandlers(scenario: string | null) {
                 const category = categories.find(({ id }) => id === params.id);
                 const others = categories.filter(({ id }) => id !== params.id);
                 const problem =
+                    invalidNameProblem(request, changes.name) ??
                     recordProblem(request, 'category', category) ??
-                    (changes.name === undefined
-                        ? null
-                        : nameProblem(request, 'category', changes.name, others)) ??
+                    takenNameProblem(request, 'category', changes.name, others) ??
                     (changes.groupId === undefined
                         ? null
                         : groupProblem(request, changes.groupId, groups));
