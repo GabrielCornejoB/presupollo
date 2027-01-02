@@ -18,7 +18,6 @@ interface FormDialogProps {
     error: Error | null;
     isSaving: boolean;
     children: ReactNode;
-    /** The button that asks to delete the record being edited. */
     deleteAction?: { label: string; onClick: () => void } | undefined;
     onSubmit: () => void;
     onClose: () => void;
