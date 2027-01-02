@@ -33,7 +33,7 @@ The UI is at <http://localhost:5173>. The API is at <http://localhost:3000>, and
 With `docker compose up` running, open <http://localhost:3000/docs>. It lists every endpoint in the [contract](docs/api/openapi.yaml), and *Test* sends real requests to your local backend and its database. Endpoints that aren't built yet answer `NOT_FOUND`. Error texts come in English; add an `Accept-Language: es` header to a request to see them in Spanish. The page needs internet, and only exists locally ([decisions/031](docs/decisions/031-api-docs-page.md)).
 
 ### Sample data
-`docker compose up` also loads sample categories, groups and about 70 expenses over the last three months, so there is something to test with. The expenses are dated from the day they are first loaded ([decisions/033](docs/decisions/033-sample-expense-dates.md)). Loading them again keeps your changes: what you edited stays edited, and what you deleted stays deleted.
+`docker compose up` also loads sample categories, groups and about 70 expenses over the last three months, so there is something to test with. The expenses are dated from the day they are first loaded ([decisions/034](docs/decisions/034-sample-expense-dates.md)). Loading them again keeps your changes: what you edited stays edited, and what you deleted stays deleted.
 
 To reset them, delete the database and start again. **This deletes everything in the local database**, not only the sample data:
 

@@ -1,4 +1,4 @@
-# 033 — Sample expense dates follow the day they are loaded
+# 034 — Sample expense dates follow the day they are loaded
 
 - **Status:** decided
 - **Date:** 2026-12-26
