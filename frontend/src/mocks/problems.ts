@@ -75,3 +75,10 @@ export function problemResponse(
         headers: { 'Content-Type': 'application/problem+json', 'Content-Language': language },
     });
 }
+
+export function serverError(request: Request) {
+    return problemResponse(request, 'INTERNAL_ERROR', {
+        en: 'The server could not handle the request. Try again later.',
+        es: 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.',
+    });
+}

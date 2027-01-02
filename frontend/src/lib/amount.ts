@@ -1,9 +1,7 @@
+import { localeOf } from './locale.ts';
+
 /** As many whole pesos as `amountMinor` can hold without losing precision. */
 const MAX_DIGITS = 13;
-
-function localeOf(language: string): string {
-    return language === 'es' ? 'es-CO' : 'en-US';
-}
 
 /** Keeps the digits of what was typed, which are whole pesos. */
 export function toDigits(text: string): string {

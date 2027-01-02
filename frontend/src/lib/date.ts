@@ -1,3 +1,5 @@
+import { localeOf } from './locale.ts';
+
 const DAY_IN_MS = 86_400_000;
 
 /** Today as `YYYY-MM-DD` on the device, which is the day the user is living. */
@@ -16,8 +18,9 @@ function capitalize(text: string): string {
 }
 
 function format(date: string, language: string, options: Intl.DateTimeFormatOptions): string {
-    const locale = language === 'es' ? 'es-CO' : 'en-US';
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
+    return new Intl.DateTimeFormat(localeOf(language), { ...options, timeZone: 'UTC' }).format(
+        new Date(date),
+    );
 }
 
 /** "Today" or "Yesterday", in the given language, or null for any other day. */

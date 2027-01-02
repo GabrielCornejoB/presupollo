@@ -1,7 +1,7 @@
 import type { components } from '#api/schema.d.ts';
 import { http, HttpResponse } from 'msw';
 
-import { problemResponse } from './problems.ts';
+import { problemResponse, serverError } from './problems.ts';
 import { newRecord } from './sample-data.ts';
 import { sampleExpenses, samplePaymentMethods } from './sample-expenses.ts';
 
@@ -59,10 +59,7 @@ export function createExpenseHandlers(scenario: string | null, categories: { id:
             const query = new URL(request.url).searchParams;
             const page = query.get('page');
             if (page && scenario === 'more-error') {
-                return problemResponse(request, 'INTERNAL_ERROR', {
-                    en: 'The server could not handle the request. Try again later.',
-                    es: 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.',
-                });
+                return serverError(request);
             }
             const size = Number(query.get('pageSize') ?? DEFAULT_PAGE_SIZE);
             const sorted = expenses.toSorted(newestFirst);

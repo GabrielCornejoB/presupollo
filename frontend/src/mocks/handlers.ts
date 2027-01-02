@@ -3,7 +3,7 @@ import { suggestedColor } from '#lib/suggested-color.ts';
 import { delay, http, HttpResponse } from 'msw';
 
 import { createExpenseHandlers } from './expense-handlers.ts';
-import { problemResponse } from './problems.ts';
+import { problemResponse, serverError } from './problems.ts';
 import {
     builtInCategories,
     builtInGroups,
@@ -93,13 +93,6 @@ function recordProblem(request: Request, record: NamedRecord | undefined) {
         });
     }
     return null;
-}
-
-function serverError(request: Request) {
-    return problemResponse(request, 'INTERNAL_ERROR', {
-        en: 'The server could not handle the request. Try again later.',
-        es: 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.',
-    });
 }
 
 /** The order the API lists records in: as they were created, with the built-in ones last. */
