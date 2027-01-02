@@ -5,7 +5,7 @@ type CategoryGroup = components['schemas']['CategoryGroup'];
 
 const createdAt = '2026-12-22T14:03:00.000Z';
 
-function sampleId(number: number): string {
+export function sampleId(number: number): string {
     return `01938a2e-7c4b-7000-8000-${String(number).padStart(12, '0')}`;
 }
 

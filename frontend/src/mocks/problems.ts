@@ -33,6 +33,13 @@ const problems = {
             es: 'Los registros predefinidos no se pueden cambiar',
         },
     },
+    ID_ALREADY_EXISTS: {
+        status: 409,
+        title: {
+            en: 'A resource with this ID already exists',
+            es: 'Ya existe un recurso con este ID',
+        },
+    },
     REFERENCE_NOT_FOUND: {
         status: 422,
         title: {

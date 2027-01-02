@@ -2,6 +2,7 @@ import type { components } from '#api/schema.d.ts';
 import { suggestedColor } from '#lib/suggested-color.ts';
 import { delay, http, HttpResponse } from 'msw';
 
+import { createExpenseHandlers } from './expense-handlers.ts';
 import { problemResponse } from './problems.ts';
 import {
     builtInCategories,
@@ -118,6 +119,8 @@ export function createHandlers(scenario: string | null) {
     const groups = structuredClone(scenario === 'empty' ? builtInGroups : sampleGroups);
     const categories = structuredClone(scenario === 'empty' ? builtInCategories : sampleCategories);
 
+    const expenseHandlers = createExpenseHandlers(scenario, categories);
+
     return [
         http.all(`${api}/*`, async ({ request }) => {
             await delay(scenario === 'loading' ? 'infinite' : 300);
@@ -215,5 +218,7 @@ export function createHandlers(scenario: string | null) {
                 return HttpResponse.json(applyChanges(category!, changes));
             },
         ),
+
+        ...expenseHandlers,
     ];
 }

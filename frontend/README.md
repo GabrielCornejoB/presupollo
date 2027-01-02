@@ -32,6 +32,7 @@ Add `?mock=` to a screen's address, such as `/categories?mock=error`, to see one
 | `error`      | Every request fails          |
 | `save-error` | Data loads, but saving fails |
 | `empty`      | Only the built-in records    |
+| `more-error` | The second page fails        |
 
 ## UI components
 
