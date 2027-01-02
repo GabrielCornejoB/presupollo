@@ -4,7 +4,6 @@ import { apiClient } from '#api/client.ts';
 import type { components } from '#api/schema.d.ts';
 
 import { createBody, updateBody, type ExpenseValues } from '../expense-values.ts';
-import { expenseKey } from './use-expense.ts';
 import { expenseListKey } from './use-expenses.ts';
 
 type Transaction = components['schemas']['Transaction'];
@@ -31,19 +30,13 @@ export function useExpenseMutations() {
             const params = { path: { id: expense.id } };
             return unwrap(apiClient.PATCH('/transactions/{id}', { params, body: changes }));
         },
-        onSuccess: (saved) => {
-            queryClient.setQueryData(expenseKey(saved.id), saved);
-            return reloadList();
-        },
+        onSuccess: reloadList,
     });
 
     const remove = useMutation({
         mutationFn: (id: string) =>
             expectNoContent(apiClient.DELETE('/transactions/{id}', { params: { path: { id } } })),
-        onSuccess: (_, id) => {
-            queryClient.removeQueries({ queryKey: expenseKey(id) });
-            return reloadList();
-        },
+        onSuccess: reloadList,
     });
 
     return { save, remove };
