@@ -164,7 +164,7 @@ export function ExpenseFormScreen() {
                 }
                 onSubmit={submit}
                 onClose={() => setIsOpen(false)}
-                onClosed={() => void navigate({ to: '/expenses' })}
+                onClosed={() => void navigate({ to: '/expenses', replace: true })}
             >
                 {/* Keeps the fields from growing to fill the phone's screen */}
                 <div className="flex flex-col gap-5">{fields()}</div>

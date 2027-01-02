@@ -13,7 +13,6 @@ export interface ExpenseValues {
     description: string;
 }
 
-/** The checks made before sending (docs/decisions/027-form-validation-in-two-layers.md). */
 export function missingFields({ amount, categoryId, date }: ExpenseValues) {
     return { amount: Number(amount) <= 0, categoryId: !categoryId, date: !date };
 }
