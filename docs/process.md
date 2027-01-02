@@ -79,7 +79,7 @@ The approved contract can change when building shows that something is wrong or 
 | Open, started or not | Comment on its issue: what changed, the PR and what to adapt. Edit its acceptance criteria if they are no longer right |
 | Open, with its PR open too | The same, and turn its PR into a draft (`gh pr ready <pr> --undo`) with a comment that links the contract PR. GitHub doesn't merge drafts |
 | Closed, and the fix was small | Nothing: step 3 already fixed it |
-| Closed, and the fix is bigger | Open a new issue for the fix, blocking the integration story. If that one is closed too, the issue goes directly under the epic |
+| Closed, and the fix is bigger | Open a new issue for the fix, blocking the group's QA story. If that one is closed too, the issue goes directly under the epic |
 
 5. **Catch up.** Once the PR merges, each affected story that has started merges `trunk` into its branch. Type errors show changes of shape; the comment is what tells about changes of behavior. A running session doesn't notice comments by itself, so I tell it to continue. If its PR was turned into a draft, the agent marks it ready again once the story is adapted and the checks pass. If the contract change is dropped, its agent comments that on the affected stories and marks their PRs ready again.
 
