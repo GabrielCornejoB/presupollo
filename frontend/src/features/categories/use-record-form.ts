@@ -13,7 +13,7 @@ interface Mutation<TVariables> {
 type Named<TFields> = TFields & { name: string };
 
 interface RecordFormOptions<TFields> {
-    record: (Named<TFields> & { id: string }) | undefined;
+    record: (Record<keyof Named<TFields>, unknown> & { id: string; name: string }) | undefined;
     create: Mutation<Named<TFields>>;
     update: Mutation<{ id: string; changes: Partial<Named<TFields>> }>;
 }

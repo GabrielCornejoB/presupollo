@@ -11,6 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '#components/ui/select.tsx';
+import { selectableIcons } from '#lib/category-icons.ts';
 import type { SelectableIcon } from '#lib/category-icons.ts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,15 +23,8 @@ import { useRecordForm } from './use-record-form.ts';
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
 
-export type EditableCategory = Category & { icon: SelectableIcon };
-
-/** Only the built-in category has this icon, so the check narrows the type to the selectable ones. */
-export function isEditableCategory(category: Category): category is EditableCategory {
-    return !category.isSystem && category.icon !== 'circle_question_mark';
-}
-
 interface CategoryFormSectionProps {
-    category?: EditableCategory | undefined;
+    category?: Category | undefined;
     groups: CategoryGroup[];
     onClosed: () => void;
 }
@@ -43,7 +37,9 @@ export function CategoryFormSection({ category, groups, onClosed }: CategoryForm
         create,
         update,
     });
-    const [icon, setIcon] = useState<SelectableIcon>(category?.icon ?? 'tag');
+    const [icon, setIcon] = useState<SelectableIcon>(
+        () => selectableIcons.find((name) => name === category?.icon) ?? 'tag',
+    );
     const [groupId, setGroupId] = useState(
         category?.groupId ?? groups.find(({ isSystem }) => isSystem)?.id ?? '',
     );

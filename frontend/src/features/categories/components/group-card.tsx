@@ -7,19 +7,14 @@ import { cn } from '#lib/utils.ts';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { isEditableCategory } from '../category-form-section.tsx';
-import type { EditableCategory } from '../category-form-section.tsx';
-import { isEditableGroup } from '../group-form-section.tsx';
-import type { EditableGroup } from '../group-form-section.tsx';
-
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
 
 interface GroupCardProps {
     group: CategoryGroup;
     categories: Category[];
-    onEditGroup: (group: EditableGroup) => void;
-    onEditCategory: (category: EditableCategory) => void;
+    onEditGroup: (group: CategoryGroup) => void;
+    onEditCategory: (category: Category) => void;
 }
 
 const rowClass =
@@ -36,7 +31,7 @@ export function GroupCard({ group, categories, onEditGroup, onEditCategory }: Gr
                 <span className="flex-1 truncate text-left">{category.name}</span>
             </>
         );
-        if (!isEditableCategory(category)) {
+        if (category.isSystem) {
             return (
                 <div className={rowClass}>
                     {content}
@@ -66,7 +61,9 @@ export function GroupCard({ group, categories, onEditGroup, onEditCategory }: Gr
                     <GroupDot color={group.color} />
                     <span className="truncate">{group.name}</span>
                 </h2>
-                {isEditableGroup(group) ? (
+                {group.isSystem ? (
+                    builtInBadge
+                ) : (
                     <Button
                         variant="ghost"
                         size="icon-xl"
@@ -76,8 +73,6 @@ export function GroupCard({ group, categories, onEditGroup, onEditCategory }: Gr
                     >
                         <Pencil className="size-4.5" aria-hidden />
                     </Button>
-                ) : (
-                    builtInBadge
                 )}
             </div>
             {categories.length === 0 && (

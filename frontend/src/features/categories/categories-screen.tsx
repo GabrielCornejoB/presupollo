@@ -1,3 +1,4 @@
+import type { components } from '#api/schema.d.ts';
 import { ErrorState } from '#components/error-state.tsx';
 import { Screen } from '#components/screen.tsx';
 import { Button } from '#components/ui/button.tsx';
@@ -16,14 +17,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CategoryFormSection } from './category-form-section.tsx';
-import type { EditableCategory } from './category-form-section.tsx';
 import { GroupCard } from './components/group-card.tsx';
 import { LoadingCategories } from './components/loading-categories.tsx';
 import { GroupFormSection } from './group-form-section.tsx';
-import type { EditableGroup } from './group-form-section.tsx';
+
+type Category = components['schemas']['Category'];
+type CategoryGroup = components['schemas']['CategoryGroup'];
 
 type OpenForm =
-    { kind: 'category'; category?: EditableCategory } | { kind: 'group'; group?: EditableGroup };
+    { kind: 'category'; category?: Category } | { kind: 'group'; group?: CategoryGroup };
 
 export function CategoriesScreen() {
     const { t, i18n } = useTranslation();

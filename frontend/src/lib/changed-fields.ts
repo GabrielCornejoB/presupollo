@@ -1,6 +1,6 @@
 /** The body of a PATCH, which holds only what changed. Null means there is nothing to send. */
 export function changedFields<T extends object>(
-    original: NoInfer<T>,
+    original: Record<keyof NoInfer<T>, unknown>,
     edited: T,
 ): Partial<T> | null {
     const changes: Partial<T> = {};
