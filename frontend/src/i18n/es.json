@@ -50,7 +50,23 @@
         "name": "Nombre",
         "nameRequired": "Escribe un nombre",
         "group": "Grupo",
-        "color": "Color"
+        "color": "Color",
+        "deleteCategory": "Eliminar categoría",
+        "deleteGroup": "Eliminar grupo"
+    },
+    "delete": {
+        "title": "¿Eliminar {{name}}?",
+        "checking": "Revisando qué se ve afectado…",
+        "category_zero": "Ningún gasto usa esta categoría.",
+        "category_one": "<strong>{{count}} gasto</strong> pasará a Sin categoría. No cambia nada más en él.",
+        "category_other": "<strong>{{count}} gastos</strong> pasarán a Sin categoría. No cambia nada más en ellos.",
+        "group_zero": "Este grupo no tiene categorías.",
+        "group_one": "<strong>{{count}} categoría</strong> pasará a Sin grupo. Conserva sus gastos y podrás moverla a otro grupo después.",
+        "group_other": "<strong>{{count}} categorías</strong> pasarán a Sin grupo. Conservan sus gastos y podrás moverlas a otro grupo después.",
+        "cannotUndo": "No se puede deshacer.",
+        "nothingDeleted": "No se eliminó nada.",
+        "confirm": "Eliminar",
+        "deleting": "Eliminando…"
     },
     "colors": {
         "red": "Rojo",

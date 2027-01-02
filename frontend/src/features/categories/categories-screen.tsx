@@ -18,19 +18,22 @@ import { useTranslation } from 'react-i18next';
 import { CategoryFormSection } from './category-form-section.tsx';
 import { GroupCard } from './components/group-card.tsx';
 import { LoadingCategories } from './components/loading-categories.tsx';
+import { DeleteSection } from './delete-section.tsx';
 import { GroupFormSection } from './group-form-section.tsx';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
 
-type OpenForm =
-    { kind: 'category'; category?: Category } | { kind: 'group'; group?: CategoryGroup };
+type OpenDialog =
+    | { kind: 'category'; category?: Category }
+    | { kind: 'group'; group?: CategoryGroup }
+    | { kind: 'delete'; record: Category | CategoryGroup };
 
 export function CategoriesScreen() {
     const { t } = useTranslation();
     const groupsQuery = useCategoryGroups();
     const categoriesQuery = useCategories();
-    const [openForm, setOpenForm] = useState<OpenForm | null>(null);
+    const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
 
     if (!groupsQuery.data || !categoriesQuery.data) {
         const error = groupsQuery.error ?? categoriesQuery.error;
@@ -54,8 +57,10 @@ export function CategoriesScreen() {
     const groups = groupsQuery.data;
     const categories = categoriesQuery.data;
     const hasOnlyBuiltIn = [...groups, ...categories].every(({ isSystem }) => isSystem);
-    const newCategory = () => setOpenForm({ kind: 'category' });
-    const newGroup = () => setOpenForm({ kind: 'group' });
+    const newCategory = () => setOpenDialog({ kind: 'category' });
+    const newGroup = () => setOpenDialog({ kind: 'group' });
+    const askToDelete = (record: Category | CategoryGroup) =>
+        setOpenDialog({ kind: 'delete', record });
 
     return (
         <Screen
@@ -86,9 +91,9 @@ export function CategoriesScreen() {
                         key={group.id}
                         group={group}
                         categories={categories.filter(({ groupId }) => groupId === group.id)}
-                        onEditGroup={(edited) => setOpenForm({ kind: 'group', group: edited })}
+                        onEditGroup={(edited) => setOpenDialog({ kind: 'group', group: edited })}
                         onEditCategory={(edited) =>
-                            setOpenForm({ kind: 'category', category: edited })
+                            setOpenDialog({ kind: 'category', category: edited })
                         }
                     />
                 ))}
@@ -117,19 +122,24 @@ export function CategoriesScreen() {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            {openForm?.kind === 'category' && (
+            {openDialog?.kind === 'category' && (
                 <CategoryFormSection
-                    category={openForm.category}
+                    category={openDialog.category}
                     groups={groups}
-                    onClosed={() => setOpenForm(null)}
+                    onDelete={askToDelete}
+                    onClosed={() => setOpenDialog(null)}
                 />
             )}
-            {openForm?.kind === 'group' && (
+            {openDialog?.kind === 'group' && (
                 <GroupFormSection
-                    group={openForm.group}
+                    group={openDialog.group}
                     groups={groups}
-                    onClosed={() => setOpenForm(null)}
+                    onDelete={askToDelete}
+                    onClosed={() => setOpenDialog(null)}
                 />
+            )}
+            {openDialog?.kind === 'delete' && (
+                <DeleteSection record={openDialog.record} onClosed={() => setOpenDialog(null)} />
             )}
         </Screen>
     );

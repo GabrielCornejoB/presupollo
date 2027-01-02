@@ -8,7 +8,7 @@ import {
     DialogTitle,
 } from '#components/ui/dialog.tsx';
 import { useErrorText } from '#hooks/use-error-text.ts';
-import { CircleAlert, X } from 'lucide-react';
+import { CircleAlert, Trash2, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +18,7 @@ interface FormDialogProps {
     error: Error | null;
     isSaving: boolean;
     children: ReactNode;
+    deleteAction?: { label: string; onClick: () => void } | undefined;
     onSubmit: () => void;
     onClose: () => void;
     onClosed: () => void;
@@ -25,7 +26,8 @@ interface FormDialogProps {
 
 /** A sheet on the phone and a dialog on desktop. */
 export function FormDialog(props: FormDialogProps) {
-    const { title, open, error, isSaving, children, onSubmit, onClose, onClosed } = props;
+    const { title, open, error, isSaving, children, deleteAction } = props;
+    const { onSubmit, onClose, onClosed } = props;
     const { t } = useTranslation();
     const errorText = useErrorText();
     const problem = error && errorText(error);
@@ -61,6 +63,17 @@ export function FormDialog(props: FormDialogProps) {
                 >
                     {children}
                     <div className="flex justify-end gap-3">
+                        {deleteAction && (
+                            <Button
+                                variant="outline"
+                                size="xl"
+                                className="aspect-square px-0 text-destructive hover:text-destructive md:mr-auto"
+                                aria-label={deleteAction.label}
+                                onClick={deleteAction.onClick}
+                            >
+                                <Trash2 className="size-5" aria-hidden />
+                            </Button>
+                        )}
                         <DialogClose
                             render={
                                 <Button variant="outline" size="xl" className="max-md:hidden" />

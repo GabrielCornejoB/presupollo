@@ -26,12 +26,13 @@ The dev server proxies `/api` to the API on `localhost:3000`; see the [README](.
 
 Add `?mock=` to a screen's address, such as `/categories?mock=error`, to see one of its states:
 
-| Value        | Shows                        |
-| ------------ | ---------------------------- |
-| `loading`    | Requests that never finish   |
-| `error`      | Every request fails          |
-| `save-error` | Data loads, but saving fails |
-| `empty`      | Only the built-in records    |
+| Value          | Shows                                    |
+| -------------- | ---------------------------------------- |
+| `loading`      | Requests that never finish               |
+| `error`        | Every request fails                      |
+| `save-error`   | Data loads, but saving and deleting fail |
+| `impact-error` | Counting what a deletion moves fails     |
+| `empty`        | Only the built-in records                |
 
 ## UI components
 

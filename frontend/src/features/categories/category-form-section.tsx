@@ -26,10 +26,16 @@ type CategoryGroup = components['schemas']['CategoryGroup'];
 interface CategoryFormSectionProps {
     category?: Category | undefined;
     groups: CategoryGroup[];
+    onDelete: (category: Category) => void;
     onClosed: () => void;
 }
 
-export function CategoryFormSection({ category, groups, onClosed }: CategoryFormSectionProps) {
+export function CategoryFormSection({
+    category,
+    groups,
+    onDelete,
+    onClosed,
+}: CategoryFormSectionProps) {
     const { t } = useTranslation();
     const save = useSaveCategory(category);
     const [isOpen, setIsOpen] = useState(true);
@@ -60,6 +66,12 @@ export function CategoryFormSection({ category, groups, onClosed }: CategoryForm
             open={isOpen}
             error={save.error}
             isSaving={save.isPending}
+            deleteAction={
+                category && {
+                    label: t('categories.deleteCategory'),
+                    onClick: () => onDelete(category),
+                }
+            }
             onSubmit={submit}
             onClose={() => setIsOpen(false)}
             onClosed={onClosed}

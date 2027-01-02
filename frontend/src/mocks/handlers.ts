@@ -6,6 +6,7 @@ import { problemResponse } from './problems.ts';
 import {
     builtInCategories,
     builtInGroups,
+    expenseCounts,
     newRecord,
     sampleCategories,
     sampleGroups,
@@ -125,6 +126,9 @@ export function createHandlers(scenario: string | null) {
             if (scenario === 'error' || (scenario === 'save-error' && isWrite)) {
                 return serverError(request);
             }
+            if (scenario === 'impact-error' && request.url.endsWith('/deletion-impact')) {
+                return serverError(request);
+            }
             return undefined;
         }),
 
@@ -175,6 +179,33 @@ export function createHandlers(scenario: string | null) {
             },
         ),
 
+        http.get<{ id: string }>(
+            `${api}/category-groups/:id/deletion-impact`,
+            ({ request, params }) => {
+                const group = groups.find(({ id }) => id === params.id);
+                return (
+                    recordProblem(request, group) ??
+                    HttpResponse.json<Schemas['GroupDeletionImpact']>({
+                        categoryCount: categories.filter(({ groupId }) => groupId === params.id)
+                            .length,
+                    })
+                );
+            },
+        ),
+
+        http.delete<{ id: string }>(`${api}/category-groups/:id`, ({ request, params }) => {
+            const group = groups.find(({ id }) => id === params.id);
+            const problem = recordProblem(request, group);
+            if (problem) return problem;
+
+            const ungrouped = builtInGroups[0]!.id;
+            for (const category of categories.filter(({ groupId }) => groupId === params.id)) {
+                applyChanges(category, { groupId: ungrouped });
+            }
+            groups.splice(groups.indexOf(group!), 1);
+            return new HttpResponse(null, { status: 204 });
+        }),
+
         http.get(`${api}/categories`, () =>
             HttpResponse.json<Schemas['CategoryList']>({ items: builtInLast(categories) }),
         ),
@@ -215,5 +246,24 @@ export function createHandlers(scenario: string | null) {
                 return HttpResponse.json(applyChanges(category!, changes));
             },
         ),
+
+        http.get<{ id: string }>(`${api}/categories/:id/deletion-impact`, ({ request, params }) => {
+            const category = categories.find(({ id }) => id === params.id);
+            return (
+                recordProblem(request, category) ??
+                HttpResponse.json<Schemas['CategoryDeletionImpact']>({
+                    transactionCount: expenseCounts.get(params.id) ?? 0,
+                })
+            );
+        }),
+
+        http.delete<{ id: string }>(`${api}/categories/:id`, ({ request, params }) => {
+            const category = categories.find(({ id }) => id === params.id);
+            const problem = recordProblem(request, category);
+            if (problem) return problem;
+
+            categories.splice(categories.indexOf(category!), 1);
+            return new HttpResponse(null, { status: 204 });
+        }),
     ];
 }

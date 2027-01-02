@@ -21,10 +21,20 @@ interface ClientResult<T> {
 export async function unwrap<T>(request: Promise<ClientResult<T>>): Promise<T> {
     const { data, error, response } = await request;
     if (response.ok && data !== undefined) return data;
+    throw failure(error, response);
+}
+
+/** `unwrap` for the endpoints that answer with no content, which it would take for a failure. */
+export async function expectNoContent(request: Promise<ClientResult<unknown>>): Promise<void> {
+    const { error, response } = await request;
+    if (!response.ok) throw failure(error, response);
+}
+
+function failure(error: Problem | undefined, response: Response): Error {
     if (error && response.headers.get('content-type')?.startsWith('application/problem+json')) {
-        throw new ApiProblem(error);
+        return new ApiProblem(error);
     }
-    throw new Error(`The API answered ${response.status}`);
+    return new Error(`The API answered ${response.status}`);
 }
 
 /** Maps each field of the request body, such as `name` or `amount/amountMinor`, to its error. */
