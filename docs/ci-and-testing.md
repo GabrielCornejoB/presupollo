@@ -26,6 +26,8 @@ Deploying is a separate pipeline, built in E8 (NFR-14). After every deployment, 
 > **Pending (E8):** what triggers each deployment, how builds move from CI to the deployment pipeline, and which environment the integration and UI tests run against.
 
 ## Testing
+Each group of features is also tested by hand on the whole app, on a developer machine, by a [QA story](process.md#qa-stories).
+
 Unit tests run in CI on every change (NFR-13), with Vitest in both projects. They are granular and black-box: each tests one unit through its public interface, with every dependency mocked and no I/O (no network, database or rendering). How they are written follows the [unit-tests skill](../.claude/skills/unit-tests/SKILL.md). The post-deployment layers (2–4) start with the deployment pipeline in E8 (NFR-14); until then there are none. Unit test tools are chosen in [decisions/008-testing-tools.md](decisions/008-testing-tools.md), the rest in [decisions/009-post-deployment-testing-tools.md](decisions/009-post-deployment-testing-tools.md).
 
 | Order | Layer | Scope | Runs against |

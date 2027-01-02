@@ -30,7 +30,14 @@ const problems = {
         status: 409,
         title: {
             en: "Built-in records can't be changed",
-            es: 'Los registros predefinidos no se pueden cambiar',
+            es: 'Los registros predefinidos no se pueden modificar',
+        },
+    },
+    ID_ALREADY_EXISTS: {
+        status: 409,
+        title: {
+            en: 'A resource with this ID already exists',
+            es: 'Ya existe un recurso con este ID',
         },
     },
     REFERENCE_NOT_FOUND: {

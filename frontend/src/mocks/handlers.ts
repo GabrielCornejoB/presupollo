@@ -23,6 +23,8 @@ interface NamedRecord {
 
 const api = '*/api/v1';
 
+type Kind = 'category' | 'group';
+
 const nameTaken = {
     category: {
         en: 'A category with this name already exists',
@@ -34,32 +36,68 @@ const nameTaken = {
     },
 };
 
+const missing = {
+    category: {
+        en: "The category doesn't exist or was deleted",
+        es: 'La categoría no existe o se eliminó',
+    },
+    group: {
+        en: "The group doesn't exist or was deleted",
+        es: 'El grupo no existe o se eliminó',
+    },
+};
+
+const builtIn = {
+    category: {
+        en: "This category is built in, so it can't be edited or deleted",
+        es: 'Esta categoría es predefinida, así que no se puede editar ni eliminar',
+    },
+    group: {
+        en: "This group is built in, so it can't be edited or deleted",
+        es: 'Este grupo es predefinido, así que no se puede editar ni eliminar',
+    },
+};
+
+/** In the order the contract checks them, counting characters and not UTF-16 units. */
+function invalidNameText(name: string) {
+    if (name === '') {
+        return { en: 'must have at least 1 character', es: 'debe tener al menos 1 carácter' };
+    }
+    if (Array.from(name).length > 50) {
+        return {
+            en: 'must have at most 50 characters',
+            es: 'debe tener como máximo 50 caracteres',
+        };
+    }
+    if (name.trim() === '') return { en: 'must not be blank', es: 'no puede estar en blanco' };
+    return null;
+}
+
 /** Same comparison as the backend (docs/decisions/023-unique-names.md). */
 function nameKey(name: string): string {
     return name.trim().replaceAll(/\s+/g, ' ').normalize('NFC').toLowerCase();
 }
 
-function nameProblem(
-    request: Request,
-    kind: keyof typeof nameTaken,
-    name: string,
-    others: NamedRecord[],
-) {
-    const invalid =
-        name.trim() === ''
-            ? { en: 'must not be empty', es: 'no puede estar vacío' }
-            : name.length > 50
-              ? {
-                    en: 'must have at most 50 characters',
-                    es: 'debe tener como máximo 50 caracteres',
-                }
-              : null;
+/** The backend checks this against the contract, before it looks at any record. */
+function invalidNameProblem(request: Request, name: string | undefined) {
+    if (name === undefined) return null;
+    const invalid = invalidNameText(name);
     if (invalid) {
         const detail = { en: '1 field is not valid', es: '1 campo no es válido' };
         return problemResponse(request, 'VALIDATION_ERROR', detail, [
             { pointer: '#/name', detail: invalid },
         ]);
     }
+    return null;
+}
+
+function takenNameProblem(
+    request: Request,
+    kind: Kind,
+    name: string | undefined,
+    others: NamedRecord[],
+) {
+    if (name === undefined) return null;
     if (others.some((other) => nameKey(other.name) === nameKey(name))) {
         const detail = nameTaken[kind];
         return problemResponse(request, 'NAME_ALREADY_EXISTS', detail, [
@@ -69,28 +107,25 @@ function nameProblem(
     return null;
 }
 
+function idProblem(request: Request, id: string | undefined, records: NamedRecord[]) {
+    if (!records.some((record) => record.id === id)) return null;
+    return problemResponse(request, 'ID_ALREADY_EXISTS', {
+        en: `The ID ${id} is already in use`,
+        es: `El ID ${id} ya está en uso`,
+    });
+}
+
 function groupProblem(request: Request, groupId: string, groups: NamedRecord[]) {
     if (groups.some(({ id }) => id === groupId)) return null;
-    const detail = { en: 'The group no longer exists', es: 'El grupo ya no existe' };
+    const detail = missing.group;
     return problemResponse(request, 'REFERENCE_NOT_FOUND', detail, [
         { pointer: '#/groupId', detail },
     ]);
 }
 
-function recordProblem(request: Request, record: NamedRecord | undefined) {
-    if (!record) {
-        const { pathname } = new URL(request.url);
-        return problemResponse(request, 'NOT_FOUND', {
-            en: `Nothing exists at ${pathname}`,
-            es: `No existe nada en ${pathname}`,
-        });
-    }
-    if (record.isSystem) {
-        return problemResponse(request, 'BUILT_IN_RECORD', {
-            en: `${record.name} can't be edited or deleted`,
-            es: `${record.name} no se puede editar ni eliminar`,
-        });
-    }
+function recordProblem(request: Request, kind: Kind, record: NamedRecord | undefined) {
+    if (!record) return problemResponse(request, 'NOT_FOUND', missing[kind]);
+    if (record.isSystem) return problemResponse(request, 'BUILT_IN_RECORD', builtIn[kind]);
     return null;
 }
 
@@ -145,7 +180,10 @@ export function createHandlers(scenario: string | null) {
             `${api}/category-groups`,
             async ({ request }) => {
                 const body = await request.clone().json();
-                const problem = nameProblem(request, 'group', body.name, groups);
+                const problem =
+                    invalidNameProblem(request, body.name) ??
+                    idProblem(request, body.id, groups) ??
+                    takenNameProblem(request, 'group', body.name, groups);
                 if (problem) return problem;
 
                 const created: Schemas['CategoryGroup'] = {
@@ -165,10 +203,9 @@ export function createHandlers(scenario: string | null) {
                 const group = groups.find(({ id }) => id === params.id);
                 const others = groups.filter(({ id }) => id !== params.id);
                 const problem =
-                    recordProblem(request, group) ??
-                    (changes.name === undefined
-                        ? null
-                        : nameProblem(request, 'group', changes.name, others));
+                    invalidNameProblem(request, changes.name) ??
+                    recordProblem(request, 'group', group) ??
+                    takenNameProblem(request, 'group', changes.name, others);
                 if (problem) return problem;
 
                 return HttpResponse.json(applyChanges(group!, changes));
@@ -182,7 +219,9 @@ export function createHandlers(scenario: string | null) {
         http.post<never, Schemas['CreateCategory']>(`${api}/categories`, async ({ request }) => {
             const body = await request.clone().json();
             const problem =
-                nameProblem(request, 'category', body.name, categories) ??
+                invalidNameProblem(request, body.name) ??
+                idProblem(request, body.id, categories) ??
+                takenNameProblem(request, 'category', body.name, categories) ??
                 groupProblem(request, body.groupId, groups);
             if (problem) return problem;
 
@@ -203,10 +242,9 @@ export function createHandlers(scenario: string | null) {
                 const category = categories.find(({ id }) => id === params.id);
                 const others = categories.filter(({ id }) => id !== params.id);
                 const problem =
-                    recordProblem(request, category) ??
-                    (changes.name === undefined
-                        ? null
-                        : nameProblem(request, 'category', changes.name, others)) ??
+                    invalidNameProblem(request, changes.name) ??
+                    recordProblem(request, 'category', category) ??
+                    takenNameProblem(request, 'category', changes.name, others) ??
                     (changes.groupId === undefined
                         ? null
                         : groupProblem(request, changes.groupId, groups));
