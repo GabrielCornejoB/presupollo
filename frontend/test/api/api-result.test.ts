@@ -1,4 +1,4 @@
-import { ApiProblem, fieldErrors, unwrap } from '#api/api-result.ts';
+import { ApiProblem, expectNoContent, fieldErrors, unwrap } from '#api/api-result.ts';
 import { describe, expect, it } from 'vitest';
 
 const problem = {
@@ -84,6 +84,38 @@ describe('unwrap', () => {
                 const act = unwrap(request);
 
                 await expect(act).rejects.toBe(failure);
+            });
+        });
+    });
+});
+
+describe('expectNoContent', () => {
+    describe('GIVEN a successful response without a body', () => {
+        describe('WHEN expecting no content', () => {
+            it('THEN resolves', async () => {
+                const request = Promise.resolve({ response: new Response(null, { status: 204 }) });
+
+                const act = expectNoContent(request);
+
+                await expect(act).resolves.toBeUndefined();
+            });
+        });
+    });
+
+    describe('GIVEN an error response with Problem Details', () => {
+        describe('WHEN expecting no content', () => {
+            it('THEN throws an ApiProblem', async () => {
+                const request = Promise.resolve({
+                    error: problem,
+                    response: new Response(null, {
+                        status: 503,
+                        headers: { 'content-type': 'application/problem+json' },
+                    }),
+                });
+
+                const act = expectNoContent(request);
+
+                await expect(act).rejects.toThrow(ApiProblem);
             });
         });
     });
