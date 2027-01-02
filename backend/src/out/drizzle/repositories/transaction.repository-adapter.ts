@@ -44,6 +44,10 @@ export class TransactionRepositoryAdapter implements TransactionRepository {
         return Promise.try(() => this.dao.existsByIdIncludingDeleted(this.db, id));
     }
 
+    countByCategory(categoryId: string): Promise<number> {
+        return Promise.try(() => this.dao.countByCategory(this.db, categoryId));
+    }
+
     create(data: NewTransaction): Promise<Transaction> {
         return Promise.try(() =>
             this.mapper.toDomain(this.dao.insert(this.db, this.mapper.toRow(data))),

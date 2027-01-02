@@ -49,6 +49,8 @@ export type CategoryIcon = SelectableIcon | 'circle_question_mark';
 
 export const DEFAULT_ICON: SelectableIcon = 'tag';
 
+export const UNCATEGORIZED_ID = '01a2b47e-6b3a-74f2-9980-72753424cb2d';
+
 export interface Category {
     id: string;
     groupId: string;

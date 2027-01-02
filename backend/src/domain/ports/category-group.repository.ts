@@ -17,4 +17,6 @@ export interface CategoryGroupRepository {
     findByNameKey(nameKey: string): Promise<CategoryGroup | null>;
     create(data: NewCategoryGroup): Promise<CategoryGroup>;
     update(id: string, changes: CategoryGroupChanges): Promise<CategoryGroup | null>;
+    /** All or nothing. False when no live group has that id. */
+    deleteMovingCategories(id: string, targetGroupId: string): Promise<boolean>;
 }

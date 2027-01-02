@@ -11,7 +11,7 @@ describe('CategoryRouter', () => {
     let expressRouter: Mocked<Router>;
 
     beforeEach(() => {
-        expressRouter = { get: vi.fn(), post: vi.fn(), patch: vi.fn() } as any;
+        expressRouter = { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() } as any;
         vi.mocked(Router).mockReturnValue(expressRouter);
     });
 
@@ -23,16 +23,25 @@ describe('CategoryRouter', () => {
                         list: vi.fn(),
                         create: vi.fn(),
                         update: vi.fn(),
+                        getDeletionImpact: vi.fn(),
+                        delete: vi.fn(),
                     } as any;
 
                     const router = new CategoryRouter(handler);
 
                     expect(router.basePath).toBe('/api/v1/categories');
-                    expect(expressRouter.get).toHaveBeenCalledExactlyOnceWith('/', handler.list);
+                    expect(expressRouter.get.mock.calls).toEqual([
+                        ['/', handler.list],
+                        ['/:id/deletion-impact', handler.getDeletionImpact],
+                    ]);
                     expect(expressRouter.post).toHaveBeenCalledExactlyOnceWith('/', handler.create);
                     expect(expressRouter.patch).toHaveBeenCalledExactlyOnceWith(
                         '/:id',
                         handler.update,
+                    );
+                    expect(expressRouter.delete).toHaveBeenCalledExactlyOnceWith(
+                        '/:id',
+                        handler.delete,
                     );
                 });
             });

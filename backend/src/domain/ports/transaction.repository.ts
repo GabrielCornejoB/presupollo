@@ -40,6 +40,7 @@ export interface TransactionRepository {
     findById(id: string): Promise<Transaction | null>;
     /** Also true for the id of a deleted transaction. */
     isIdTaken(id: string): Promise<boolean>;
+    countByCategory(categoryId: string): Promise<number>;
     create(data: NewTransaction): Promise<Transaction>;
     update(id: string, changes: TransactionChanges): Promise<Transaction | null>;
     /** False when no live transaction has that id. */

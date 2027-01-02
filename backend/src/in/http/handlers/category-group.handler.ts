@@ -8,6 +8,7 @@ import type { CategoryGroupHttpMapper } from '../mappers/category-group.mapper.t
 type ListResponse = components['schemas']['CategoryGroupList'];
 type CreateBody = components['schemas']['CreateCategoryGroup'];
 type UpdateBody = components['schemas']['UpdateCategoryGroup'];
+type ImpactResponse = components['schemas']['GroupDeletionImpact'];
 
 export class CategoryGroupHandler {
     private readonly groups: CategoryGroupUseCase;
@@ -32,5 +33,17 @@ export class CategoryGroupHandler {
     update = async (req: Request<{ id: string }, unknown, UpdateBody>, res: Response) => {
         const group = await this.groups.update(req.params.id, req.body);
         res.json(this.mapper.toResponse(group));
+    };
+
+    getDeletionImpact = async (req: Request<{ id: string }>, res: Response) => {
+        const body: ImpactResponse = {
+            categoryCount: await this.groups.getDeletionImpact(req.params.id),
+        };
+        res.json(body);
+    };
+
+    delete = async (req: Request<{ id: string }>, res: Response) => {
+        await this.groups.delete(req.params.id);
+        res.status(204).end();
     };
 }

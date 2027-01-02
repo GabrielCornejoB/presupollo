@@ -11,5 +11,7 @@ export class CategoryRouter implements HttpRouter {
         this.router.get('/', handler.list);
         this.router.post('/', handler.create);
         this.router.patch('/:id', handler.update);
+        this.router.get('/:id/deletion-impact', handler.getDeletionImpact);
+        this.router.delete('/:id', handler.delete);
     }
 }

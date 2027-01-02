@@ -25,6 +25,7 @@ describe('TransactionUseCase', () => {
             findPage: vi.fn(),
             findById: vi.fn(),
             isIdTaken: vi.fn(),
+            countByCategory: vi.fn(),
             create: vi.fn(),
             update: vi.fn(),
             delete: vi.fn(),

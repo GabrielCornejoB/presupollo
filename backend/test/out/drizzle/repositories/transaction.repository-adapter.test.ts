@@ -23,6 +23,7 @@ describe('TransactionRepositoryAdapter', () => {
             insert: vi.fn(),
             update: vi.fn(),
             softDelete: vi.fn(),
+            countByCategory: vi.fn(),
         } as any;
         mapper = { toDomain: vi.fn(), toRow: vi.fn(), toRowChanges: vi.fn() };
         mapper.toDomain.mockImplementation(({ id, date }) => ({ id: `model ${id}`, date }) as any);
@@ -174,6 +175,21 @@ describe('TransactionRepositoryAdapter', () => {
 
                     expect(dao.softDelete).toHaveBeenCalledExactlyOnceWith(db, 'a');
                     expect(deleted).toBe(true);
+                });
+            });
+        });
+    });
+
+    describe('countByCategory', () => {
+        describe('GIVEN live rows that match', () => {
+            describe('WHEN counting them', () => {
+                it('THEN returns how many there are', async () => {
+                    dao.countByCategory.mockReturnValue(3);
+
+                    const total = await adapter.countByCategory('c1');
+
+                    expect(dao.countByCategory).toHaveBeenCalledExactlyOnceWith(db, 'c1');
+                    expect(total).toBe(3);
                 });
             });
         });
