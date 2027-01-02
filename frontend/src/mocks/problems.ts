@@ -30,7 +30,7 @@ const problems = {
         status: 409,
         title: {
             en: "Built-in records can't be changed",
-            es: 'Los registros predefinidos no se pueden cambiar',
+            es: 'Los registros predefinidos no se pueden modificar',
         },
     },
     REFERENCE_NOT_FOUND: {
