@@ -4,4 +4,3 @@
 !backend/src
 !backend/migrations
 !docs/api
-**/*.test.ts
