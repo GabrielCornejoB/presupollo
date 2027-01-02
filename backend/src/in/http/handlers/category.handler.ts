@@ -8,6 +8,7 @@ import type { CategoryHttpMapper } from '../mappers/category.mapper.ts';
 type ListResponse = components['schemas']['CategoryList'];
 type CreateBody = components['schemas']['CreateCategory'];
 type UpdateBody = components['schemas']['UpdateCategory'];
+type ImpactResponse = components['schemas']['CategoryDeletionImpact'];
 
 export class CategoryHandler {
     private readonly categories: CategoryUseCase;
@@ -34,5 +35,17 @@ export class CategoryHandler {
     update = async (req: Request<{ id: string }, unknown, UpdateBody>, res: Response) => {
         const category = await this.categories.update(req.params.id, req.body);
         res.json(this.mapper.toResponse(category));
+    };
+
+    getDeletionImpact = async (req: Request<{ id: string }>, res: Response) => {
+        const body: ImpactResponse = {
+            transactionCount: await this.categories.getDeletionImpact(req.params.id),
+        };
+        res.json(body);
+    };
+
+    delete = async (req: Request<{ id: string }>, res: Response) => {
+        await this.categories.delete(req.params.id);
+        res.status(204).end();
     };
 }

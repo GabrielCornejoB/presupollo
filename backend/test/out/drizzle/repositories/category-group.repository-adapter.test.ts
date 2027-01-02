@@ -3,20 +3,24 @@ import type { Mocked } from 'vitest';
 
 import type { NewCategoryGroup } from '#domain/ports/category-group.repository.ts';
 import type { CategoryGroupDrizzleDao } from '#out/drizzle/daos/category-group.drizzle-dao.ts';
+import type { CategoryDrizzleDao } from '#out/drizzle/daos/category.drizzle-dao.ts';
 import type { Database } from '#out/drizzle/database/database.ts';
 import type { CategoryGroupEntity } from '#out/drizzle/entities/category-group.entity.ts';
 import type { CategoryGroupDrizzleMapper } from '#out/drizzle/mappers/category-group.mapper.ts';
 import { CategoryGroupRepositoryAdapter } from '#out/drizzle/repositories/category-group.repository-adapter.ts';
 
 describe('CategoryGroupRepositoryAdapter', () => {
-    let db: Database;
+    let tx: Database;
+    let db: Mocked<Database>;
     let dao: Mocked<CategoryGroupDrizzleDao>;
+    let categoryDao: Mocked<CategoryDrizzleDao>;
     let mapper: Mocked<CategoryGroupDrizzleMapper>;
     let entity: CategoryGroupEntity;
     let adapter: CategoryGroupRepositoryAdapter;
 
     beforeEach(() => {
-        db = {} as any;
+        tx = {} as any;
+        db = { transaction: vi.fn((run: (tx: Database) => unknown) => run(tx)) } as any;
         dao = {
             findAll: vi.fn(),
             findById: vi.fn(),
@@ -24,11 +28,13 @@ describe('CategoryGroupRepositoryAdapter', () => {
             findByNameKey: vi.fn(),
             insert: vi.fn(),
             update: vi.fn(),
+            softDelete: vi.fn(),
         } as any;
+        categoryDao = { moveToGroup: vi.fn() } as any;
         mapper = { toDomain: vi.fn() };
         mapper.toDomain.mockImplementation(({ id }) => ({ id: `model ${id}` }) as any);
         entity = { id: 'a' } as any;
-        adapter = new CategoryGroupRepositoryAdapter(db, dao, mapper);
+        adapter = new CategoryGroupRepositoryAdapter(db, dao, categoryDao, mapper);
     });
 
     describe('findAll', () => {
@@ -168,6 +174,42 @@ describe('CategoryGroupRepositoryAdapter', () => {
                     const model = await adapter.update('missing', {});
 
                     expect(model).toBeNull();
+                });
+            });
+        });
+    });
+
+    describe('deleteMovingCategories', () => {
+        describe('GIVEN a live row has that id', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN moves its categories AND soft deletes it in one transaction AND returns true', async () => {
+                    dao.softDelete.mockReturnValue(true);
+
+                    const deleted = await adapter.deleteMovingCategories('a', 'target');
+
+                    expect(db.transaction).toHaveBeenCalledOnce();
+                    expect(categoryDao.moveToGroup).toHaveBeenCalledExactlyOnceWith(
+                        tx,
+                        'a',
+                        'target',
+                    );
+                    expect(dao.softDelete).toHaveBeenCalledExactlyOnceWith(tx, 'a');
+                    expect(deleted).toBe(true);
+                });
+            });
+        });
+
+        describe('GIVEN the move fails', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN rejects with that error AND deletes nothing', async () => {
+                    categoryDao.moveToGroup.mockImplementation(() => {
+                        throw new Error('disk I/O error');
+                    });
+
+                    const act = adapter.deleteMovingCategories('a', 'target');
+
+                    await expect(act).rejects.toThrow('disk I/O error');
+                    expect(dao.softDelete).not.toHaveBeenCalled();
                 });
             });
         });

@@ -23,4 +23,12 @@ export class CategoryDrizzleDao extends SyncTableDrizzleDao<typeof category> {
         const condition = this.notDeleted(eq(category.nameKey, nameKey));
         return db.select().from(category).where(condition).get();
     }
+
+    countByGroup(db: Database, groupId: string): number {
+        return this.countWhere(db, eq(category.groupId, groupId));
+    }
+
+    moveToGroup(db: Database, fromId: string, toId: string): void {
+        this.updateWhere(db, eq(category.groupId, fromId), { groupId: toId }).run();
+    }
 }

@@ -14,10 +14,16 @@ describe('CategoryHandler', () => {
     let handler: CategoryHandler;
 
     beforeEach(() => {
-        categories = { list: vi.fn(), create: vi.fn(), update: vi.fn() } as any;
+        categories = {
+            list: vi.fn(),
+            create: vi.fn(),
+            update: vi.fn(),
+            getDeletionImpact: vi.fn(),
+            delete: vi.fn(),
+        } as any;
         mapper = { toResponse: vi.fn() };
         mapper.toResponse.mockImplementation(({ id }) => ({ id: `response ${id}` }) as any);
-        res = { json: vi.fn(), status: vi.fn().mockReturnThis() } as any;
+        res = { json: vi.fn(), status: vi.fn().mockReturnThis(), end: vi.fn() } as any;
         handler = new CategoryHandler(categories, mapper);
     });
 
@@ -71,6 +77,38 @@ describe('CategoryHandler', () => {
                         name: 'Food',
                     });
                     expect(res.json).toHaveBeenCalledExactlyOnceWith({ id: 'response a' });
+                });
+            });
+        });
+    });
+
+    describe('getDeletionImpact', () => {
+        describe('GIVEN an id', () => {
+            describe('WHEN getting its deletion impact', () => {
+                it('THEN responds with the count for that record', async () => {
+                    const req: Request<{ id: string }> = { params: { id: 'a' } } as any;
+                    categories.getDeletionImpact.mockResolvedValue(3);
+
+                    await handler.getDeletionImpact(req, res);
+
+                    expect(categories.getDeletionImpact).toHaveBeenCalledExactlyOnceWith('a');
+                    expect(res.json).toHaveBeenCalledExactlyOnceWith({ transactionCount: 3 });
+                });
+            });
+        });
+    });
+
+    describe('delete', () => {
+        describe('GIVEN an id', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN deletes that record AND responds 204 with no body', async () => {
+                    const req: Request<{ id: string }> = { params: { id: 'a' } } as any;
+
+                    await handler.delete(req, res);
+
+                    expect(categories.delete).toHaveBeenCalledExactlyOnceWith('a');
+                    expect(res.status).toHaveBeenCalledExactlyOnceWith(204);
+                    expect(res.end).toHaveBeenCalledOnce();
                 });
             });
         });

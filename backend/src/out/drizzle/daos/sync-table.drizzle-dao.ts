@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, count, eq, isNull, sql, type SQL } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import type { Database } from '../database/database.ts';
@@ -8,6 +8,11 @@ type SyncTable = SQLiteTable & {
     id: SQLiteColumn;
     deletedAt: SQLiteColumn;
     version: SQLiteColumn;
+};
+
+type Changes<Table extends SyncTable> = Partial<Table['$inferInsert']> & {
+    updatedAt?: never;
+    version?: never;
 };
 
 // NFR-4: reads exclude soft-deleted rows by default; a read that includes them must say so in its name.
@@ -43,22 +48,29 @@ export abstract class SyncTableDrizzleDao<Table extends SyncTable> {
         return db.insert(this.table).values(row).returning().get();
     }
 
-    update(
-        db: Database,
-        id: string,
-        changes: Partial<Table['$inferInsert']> & { updatedAt?: never; version?: never },
-    ): Table['$inferSelect'] | undefined {
-        return db
-            .update(this.table)
-            .set({ ...changes, updatedAt: nowUtc(), version: sql`${this.table.version} + 1` })
-            .where(this.notDeleted(eq(this.table.id, id)))
-            .returning()
-            .get();
+    update(db: Database, id: string, changes: Changes<Table>): Table['$inferSelect'] | undefined {
+        return this.updateWhere(db, eq(this.table.id, id), changes).returning().get();
     }
 
     softDelete(db: Database, id: string): boolean {
         const changes = { deletedAt: nowUtc() };
         return this.update(db, id, changes) !== undefined;
+    }
+
+    protected countWhere(db: Database, condition: SQL): number {
+        const row = db
+            .select({ total: count() })
+            .from(this.table)
+            .where(this.notDeleted(condition))
+            .get();
+        return row?.total ?? 0;
+    }
+
+    protected updateWhere(db: Database, condition: SQL, changes: Changes<Table>) {
+        return db
+            .update(this.table)
+            .set({ ...changes, updatedAt: nowUtc(), version: sql`${this.table.version} + 1` })
+            .where(this.notDeleted(condition));
     }
 
     protected notDeleted(condition?: SQL): SQL | undefined {

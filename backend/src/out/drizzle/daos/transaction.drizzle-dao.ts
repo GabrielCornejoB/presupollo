@@ -40,6 +40,14 @@ export class TransactionDrizzleDao extends SyncTableDrizzleDao<typeof transactio
             .all();
     }
 
+    countByCategory(db: Database, categoryId: string): number {
+        return this.countWhere(db, eq(transaction.categoryId, categoryId));
+    }
+
+    moveToCategory(db: Database, fromId: string, toId: string): void {
+        this.updateWhere(db, eq(transaction.categoryId, fromId), { categoryId: toId }).run();
+    }
+
     private inAnyOf(db: Database, categoryIds?: string[], groupIds?: string[]): SQL | undefined {
         const inGroups =
             groupIds &&

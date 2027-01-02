@@ -7,14 +7,19 @@ import {
 } from '#domain/errors/already-exists.error.ts';
 import { BuiltInRecordError } from '#domain/errors/built-in-record.error.ts';
 import { NotFoundError } from '#domain/errors/not-found.error.ts';
-import { SELECTABLE_COLORS, type CategoryGroup } from '#domain/models/category-group.model.ts';
+import {
+    SELECTABLE_COLORS,
+    UNGROUPED_ID,
+    type CategoryGroup,
+} from '#domain/models/category-group.model.ts';
 import type { CategoryGroupRepository } from '#domain/ports/category-group.repository.ts';
+import type { CategoryRepository } from '#domain/ports/category.repository.ts';
 import type { NameKeyService } from '#domain/services/name-key.service.ts';
 import { CategoryGroupUseCase } from '#domain/use-cases/category-group.use-case.ts';
 
 describe('CategoryGroupUseCase', () => {
     let groups: Mocked<CategoryGroupRepository>;
-
+    let categories: Mocked<CategoryRepository>;
     let nameKeys: Mocked<NameKeyService>;
     let group: CategoryGroup;
     let useCase: CategoryGroupUseCase;
@@ -27,8 +32,9 @@ describe('CategoryGroupUseCase', () => {
             findByNameKey: vi.fn(),
             create: vi.fn(),
             update: vi.fn(),
+            deleteMovingCategories: vi.fn(),
         };
-
+        categories = { countByGroup: vi.fn() } as any;
         nameKeys = { toKey: vi.fn(), toFreeName: vi.fn() };
         nameKeys.toFreeName.mockImplementation(async (_resource, name, findByNameKey) => {
             const nameKey = `key of ${name}`;
@@ -44,7 +50,7 @@ describe('CategoryGroupUseCase', () => {
             updatedAt: '2026-12-26T10:00:00.000Z',
             version: 1,
         };
-        useCase = new CategoryGroupUseCase(groups, nameKeys);
+        useCase = new CategoryGroupUseCase(groups, categories, nameKeys);
     });
 
     describe('list', () => {
@@ -227,6 +233,111 @@ describe('CategoryGroupUseCase', () => {
                     groups.update.mockResolvedValue(null);
 
                     const act = useCase.update('a', { color: 'blue' });
+
+                    await expect(act).rejects.toThrow(
+                        new NotFoundError({ resource: 'category_group' }),
+                    );
+                });
+            });
+        });
+    });
+
+    describe('getDeletionImpact', () => {
+        describe('GIVEN a record with categories', () => {
+            describe('WHEN getting its deletion impact', () => {
+                it('THEN returns how many categories it has', async () => {
+                    groups.findById.mockResolvedValue(group);
+                    categories.countByGroup.mockResolvedValue(3);
+
+                    const impact = await useCase.getDeletionImpact('a');
+
+                    expect(categories.countByGroup).toHaveBeenCalledExactlyOnceWith('a');
+                    expect(impact).toBe(3);
+                });
+            });
+        });
+
+        describe('GIVEN no live record has that id', () => {
+            describe('WHEN getting its deletion impact', () => {
+                it('THEN throws a not found error for that kind of record', async () => {
+                    groups.findById.mockResolvedValue(null);
+
+                    const act = useCase.getDeletionImpact('missing');
+
+                    await expect(act).rejects.toThrow(
+                        new NotFoundError({ resource: 'category_group' }),
+                    );
+                    expect(categories.countByGroup).not.toHaveBeenCalled();
+                });
+            });
+        });
+
+        describe('GIVEN a built-in record', () => {
+            describe('WHEN getting its deletion impact', () => {
+                it('THEN throws a built-in record error', async () => {
+                    groups.findById.mockResolvedValue({ ...group, isSystem: true });
+
+                    const act = useCase.getDeletionImpact('a');
+
+                    await expect(act).rejects.toThrow(new BuiltInRecordError('category_group'));
+                    expect(categories.countByGroup).not.toHaveBeenCalled();
+                });
+            });
+        });
+    });
+
+    describe('delete', () => {
+        describe('GIVEN a live record', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN deletes it, moving its categories to the built-in record', async () => {
+                    groups.findById.mockResolvedValue(group);
+                    groups.deleteMovingCategories.mockResolvedValue(true);
+
+                    await useCase.delete('a');
+
+                    expect(groups.deleteMovingCategories).toHaveBeenCalledExactlyOnceWith(
+                        'a',
+                        UNGROUPED_ID,
+                    );
+                });
+            });
+        });
+
+        describe('GIVEN no live record has that id', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN throws a not found error for that kind of record', async () => {
+                    groups.findById.mockResolvedValue(null);
+
+                    const act = useCase.delete('missing');
+
+                    await expect(act).rejects.toThrow(
+                        new NotFoundError({ resource: 'category_group' }),
+                    );
+                    expect(groups.deleteMovingCategories).not.toHaveBeenCalled();
+                });
+            });
+        });
+
+        describe('GIVEN a built-in record', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN throws a built-in record error', async () => {
+                    groups.findById.mockResolvedValue({ ...group, isSystem: true });
+
+                    const act = useCase.delete('a');
+
+                    await expect(act).rejects.toThrow(new BuiltInRecordError('category_group'));
+                    expect(groups.deleteMovingCategories).not.toHaveBeenCalled();
+                });
+            });
+        });
+
+        describe('GIVEN the record is deleted by another request meanwhile', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN throws a not found error for that kind of record', async () => {
+                    groups.findById.mockResolvedValue(group);
+                    groups.deleteMovingCategories.mockResolvedValue(false);
+
+                    const act = useCase.delete('a');
 
                     await expect(act).rejects.toThrow(
                         new NotFoundError({ resource: 'category_group' }),

@@ -3,20 +3,24 @@ import type { Mocked } from 'vitest';
 
 import type { NewCategory } from '#domain/ports/category.repository.ts';
 import type { CategoryDrizzleDao } from '#out/drizzle/daos/category.drizzle-dao.ts';
+import type { TransactionDrizzleDao } from '#out/drizzle/daos/transaction.drizzle-dao.ts';
 import type { Database } from '#out/drizzle/database/database.ts';
 import type { CategoryEntity } from '#out/drizzle/entities/category.entity.ts';
 import type { CategoryDrizzleMapper } from '#out/drizzle/mappers/category.mapper.ts';
 import { CategoryRepositoryAdapter } from '#out/drizzle/repositories/category.repository-adapter.ts';
 
 describe('CategoryRepositoryAdapter', () => {
-    let db: Database;
+    let tx: Database;
+    let db: Mocked<Database>;
     let dao: Mocked<CategoryDrizzleDao>;
+    let transactionDao: Mocked<TransactionDrizzleDao>;
     let mapper: Mocked<CategoryDrizzleMapper>;
     let entity: CategoryEntity;
     let adapter: CategoryRepositoryAdapter;
 
     beforeEach(() => {
-        db = {} as any;
+        tx = {} as any;
+        db = { transaction: vi.fn((run: (tx: Database) => unknown) => run(tx)) } as any;
         dao = {
             findAll: vi.fn(),
             findById: vi.fn(),
@@ -24,11 +28,14 @@ describe('CategoryRepositoryAdapter', () => {
             findByNameKey: vi.fn(),
             insert: vi.fn(),
             update: vi.fn(),
+            countByGroup: vi.fn(),
+            softDelete: vi.fn(),
         } as any;
+        transactionDao = { moveToCategory: vi.fn() } as any;
         mapper = { toDomain: vi.fn() };
         mapper.toDomain.mockImplementation(({ id }) => ({ id: `model ${id}` }) as any);
         entity = { id: 'a' } as any;
-        adapter = new CategoryRepositoryAdapter(db, dao, mapper);
+        adapter = new CategoryRepositoryAdapter(db, dao, transactionDao, mapper);
     });
 
     describe('findAll', () => {
@@ -168,6 +175,57 @@ describe('CategoryRepositoryAdapter', () => {
                     const model = await adapter.update('missing', {});
 
                     expect(model).toBeNull();
+                });
+            });
+        });
+    });
+
+    describe('countByGroup', () => {
+        describe('GIVEN live rows that match', () => {
+            describe('WHEN counting them', () => {
+                it('THEN returns how many there are', async () => {
+                    dao.countByGroup.mockReturnValue(3);
+
+                    const total = await adapter.countByGroup('g1');
+
+                    expect(dao.countByGroup).toHaveBeenCalledExactlyOnceWith(db, 'g1');
+                    expect(total).toBe(3);
+                });
+            });
+        });
+    });
+
+    describe('deleteMovingTransactions', () => {
+        describe('GIVEN a live row has that id', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN moves its transactions AND soft deletes it in one transaction AND returns true', async () => {
+                    dao.softDelete.mockReturnValue(true);
+
+                    const deleted = await adapter.deleteMovingTransactions('a', 'target');
+
+                    expect(db.transaction).toHaveBeenCalledOnce();
+                    expect(transactionDao.moveToCategory).toHaveBeenCalledExactlyOnceWith(
+                        tx,
+                        'a',
+                        'target',
+                    );
+                    expect(dao.softDelete).toHaveBeenCalledExactlyOnceWith(tx, 'a');
+                    expect(deleted).toBe(true);
+                });
+            });
+        });
+
+        describe('GIVEN the move fails', () => {
+            describe('WHEN deleting it', () => {
+                it('THEN rejects with that error AND deletes nothing', async () => {
+                    transactionDao.moveToCategory.mockImplementation(() => {
+                        throw new Error('disk I/O error');
+                    });
+
+                    const act = adapter.deleteMovingTransactions('a', 'target');
+
+                    await expect(act).rejects.toThrow('disk I/O error');
+                    expect(dao.softDelete).not.toHaveBeenCalled();
                 });
             });
         });

@@ -1,6 +1,7 @@
+import { UNGROUPED_ID } from '#domain/models/category-group.model.ts';
+
 import type { categoryGroup } from '../schema/category-group.table.ts';
 import type { category } from '../schema/category.table.ts';
-import { UNGROUPED_ID } from './category-group.seed.ts';
 
 export type SampleCategoryGroup = Omit<typeof categoryGroup.$inferInsert, 'nameKey'>;
 export type SampleCategory = Omit<typeof category.$inferInsert, 'nameKey'>;

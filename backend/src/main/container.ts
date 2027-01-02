@@ -93,17 +93,29 @@ const healthUseCase = new HealthUseCase(
 const categoryGroupRepository = new CategoryGroupRepositoryAdapter(
     database,
     categoryGroupDao,
+    categoryDao,
     new CategoryGroupDrizzleMapper(),
 );
-const categoryGroupUseCase = new CategoryGroupUseCase(categoryGroupRepository, nameKeyService);
 const categoryRepository = new CategoryRepositoryAdapter(
     database,
     categoryDao,
+    transactionDao,
     new CategoryDrizzleMapper(),
+);
+const transactionRepository = new TransactionRepositoryAdapter(
+    database,
+    transactionDao,
+    new TransactionDrizzleMapper(),
+);
+const categoryGroupUseCase = new CategoryGroupUseCase(
+    categoryGroupRepository,
+    categoryRepository,
+    nameKeyService,
 );
 const categoryUseCase = new CategoryUseCase(
     categoryRepository,
     categoryGroupRepository,
+    transactionRepository,
     nameKeyService,
 );
 const paymentMethodRepository = new PaymentMethodRepositoryAdapter(
@@ -112,7 +124,7 @@ const paymentMethodRepository = new PaymentMethodRepositoryAdapter(
     new PaymentMethodDrizzleMapper(),
 );
 const transactionUseCase = new TransactionUseCase(
-    new TransactionRepositoryAdapter(database, transactionDao, new TransactionDrizzleMapper()),
+    transactionRepository,
     categoryRepository,
     paymentMethodRepository,
 );

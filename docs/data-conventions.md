@@ -28,7 +28,7 @@ Two backend unit tests in CI keep the schema honest:
 
 ### Reading and writing
 - **Soft deletes:** DAOs extend a shared sync DAO whose reads add `deleted_at is null`; a read that includes deleted rows must say so in its name.
-- **Updates** go through that DAO's `update`, which sets `updated_at` and increments `version`. Callers can't set either.
+- **Updates** go through that DAO: `update` for one row, or the protected `updateWhere` for a DAO's own updates of many rows. Both set `updated_at` and increment `version`, and callers can't set either.
 
 ## Migrations and seed data
 Why migrations are a separate step: [decisions/016](decisions/016-migrations-as-a-separate-step.md).
