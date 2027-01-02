@@ -85,7 +85,7 @@
             }
         },
         {
-            "files": ["src/domain/**/*.test.ts"],
+            "files": ["test/domain/**/*.test.ts"],
             "rules": {
                 "eslint/no-restricted-imports": [
                     "error",
@@ -110,7 +110,7 @@
             }
         },
         {
-            "files": ["src/in/**"],
+            "files": ["src/in/**", "test/in/**"],
             "rules": {
                 "eslint/no-restricted-imports": [
                     "error",
@@ -133,7 +133,7 @@
             }
         },
         {
-            "files": ["src/out/**"],
+            "files": ["src/out/**", "test/out/**"],
             "rules": {
                 "eslint/no-restricted-imports": [
                     "error",
@@ -156,7 +156,7 @@
             }
         },
         {
-            "files": ["src/config/**"],
+            "files": ["src/config/**", "test/config/**"],
             "rules": {
                 "eslint/no-restricted-imports": [
                     "error",
@@ -181,7 +181,7 @@
             }
         },
         {
-            "files": ["src/**/*.test.ts"],
+            "files": ["test/**/*.test.ts"],
             "rules": {
                 "typescript/no-explicit-any": "off",
                 "typescript/no-unsafe-argument": "off",

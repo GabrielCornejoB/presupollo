@@ -9,6 +9,17 @@ A unit test checks **one behavior of one unit** (a function, or one method of a 
 
 If the repo documents which layers get unit tests or adds its own rules (for example in its architecture docs), read those first: they win over this skill.
 
+## Where tests live
+
+Each project keeps its unit tests in its own `test/` folder, which mirrors `src/`, never next to the code:
+
+| Project | Code | Its tests |
+|---|---|---|
+| `backend/` | `src/domain/use-cases/account.use-case.ts` | `test/domain/use-cases/account.use-case.test.ts` |
+| `frontend/` | `src/lib/changed-fields.ts` | `test/lib/changed-fields.test.ts` |
+
+A folder exists in `test/` only once it has a test. Tests import the code through the project's subpath imports (`#domain/…`, `#lib/…`), not relative paths into `src/`.
+
 ## Rules
 
 1. **One scenario per test.** A scenario is one GIVEN and WHEN: one act (one call to the unit) under one set of conditions. Its test asserts everything that call should do, together: the dependencies it called and with what, and what it returned or threw. Don't split the effects of one call across several `it`s; write another test only for another scenario (success, a dependency failing, invalid input…).
@@ -70,9 +81,9 @@ Lint: allow `any` and unsafe assertions in `*.test.ts` only, so mocks can be par
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
-import { NotFoundError } from '../errors/not-found.error.ts';
-import type { AccountRepository } from '../ports/account.repository.ts';
-import { AccountUseCase } from './account.use-case.ts';
+import { NotFoundError } from '#domain/errors/not-found.error.ts';
+import type { AccountRepository } from '#domain/ports/account.repository.ts';
+import { AccountUseCase } from '#domain/use-cases/account.use-case.ts';
 
 describe('AccountUseCase', () => {
     let accounts: Mocked<AccountRepository>;
