@@ -12,7 +12,8 @@ frontend/src/
 ├── features/
 │   └── accounts/
 │       ├── account-list-screen.tsx   screen
-│       ├── use-accounts.ts           hook
+│       ├── hooks/
+│       │   └── use-accounts.ts       hook
 │       └── components/
 │           └── account-card.tsx      component, when needed
 ├── api/                 typed API client, schema.d.ts generated from the contract, unwrap
@@ -45,7 +46,7 @@ Unit tests live in `frontend/test/`, which mirrors `src/`: the tests of `src/lib
 | File | Add it when |
 |---|---|
 | `…-screen.tsx` | Always, one per route, except for creating and editing (below). It calls hooks and renders |
-| `use-….ts` | The feature reads or changes server data, or holds state worth separating |
+| `hooks/use-….ts` | The feature reads or changes server data, or holds state worth separating |
 | `components/….tsx` | A part of the screen is used more than once, or the screen is hard to read with it inline. It only renders its props and reports events |
 | `…-section.tsx` | A large part of a screen calls its own hooks |
 

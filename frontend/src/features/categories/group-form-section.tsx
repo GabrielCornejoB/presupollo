@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ColorPicker } from './components/color-picker.tsx';
-import { useSaveGroup } from './use-save-group.ts';
+import { useSaveGroup } from './hooks/use-save-group.ts';
 
 type CategoryGroup = components['schemas']['CategoryGroup'];
 

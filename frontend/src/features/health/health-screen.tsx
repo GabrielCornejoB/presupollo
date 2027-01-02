@@ -7,7 +7,7 @@ import { useErrorText } from '#hooks/use-error-text.ts';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { useHealth } from './use-health.ts';
+import { useHealth } from './hooks/use-health.ts';
 
 export function HealthScreen() {
     const { t } = useTranslation();

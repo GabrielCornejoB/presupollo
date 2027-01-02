@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IconPicker } from './components/icon-picker.tsx';
-import { useSaveCategory } from './use-save-category.ts';
+import { useSaveCategory } from './hooks/use-save-category.ts';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
