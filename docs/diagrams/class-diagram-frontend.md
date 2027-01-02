@@ -41,10 +41,11 @@ flowchart LR
       LOADING[LoadingCategories]
     end
     subgraph categoriesH [hooks]
-      UCATMUT([useCategoryMutations])
-      UGROUPMUT([useGroupMutations])
+      USAVECAT([useSaveCategory])
+      USAVEGROUP([useSaveGroup])
+      UDELCAT([useDeleteCategory])
+      UDELGROUP([useDeleteGroup])
       UIMPACT([useDeletionImpact])
-      URECORD([useRecordForm])
     end
   end
 
@@ -88,12 +89,12 @@ flowchart LR
   CATS --> UCATS & UGROUPS
   CATS --> GROUPCARD & LOADING
   GROUPCARD --> ICON & DOT
-  CATFORM --> ICONS & UCATMUT & DOT
-  GROUPFORM --> COLORS & UGROUPMUT
-  CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD & URECORD
+  CATFORM --> ICONS & USAVECAT & DOT
+  GROUPFORM --> COLORS & USAVEGROUP
+  CATFORM & GROUPFORM --> FORMDIALOG & FORMFIELD
   ICONS --> ICON
   ERROR & FORMDIALOG --> UERROR
-  DELETE --> UIMPACT & UCATMUT & UGROUPMUT
+  DELETE --> UIMPACT & UDELCAT & UDELGROUP
 
   SETTINGS --> LANG
   HEALTH --> UHEALTH & UERROR
@@ -123,9 +124,10 @@ There is no services layer: hooks call the typed `apiClient` through `unwrap`, w
 | `usePaymentMethods()` | Gives the form the only account, to send it | `GET /payment-methods` |
 | `useCategories()` | Lists categories, with the built-in name translated | `GET /categories` |
 | `useCategoryGroups()` | Lists groups, with the built-in name translated | `GET /category-groups` |
-| `useCategoryMutations()` | Creates, edits and deletes | `POST /categories`, `PATCH` and `DELETE /categories/{id}` |
-| `useGroupMutations()` | Creates, edits and deletes | `POST /category-groups`, `PATCH` and `DELETE /category-groups/{id}` |
-| `useRecordForm(…)` | Holds what the category and group forms share: the name, its errors and saving | None, it gets the mutations |
+| `useSaveCategory(category)` | Edits the category, or creates one if there is none | `POST /categories`, `PATCH /categories/{id}` |
+| `useSaveGroup(group)` | Edits the group, or creates one if there is none | `POST /category-groups`, `PATCH /category-groups/{id}` |
+| `useDeleteCategory()` | Deletes a category | `DELETE /categories/{id}` |
+| `useDeleteGroup()` | Deletes a group | `DELETE /category-groups/{id}` |
 | `useDeletionImpact(record)` | Counts what a deletion would move | `GET /categories/{id}/deletion-impact`, `GET /category-groups/{id}/deletion-impact` |
 | `useErrorText()` | Gives an error's title and detail: the API's, or the UI's own if it can't be reached | None |
 | `useHealth()` | Checks the API | `GET /health` |

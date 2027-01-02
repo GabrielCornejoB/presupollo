@@ -1,3 +1,4 @@
+import { fieldErrors } from '#api/api-result.ts';
 import type { components } from '#api/schema.d.ts';
 import { FormDialog } from '#components/form-dialog.tsx';
 import { FormField } from '#components/form-field.tsx';
@@ -17,8 +18,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { IconPicker } from './components/icon-picker.tsx';
-import { useCategoryMutations } from './use-category-mutations.ts';
-import { useRecordForm } from './use-record-form.ts';
+import { useSaveCategory } from './use-save-category.ts';
 
 type Category = components['schemas']['Category'];
 type CategoryGroup = components['schemas']['CategoryGroup'];
@@ -31,14 +31,12 @@ interface CategoryFormSectionProps {
 
 export function CategoryFormSection({ category, groups, onClosed }: CategoryFormSectionProps) {
     const { t } = useTranslation();
-    const { create, update } = useCategoryMutations();
-    const form = useRecordForm<{ icon: SelectableIcon; groupId: string }>({
-        record: category,
-        create,
-        update,
-    });
+    const save = useSaveCategory(category);
+    const [isOpen, setIsOpen] = useState(true);
+    const [name, setName] = useState(category?.name ?? '');
+    const [isNameMissing, setIsNameMissing] = useState(false);
     const [icon, setIcon] = useState<SelectableIcon>(
-        () => selectableIcons.find((name) => name === category?.icon) ?? 'tag',
+        () => selectableIcons.find((option) => option === category?.icon) ?? 'tag',
     );
     const [groupId, setGroupId] = useState(
         category?.groupId ?? groups.find(({ isSystem }) => isSystem)?.id ?? '',
@@ -46,27 +44,37 @@ export function CategoryFormSection({ category, groups, onClosed }: CategoryForm
 
     const group = groups.find(({ id }) => id === groupId);
 
+    const errors = fieldErrors(save.error);
+    const nameError = isNameMissing ? t('categories.nameRequired') : errors['name'];
+
+    function submit() {
+        const values = { name: name.trim(), icon, groupId };
+        setIsNameMissing(!values.name);
+        if (values.name) save.mutate(values, { onSuccess: () => setIsOpen(false) });
+        else save.reset();
+    }
+
     return (
         <FormDialog
             title={t(category ? 'categories.editCategory' : 'categories.newCategory')}
-            open={form.isOpen}
-            error={form.error}
-            isSaving={form.isSaving}
-            onSubmit={() => form.submit({ icon, groupId })}
-            onClose={form.close}
+            open={isOpen}
+            error={save.error}
+            isSaving={save.isPending}
+            onSubmit={submit}
+            onClose={() => setIsOpen(false)}
             onClosed={onClosed}
         >
             <div className="flex gap-4">
                 <IconPicker value={icon} color={group?.color ?? 'gray'} onChange={setIcon} />
-                <FormField label={t('categories.name')} error={form.errors['name']}>
+                <FormField label={t('categories.name')} error={nameError}>
                     <Input
-                        value={form.name}
+                        value={name}
                         autoComplete="off"
-                        onChange={(event) => form.setName(event.target.value)}
+                        onChange={(event) => setName(event.target.value)}
                     />
                 </FormField>
             </div>
-            <FormField label={t('categories.group')} error={form.errors['groupId']}>
+            <FormField label={t('categories.group')} error={errors['groupId']}>
                 <Select value={groupId} onValueChange={(id) => id && setGroupId(id)}>
                     <SelectTrigger>
                         <SelectValue>

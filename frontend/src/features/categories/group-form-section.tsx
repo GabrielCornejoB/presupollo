@@ -1,16 +1,15 @@
+import { fieldErrors } from '#api/api-result.ts';
 import type { components } from '#api/schema.d.ts';
 import { FormDialog } from '#components/form-dialog.tsx';
 import { FormField } from '#components/form-field.tsx';
 import { Input } from '#components/ui/input.tsx';
 import { selectableColors } from '#lib/group-colors.ts';
-import type { SelectableColor } from '#lib/group-colors.ts';
 import { suggestedColor } from '#lib/suggested-color.ts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ColorPicker } from './components/color-picker.tsx';
-import { useGroupMutations } from './use-group-mutations.ts';
-import { useRecordForm } from './use-record-form.ts';
+import { useSaveGroup } from './use-save-group.ts';
 
 type CategoryGroup = components['schemas']['CategoryGroup'];
 
@@ -22,30 +21,42 @@ interface GroupFormSectionProps {
 
 export function GroupFormSection({ group, groups, onClosed }: GroupFormSectionProps) {
     const { t } = useTranslation();
-    const { create, update } = useGroupMutations();
-    const form = useRecordForm<{ color: SelectableColor }>({ record: group, create, update });
+    const save = useSaveGroup(group);
+    const [isOpen, setIsOpen] = useState(true);
+    const [name, setName] = useState(group?.name ?? '');
+    const [isNameMissing, setIsNameMissing] = useState(false);
     const [color, setColor] = useState(
-        () => selectableColors.find((name) => name === group?.color) ?? suggestedColor(groups),
+        () => selectableColors.find((option) => option === group?.color) ?? suggestedColor(groups),
     );
+
+    const errors = fieldErrors(save.error);
+    const nameError = isNameMissing ? t('categories.nameRequired') : errors['name'];
+
+    function submit() {
+        const values = { name: name.trim(), color };
+        setIsNameMissing(!values.name);
+        if (values.name) save.mutate(values, { onSuccess: () => setIsOpen(false) });
+        else save.reset();
+    }
 
     return (
         <FormDialog
             title={t(group ? 'categories.editGroup' : 'categories.newGroup')}
-            open={form.isOpen}
-            error={form.error}
-            isSaving={form.isSaving}
-            onSubmit={() => form.submit({ color })}
-            onClose={form.close}
+            open={isOpen}
+            error={save.error}
+            isSaving={save.isPending}
+            onSubmit={submit}
+            onClose={() => setIsOpen(false)}
             onClosed={onClosed}
         >
-            <FormField label={t('categories.name')} error={form.errors['name']}>
+            <FormField label={t('categories.name')} error={nameError}>
                 <Input
-                    value={form.name}
+                    value={name}
                     autoComplete="off"
-                    onChange={(event) => form.setName(event.target.value)}
+                    onChange={(event) => setName(event.target.value)}
                 />
             </FormField>
-            <FormField label={t('categories.color')} error={form.errors['color']}>
+            <FormField label={t('categories.color')} error={errors['color']}>
                 <ColorPicker value={color} onChange={setColor} />
             </FormField>
         </FormDialog>
