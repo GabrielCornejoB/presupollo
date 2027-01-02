@@ -8,7 +8,8 @@
 # <epic> is a roadmap ID (E8) or an issue number (4). [mode] is a claude permission mode, e.g. plan.
 # launch resumes a story whose branch or worktree already exists, and merges trunk into it first.
 # cleanup then pulls the main checkout (fast-forward only) if it is on trunk; if it can't, it says why.
-# Issues labelled mode:pair get the pair-story-worker agent, the rest story-worker.
+# Issues labelled mode:pair get the pair-story-worker agent, mode:qa the qa-tester, the rest story-worker.
+# A mode:qa story has no PR: cleanup needs its issue closed and no commits of its own.
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
@@ -112,8 +113,11 @@ cmd_launch() {
       || { git -C "$worktree" merge --abort; die "merging ${base_branch} into ${branch} conflicts; resolve it by hand"; }
   fi
 
-  agent=story-worker
-  gh issue view "$number" --json labels --jq '.labels[].name' | grep -qx 'mode:pair' && agent=pair-story-worker
+  case "$(gh issue view "$number" --json labels --jq '.labels[].name')" in
+    *mode:qa*) agent=qa-tester ;;
+    *mode:pair*) agent=pair-story-worker ;;
+    *) agent=story-worker ;;
+  esac
 
   "$repo_root/.claude/scripts/set-status.sh" "$number" "In progress" >/dev/null
 
@@ -152,9 +156,17 @@ cmd_cleanup() {
   [[ -n "$branch" ]] || die "no local branch for issue #${number}"
   [[ "$branch" != *$'\n'* ]] || die "several local branches for issue #${number}"
 
-  head="$(git -C "$repo_root" rev-parse "$branch")"
-  gh pr list --head "$branch" --base "$base_branch" --state merged --json headRefOid --jq '.[].headRefOid' \
-    | grep -qx "$head" || die "no merged PR whose head is ${branch} (${head:0:7}); nothing was removed"
+  if gh issue view "$number" --json labels --jq '.labels[].name' | grep -qx 'mode:qa'; then
+    [[ "$(gh issue view "$number" --json state --jq .state)" == CLOSED ]] \
+      || die "QA issue #${number} is still open; nothing was removed"
+    git -C "$repo_root" fetch --quiet origin
+    git -C "$repo_root" merge-base --is-ancestor "$branch" "origin/${base_branch}" \
+      || die "${branch} has commits that are not on ${base_branch}; nothing was removed"
+  else
+    head="$(git -C "$repo_root" rev-parse "$branch")"
+    gh pr list --head "$branch" --base "$base_branch" --state merged --json headRefOid --jq '.[].headRefOid' \
+      | grep -qx "$head" || die "no merged PR whose head is ${branch} (${head:0:7}); nothing was removed"
+  fi
 
   worktree="$(git -C "$repo_root" worktree list --porcelain \
     | awk -v ref="branch refs/heads/${branch}" '/^worktree /{path=substr($0, 10)} $0 == ref {print path}')"

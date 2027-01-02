@@ -1,6 +1,6 @@
 # 028 — Contract first, with frontend and backend in parallel
 
-- **Status:** decided
+- **Status:** decided; integration stories superseded by 035
 - **Date:** 2026-12-26
 - **Issue:** #26
 - **Related requirements:** NFR-7, NFR-13

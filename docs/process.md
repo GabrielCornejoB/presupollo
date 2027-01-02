@@ -55,7 +55,16 @@ Once the contract is on `trunk`, backend and frontend stories don't block each o
 
 - **Backend stories** implement the endpoints.
 - **Frontend stories** build the screens on mocks of the API, typed with the generated types.
-- **Integration stories** turn the mocks off, test the flows by hand against the real backend and fix the mismatches. There is one per group of features, blocked by the backend and frontend stories it connects, so problems appear early.
+- **QA stories** test each group of features once it is whole ([QA stories](#qa-stories)).
+
+`npm run dev` always uses the real backend and `npm run dev:mocks` the mocks, so there is nothing to switch over when both sides are merged. The mocks stay.
+
+### QA stories
+There is one per group of features, such as listing, creating and editing one kind of record. It is a Story labelled `mode:qa`, created with the epic's other stories and blocked by the backend and frontend stories of its group, so problems appear early. No feature story waits for it.
+
+The [`qa-tester`](../.claude/agents/qa-tester.md) agent, which built none of what it tests, writes happy and alternate scenarios, runs them on the whole app and reports them on the issue ([decisions/035](decisions/035-qa-stories.md)). It changes nothing in the repo, so the story has no branch to push and no PR: I close the issue after reading the report.
+
+Each finding is a new `Bug` issue that says whether it blocks the release. One that does is a sub-issue of the epic, so the epic can't close before it; one that doesn't only names the QA story that found it.
 
 ### Changing the contract
 The approved contract can change when building shows that something is wrong or missing. It never changes inside a feature story's PR, whichever side finds the problem:
@@ -94,7 +103,7 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 | Type | What it is |
 |---|---|
 | **Epic** | A roadmap epic (E0–E12) delivered as one release. Body: goal, requirement IDs, scope, exit criteria, and a release checklist (none for E0). |
-| **Story** | A slice of an epic, with acceptance criteria and the requirement IDs it covers. It may be only design, backend, frontend or integration. |
+| **Story** | A slice of an epic, with acceptance criteria and the requirement IDs it covers. It may be only design, backend, frontend or QA. |
 | **Task** | A technical piece of a big story. |
 | **Bug** | An unexpected problem or behavior. |
 | **Feedback** | A change I want after using a release; triaged into later epics. |
@@ -107,8 +116,8 @@ Work is tracked in GitHub Issues on a personal repo, managed through one GitHub 
 |---|---|---|
 | **Backlog** | Not started. Whether it can start is given by its blockers, not by a column. | Default for new issues |
 | **In progress** | A branch exists and someone (me or an agent session) is working on it. | kickoff, when it starts or resumes the story's session |
-| **In review** | Its PR is open. A draft is still in its automated review; once it is ready, it is my turn. | The story's agent when the PR is ready for me, or GitHub when a PR is linked to the issue |
-| **Done** | Closed, usually by its PR merging. | GitHub's built-in Project workflow |
+| **In review** | Its PR is open. A draft is still in its automated review; once it is ready, it is my turn. A QA story is here once its report is posted. | The story's agent when it is my turn, or GitHub when a PR is linked to the issue |
+| **Done** | Closed, by its PR merging or, for a QA story, by me. | GitHub's built-in Project workflow |
 
 There is no "Ready" column: "ready to be picked up" is exactly "open and not blocked", which GitHub's blocked-by relationships already say and kickoff checks.
 
@@ -123,13 +132,14 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 
 **Pull requests:** commit freely on the branch, so the PR shows how the work evolved. PRs are always **squash-merged**, so `trunk` gets one commit per PR, and the merged branch is deleted on GitHub. The PR body follows the [template](../.github/pull_request_template.md), whose checklist is the Definition of Done; tick a line that doesn't apply and mark it "n/a".
 
-**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`). An epic closes when all its sub-issues are closed, its exit criteria are met, and its release checklist is done; it ships as a GitHub Release with release notes (except E0).
+**Done:** a story closes when its PR merges into `trunk` (`Closes #<n>`), and a QA story when I close it. An epic closes when all its sub-issues are closed, its exit criteria are met, and its release checklist is done; it ships as a GitHub Release with release notes (except E0).
 
 **Labels** only configure how an agent works on an issue; issue types already say what kind of work it is.
 
 | Label | Effect on kickoff |
 |---|---|
 | `mode:pair` | Starts the `pair-story-worker` agent. |
+| `mode:qa` | Starts the `qa-tester` agent. |
 | `model:opus`, `model:sonnet`, `model:haiku` | Uses that model instead of choosing one. |
 
 **Issue forms** are not used: I'm the only one filing issues.
@@ -139,9 +149,10 @@ There is no "Ready" column: "ready to be picked up" is exactly "open and not blo
 Stories are built in Claude Code sessions, one per story, each in its own git worktree so they can run in parallel without touching each other or `trunk`.
 
 - **Starting or resuming:** ask Claude to kick off an epic (`E1`) or specific issues. The [`kickoff` skill](../.claude/skills/kickoff/SKILL.md) opens one Rex session per story that is open and unblocked, in a worktree at `../presupollo-wt/<n>-<slug>`.
-- **Two ways of working**, chosen per issue. By default, [`story-worker`](../.claude/agents/story-worker.md) does the story by itself and I step in when I want. With the `mode:pair` label, [`pair-story-worker`](../.claude/agents/pair-story-worker.md) takes turns with me.
+- **QA stories** are run by [`qa-tester`](../.claude/agents/qa-tester.md) and follow [QA stories](#qa-stories) instead of what comes below.
+- **Two ways of working**, chosen per feature issue. By default, [`story-worker`](../.claude/agents/story-worker.md) does the story by itself and I step in when I want. With the `mode:pair` label, [`pair-story-worker`](../.claude/agents/pair-story-worker.md) takes turns with me.
 - **What both do**, from reading the issue to opening the PR, is in the [story workflow](../.claude/story-workflow.md): I agree to the plan and to the first push, the acceptance criteria are ticked as they are pushed, and the agent never merges.
 - **Automated review:** a PR with more than docs opens as a draft. The [`pr-reviewer`](../.claude/agents/pr-reviewer.md) agent checks it against the [`code-review-checklist`](../.claude/skills/code-review-checklist/SKILL.md) skill, and the story's agent fixes the clear problems and comments what was fixed and what I have to decide. Then the PR is marked ready, and I review and merge it ([decisions/032](decisions/032-automated-review-before-mine.md)). To review any other PR, ask Claude to run `pr-reviewer` on it.
 - **Editing a story myself:** a worktree is a normal folder, so I can open it in the editor. Take turns with the agent; don't edit a file while it is changing it.
 - **Stopping:** ask the agent to pause, and it pushes and leaves a progress comment. To continue with a fresh context instead, type `/baton-pass`, then `/clear`, and paste the line it printed.
-- **Cleanup:** after a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean. Then it updates the main checkout with `git pull --ff-only` if it is on `trunk`; if it can't, it says why and changes nothing there, and the cleanup still counts as done.
+- **Cleanup:** after a story's PR merges, run `.claude/skills/kickoff/kickoff.sh cleanup <n>` from outside its worktree and its Rex session. It ends the session (both tabs and anything running in them), removes the worktree and deletes the local branch, but only if the PR is merged, the local branch has nothing the PR didn't and the worktree is clean. A QA story has no PR: its issue must be closed and its branch have no commits of its own. Then it updates the main checkout with `git pull --ff-only` if it is on `trunk`; if it can't, it says why and changes nothing there, and the cleanup still counts as done.

@@ -8,11 +8,14 @@ argument-hint: <epic, e.g. E8 | issue numbers>
 
 Turn this session into the orchestrator: find the stories that can start now and open one working session per story. Do not work on the stories yourself.
 
-Each session runs one of two agents, chosen by the script from the issue's labels:
+Each session runs one of three agents, chosen by the script from the issue's labels:
 - `story-worker` (default): works on the story by itself; the user can step in with questions and changes.
 - `pair-story-worker` (issue labelled `mode:pair`): takes turns with the user, who writes part of the code.
+- `qa-tester` (issue labelled `mode:qa`): tests a finished group of features and files bugs. No code, no PR.
 
-Both follow `.claude/story-workflow.md`.
+The first two follow `.claude/story-workflow.md`.
+
+QA sessions need ports 3000 and 5173, so launch one at a time.
 
 `.claude/skills/kickoff/kickoff.sh` does the mechanical steps. Run it from the repo root.
 
@@ -54,12 +57,12 @@ Reply with a short table: issue, title, Rex session, agent, model, mode, branch,
 
 ## Cleanup (only when the user asks)
 
-After a story's PR merges, run from outside its worktree and its Rex session:
+After a story's PR merges, or a QA story is closed, run from outside its worktree and its Rex session:
 
 ```sh
 .claude/skills/kickoff/kickoff.sh cleanup <issue>
 ```
 
-It ends the story's Rex session with everything running in its tabs, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. If it refuses, report why; do not force it.
+It ends the story's Rex session with everything running in its tabs, removes its worktree and deletes the local branch. It removes nothing unless the PR is merged, its head commit equals the local branch and the worktree has no uncommitted changes. For a `mode:qa` story, which has no PR, it needs the issue closed and no commits of its own on the branch instead. If it refuses, report why; do not force it.
 
 Then it updates the main checkout with `git pull --ff-only`, if it is on `trunk`. If it can't (another branch, local changes in the way, diverged history), it says why and changes nothing there; the cleanup still counts as done. Pass the reason on to the user.
