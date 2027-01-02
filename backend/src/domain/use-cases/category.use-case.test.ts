@@ -116,7 +116,10 @@ describe('CategoryUseCase', () => {
                     const act = useCase.create({ groupId: 'missing', name: 'Food' });
 
                     await expect(act).rejects.toThrow(
-                        new ReferenceNotFoundError('category_group', 'groupId'),
+                        new ReferenceNotFoundError({
+                            resource: 'category_group',
+                            field: 'groupId',
+                        }),
                     );
                     expect(categories.create).not.toHaveBeenCalled();
                 });
@@ -258,7 +261,10 @@ describe('CategoryUseCase', () => {
                     const act = useCase.update('a', { groupId: 'missing' });
 
                     await expect(act).rejects.toThrow(
-                        new ReferenceNotFoundError('category_group', 'groupId'),
+                        new ReferenceNotFoundError({
+                            resource: 'category_group',
+                            field: 'groupId',
+                        }),
                     );
                     expect(categories.update).not.toHaveBeenCalled();
                 });

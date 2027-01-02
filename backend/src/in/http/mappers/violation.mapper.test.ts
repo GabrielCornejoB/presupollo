@@ -36,6 +36,26 @@ describe('ViolationHttpMapper', () => {
             });
         });
 
+        describe('GIVEN an item of a list parameter that breaks a rule', () => {
+            describe('WHEN mapping it', () => {
+                it('THEN names the parameter without the index of the item', () => {
+                    const errors = [
+                        {
+                            path: '/query/groupId/0',
+                            message: 'must match format "uuid"',
+                            errorCode: 'format.openapi.validation',
+                        },
+                    ];
+
+                    const violations = mapper.toViolations(errors);
+
+                    expect(violations).toEqual([
+                        { parameter: 'groupId', rule: 'format', params: { format: 'uuid' } },
+                    ]);
+                });
+            });
+        });
+
         describe('GIVEN a rule without values', () => {
             describe('WHEN mapping it', () => {
                 it('THEN returns the rule without params', () => {

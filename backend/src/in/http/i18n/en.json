@@ -29,7 +29,9 @@
         "resources": {
             "path": "Nothing exists at {{path}}",
             "category": "The category doesn't exist or was deleted",
-            "category_group": "The group doesn't exist or was deleted"
+            "category_group": "The group doesn't exist or was deleted",
+            "payment_method": "The account doesn't exist or was deleted",
+            "transaction": "The transaction doesn't exist or was deleted"
         }
     },
     "REFERENCE_NOT_FOUND": {
@@ -62,6 +64,7 @@
             "maximum": "must be at most {{limit}}",
             "exclusiveMinimum": "must be greater than {{limit}}",
             "exclusiveMaximum": "must be less than {{limit}}",
+            "multipleOf": "must be a multiple of {{limit}}",
             "minLength_one": "must have at least {{count}} character",
             "minLength_other": "must have at least {{count}} characters",
             "maxLength_one": "must have at most {{count}} character",

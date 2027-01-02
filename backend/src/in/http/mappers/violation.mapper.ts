@@ -41,6 +41,7 @@ const PATTERNS: RulePattern[] = [
     { rule: 'maximum', keyword: 'maximum', message: /^must be <= (?<limit>\S+)$/ },
     { rule: 'exclusiveMinimum', keyword: 'exclusiveMinimum', message: /^must be > (?<limit>\S+)$/ },
     { rule: 'exclusiveMaximum', keyword: 'exclusiveMaximum', message: /^must be < (?<limit>\S+)$/ },
+    { rule: 'multipleOf', keyword: 'multipleOf', message: /^must be multiple of (?<limit>\S+)$/ },
     { rule: 'minLength', keyword: 'minLength', message: /fewer than (?<count>\d+) / },
     { rule: 'maxLength', keyword: 'maxLength', message: /more than (?<count>\d+) / },
     { rule: 'minItems', keyword: 'minItems', message: /fewer than (?<count>\d+) / },
@@ -64,7 +65,8 @@ export class ViolationHttpMapper {
         const { location, field } = FIELD_PATH.exec(path)?.groups ?? {};
         if (!location) return null;
         if (location === 'body') return { pointer: field ? `#/${field}` : '#' };
-        return { parameter: field ?? location };
+        // An item of a list parameter has its index after the name, which is all a client sent.
+        return { parameter: field?.split('/')[0] ?? location };
     }
 
     private toRule({ message, errorCode }: ValidatorError): Pick<Violation, 'rule' | 'params'> {

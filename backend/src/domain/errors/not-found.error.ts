@@ -9,9 +9,17 @@ export class NotFoundError extends AppError {
     }
 }
 
+export interface MissingReference {
+    resource: RecordKind;
+    field: string;
+}
+
 export class ReferenceNotFoundError extends AppError {
-    constructor(resource: RecordKind, field: string) {
-        const params = { resource };
-        super('REFERENCE_NOT_FOUND', 422, params, { fields: [{ name: field, params }] });
+    constructor(...missing: [MissingReference, ...MissingReference[]]) {
+        const fields = missing.map(({ resource, field }) => ({
+            name: field,
+            params: { resource },
+        }));
+        super('REFERENCE_NOT_FOUND', 422, { resource: missing[0].resource }, { fields });
     }
 }
